@@ -204,7 +204,6 @@ function renderHomeView() {
             <div class="hero-trust">
               <span class="hero-trust-item">✓ Helt uden login</span>
               <span class="hero-trust-item">✓ Virker på iPad & computer</span>
-              <span class="hero-trust-item">✓ 12 interaktive spil</span>
             </div>
           </div>
 
@@ -251,8 +250,6 @@ function renderHomeView() {
           </div>
           <div class="step-card">
             <span class="step-number">3</span>
-            <h3>Øv i korte, sjove pas</h3>
-            <p>Hvert spil varer 8–15 minutter med øjeblikkelig feedback, så eleverne oplever fremgang og motivation fra første minut.</p>
           </div>
         </div>
       </section>
