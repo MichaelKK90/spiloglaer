@@ -21,7 +21,6 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { background-color: var(--bg); color: var(--text); transition: 0.25s; min-height: 100vh; display: flex; flex-direction: column; }
-
     header { background-color: var(--surface); border-bottom: 1px solid var(--border); padding: 0.75rem 1.5rem; box-shadow: var(--shadow); }
     .nav-container { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
     .back-btn { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--text); font-weight: 700; background: var(--bg); border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 999px; }
@@ -30,71 +29,42 @@
     .header-actions { display: flex; align-items: center; gap: 0.5rem; }
     .icon-btn { background: var(--bg); border: 1px solid var(--border); color: var(--text); width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.2rem; }
     .progress-pill { background: var(--bg); border: 1px solid var(--border); padding: 0.45rem 0.9rem; border-radius: 999px; font-weight: 800; font-size: 0.9rem; color: var(--text-muted); }
-
     main { max-width: 820px; width: 100%; margin: 2rem auto; padding: 0 1.5rem; flex-grow: 1; display: flex; align-items: center; justify-content: center; }
     .game-card { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; text-align: center; }
-
     .level-badge { background: var(--hint-bg); border: 1px solid var(--hint-border); color: var(--primary); font-size: 0.85rem; font-weight: 800; padding: 0.3rem 0.95rem; border-radius: 999px; margin-bottom: 1.25rem; }
-
-    /* Lodret regnestykke-gitter */
     .math-board { position: relative; background: var(--bg); border: 2px solid var(--border); border-radius: 22px; padding: 1.6rem 2rem; margin-bottom: 1.4rem; display: inline-flex; flex-direction: column; align-items: center; }
     .math-grid { display: grid; gap: 0.45rem 0.55rem; align-items: center; justify-items: center; }
-
-    .cell { width: 58px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 2.35rem; font-weight: 800; border-radius: 12px; position: relative; transition: background-color 0.2s, border-color 0.2s; }
+    .cell { width: 58px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 2.35rem; font-weight: 800; border-radius: 12px; position: relative; transition: 0.2s; }
     .col-highlight { background: rgba(37, 99, 235, 0.1); }
-
-    /* Mente-række øverst */
     .carry-cell { width: 58px; height: 42px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; font-weight: 900; border-radius: 10px; color: var(--carry); }
     .carry-cell.has-carry { background: var(--carry-bg); border: 2px solid var(--carry); }
-
-    /* Plustegn */
     .plus-sign { font-size: 2.2rem; font-weight: 900; color: var(--primary); width: 42px; }
-
-    /* Facitstreg */
     .sum-line { grid-column: 1 / -1; width: 100%; height: 4px; background: var(--text); border-radius: 999px; margin: 0.25rem 0; }
-
-    /* Facit-felter nederst */
-    .ans-cell { width: 58px; height: 66px; border-radius: 14px; border: 3px dashed var(--border); background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 2.3rem; font-weight: 900; color: var(--text-muted); transition: all 0.2s; }
+    .ans-cell { width: 58px; height: 66px; border-radius: 14px; border: 3px dashed var(--border); background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 2.3rem; font-weight: 900; color: var(--text-muted); transition: 0.2s; }
     .ans-cell.active { border: 3px solid var(--primary); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2); color: var(--primary); }
     .ans-cell.solved { border: 3px solid var(--success); background: var(--success); color: #ffffff; }
     .ans-cell.wrong { border-color: var(--error); animation: shake 0.35s; }
     .ans-cell.overflow-slot { border-style: dotted; opacity: 0.45; }
     .ans-cell.overflow-slot.solved { opacity: 1; border-style: solid; }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      75% { transform: translateX(6px); }
-    }
-
-    /* Flyvende 10'er animation */
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
     .flying-ten { position: fixed; z-index: 999; width: 44px; height: 44px; border-radius: 50%; background: var(--carry); color: #ffffff; font-size: 1.45rem; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(245, 158, 11, 0.45); pointer-events: none; transition: transform 0.75s cubic-bezier(0.22, 1.15, 0.36, 1), opacity 0.2s; }
-
-    /* Tal-tastatur */
     .instruction-text { font-size: 1.05rem; font-weight: 700; color: var(--text); margin-bottom: 1rem; min-height: 1.6rem; }
     .numpad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.6rem; width: 100%; max-width: 420px; margin-bottom: 1rem; }
     .num-btn { height: 58px; font-size: 1.55rem; font-weight: 800; border-radius: 14px; border: 2px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; transition: 0.15s; }
     .num-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary); color: #fff; transform: translateY(-2px); }
     .num-btn:disabled { opacity: 0.5; cursor: default; }
-
     .feedback-msg { min-height: 1.65rem; font-size: 1.08rem; font-weight: 700; margin-bottom: 0.75rem; }
     .feedback-msg.ok { color: var(--success); }
     .feedback-msg.err { color: var(--error); }
-
-    /* Knapper når regnestykket er løst */
     .solved-actions { display: none; flex-wrap: wrap; justify-content: center; gap: 0.85rem; margin-top: 0.25rem; }
-    .speak-btn { background: var(--hint-bg); color: var(--primary); border: 2px solid var(--hint-border); border-radius: 14px; padding: 0.85rem 1.4rem; font-size: 1.08rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; transition: 0.15s; }
-    .speak-btn:hover { border-color: var(--primary); transform: scale(1.03); }
-    .next-btn { background: var(--success); color: #fff; border: none; border-radius: 14px; padding: 0.9rem 1.9rem; font-size: 1.12rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); transition: 0.15s; }
-    .next-btn:hover { transform: scale(1.03); }
-
-    /* Slutskærm */
+    .speak-btn { background: var(--hint-bg); color: var(--primary); border: 2px solid var(--hint-border); border-radius: 14px; padding: 0.85rem 1.4rem; font-size: 1.08rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; }
+    .speak-btn:hover { border-color: var(--primary); }
+    .next-btn { background: var(--success); color: #fff; border: none; border-radius: 14px; padding: 0.9rem 1.9rem; font-size: 1.12rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
     .end-screen { display: none; flex-direction: column; align-items: center; padding: 1.5rem 0; }
     .end-emoji { font-size: 4.8rem; margin-bottom: 0.75rem; }
     .end-screen h2 { font-size: 2rem; color: var(--success); margin-bottom: 0.5rem; }
     .end-screen p { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 1.75rem; max-width: 440px; }
     .restart-btn { background: var(--primary); color: #fff; border: none; border-radius: 14px; padding: 0.9rem 2rem; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
-
     @media (max-width: 520px) {
       .cell, .carry-cell, .ans-cell { width: 44px; height: 52px; font-size: 1.85rem; }
       .carry-cell { height: 34px; font-size: 1.1rem; }
@@ -109,7 +79,7 @@
       <div class="game-title-header">🔟 10'er-overgang</div>
       <div class="header-actions">
         <span class="progress-pill" id="progressPill">1 / 100</span>
-        <button class="icon-btn" id="autoSpeakBtn" onclick="toggleAutoSpeak()" title="Automatisk oplæsning af facit til/fra">🔊</button>
+        <button class="icon-btn" id="autoSpeakBtn" onclick="toggleAutoSpeak()" title="Automatisk oplæsning til/fra">🔊</button>
         <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
       </div>
     </div>
@@ -117,4 +87,253 @@
 
   <main>
     <section class="game-card">
-      <div id="activeGame"
+      <div id="activeGame" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+        <div class="level-badge" id="levelBadge">Trin 1: Enere med 10'er-overgang</div>
+        <div class="math-board"><div class="math-grid" id="mathGrid"></div></div>
+        <div class="instruction-text" id="instructionText">Læg tallene sammen i den markerede kolonne:</div>
+        <div class="numpad" id="numpad">
+          <button class="num-btn" onclick="handleDigitInput(1)">1</button>
+          <button class="num-btn" onclick="handleDigitInput(2)">2</button>
+          <button class="num-btn" onclick="handleDigitInput(3)">3</button>
+          <button class="num-btn" onclick="handleDigitInput(4)">4</button>
+          <button class="num-btn" onclick="handleDigitInput(5)">5</button>
+          <button class="num-btn" onclick="handleDigitInput(6)">6</button>
+          <button class="num-btn" onclick="handleDigitInput(7)">7</button>
+          <button class="num-btn" onclick="handleDigitInput(8)">8</button>
+          <button class="num-btn" onclick="handleDigitInput(9)">9</button>
+          <button class="num-btn" onclick="handleDigitInput(0)">0</button>
+        </div>
+        <div class="feedback-msg" id="feedbackMsg"></div>
+        <div class="solved-actions" id="solvedActions">
+          <button class="speak-btn" onclick="speakResult()">🔊 Hør facit</button>
+          <button class="next-btn" id="nextBtn" onclick="nextProblem()">Næste stykke ▶</button>
+        </div>
+      </div>
+
+      <div class="end-screen" id="endScreen">
+        <div class="end-emoji">🏆🎉</div>
+        <h2>Fantastisk klaret!</h2>
+        <p>Du har gennemført alle 100 plusstykker og mestrer 10'er-overgangen!</p>
+        <button class="restart-btn" onclick="startNewGame()">Spil forfra 🔄</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const levelNames = [
+      "Trin 1: 1-cifrede tal med 10'er-overgang",
+      "Trin 2: 2-cifret + 1-cifret med 10'er-overgang",
+      "Trin 3: 2-cifrede tal med 10'er-overgang",
+      "Trin 4: 2-cifrede tal med to 10'er-overgange",
+      "Trin 5: 3-cifret + 2-cifret med 10'er-overgang",
+      "Trin 6: 3-cifrede tal med 10'er-overgang",
+      "Trin 7: 3-cifrede tal helt op til tusinder",
+      "Trin 8: 4-cifret + 3-cifret med 10'er-overgang",
+      "Trin 9: 4-cifrede tal med 10'er-overgang",
+      "Trin 10: Store 4-cifrede tal helt op til titusinder"
+    ];
+
+    function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    function generate100Problems() {
+      const list = [], used = new Set();
+      for (let tier = 0; tier < 10; tier++) {
+        let count = 0;
+        while (count < 10) {
+          let a = 0, b = 0;
+          if (tier === 0) { a = randInt(2, 9); b = randInt(10 - a, 9); }
+          else if (tier === 1) { const u1 = randInt(2, 9), u2 = randInt(10 - u1, 9); a = randInt(1, 8) * 10 + u1; b = u2; }
+          else if (tier === 2) { const u1 = randInt(2, 9), u2 = randInt(10 - u1, 9), t1 = randInt(1, 5), t2 = randInt(1, 8 - t1); a = t1 * 10 + u1; b = t2 * 10 + u2; }
+          else if (tier === 3) { const u1 = randInt(2, 9), u2 = randInt(10 - u1, 9), t1 = randInt(2, 9), t2 = randInt(9 - t1, 9); a = t1 * 10 + u1; b = t2 * 10 + u2; }
+          else if (tier === 4) { const u1 = randInt(3, 9), u2 = randInt(10 - u1, 9), t1 = randInt(3, 9), t2 = randInt(9 - t1, 9); a = randInt(1, 8) * 100 + t1 * 10 + u1; b = t2 * 10 + u2; }
+          else if (tier === 5) { const u1 = randInt(2, 9), u2 = randInt(10 - u1, 9), t1 = randInt(2, 8), t2 = randInt(9 - t1, 8), h1 = randInt(1, 5), h2 = randInt(1, 8 - h1); a = h1 * 100 + t1 * 10 + u1; b = h2 * 100 + t2 * 10 + u2; }
+          else if (tier === 6) { const u1 = randInt(3, 9), u2 = randInt(10 - u1, 9), t1 = randInt(3, 9), t2 = randInt(9 - t1, 9), h1 = randInt(3, 9), h2 = randInt(9 - h1, 9); a = h1 * 100 + t1 * 10 + u1; b = h2 * 100 + t2 * 10 + u2; }
+          else if (tier === 7) { const u1 = randInt(3, 9), u2 = randInt(10 - u1, 9), t1 = randInt(3, 9), t2 = randInt(9 - t1, 9), h1 = randInt(3, 9), h2 = randInt(9 - h1, 9); a = randInt(1, 8) * 1000 + h1 * 100 + t1 * 10 + u1; b = h2 * 100 + t2 * 10 + u2; }
+          else if (tier === 8) { const u1 = randInt(2, 9), u2 = randInt(10 - u1, 9), t1 = randInt(2, 8), t2 = randInt(9 - t1, 8), h1 = randInt(2, 8), h2 = randInt(9 - h1, 8), th1 = randInt(1, 5), th2 = randInt(1, 8 - th1); a = th1 * 1000 + h1 * 100 + t1 * 10 + u1; b = th2 * 1000 + h2 * 100 + t2 * 10 + u2; }
+          else { const u1 = randInt(3, 9), u2 = randInt(10 - u1, 9), t1 = randInt(3, 9), t2 = randInt(9 - t1, 9), h1 = randInt(3, 9), h2 = randInt(9 - h1, 9), th1 = randInt(3, 9), th2 = randInt(9 - th1, 9); a = th1 * 1000 + h1 * 100 + t1 * 10 + u1; b = th2 * 1000 + h2 * 100 + t2 * 10 + u2; }
+          const key = `${a}+${b}`;
+          if (!used.has(key)) { used.add(key); list.push({ a, b, sum: a + b, tier }); count++; }
+        }
+      }
+      return list;
+    }
+
+    let problems = [], currentIdx = 0, numCols = 0, activeCol = 0, carries = [], digitsA = [], digitsB = [], isAnimating = false, isProblemDone = false, autoSpeak = true, availableVoices = [];
+
+    function loadVoices() { if ('speechSynthesis' in window) availableVoices = window.speechSynthesis.getVoices(); }
+    if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
+
+    function startNewGame() {
+      problems = generate100Problems();
+      currentIdx = 0;
+      document.getElementById('activeGame').style.display = 'flex';
+      document.getElementById('endScreen').style.display = 'none';
+      loadProblem();
+    }
+
+    function loadProblem() {
+      const prob = problems[currentIdx];
+      isAnimating = false; isProblemDone = false;
+      document.getElementById('progressPill').textContent = `${currentIdx + 1} / ${problems.length}`;
+      document.getElementById('levelBadge').textContent = levelNames[prob.tier];
+      document.getElementById('solvedActions').style.display = 'none';
+      document.getElementById('numpad').style.display = 'grid';
+      setNumpadDisabled(false);
+      const feedback = document.getElementById('feedbackMsg');
+      feedback.textContent = ''; feedback.className = 'feedback-msg';
+
+      const strA = String(prob.a), strB = String(prob.b), strSum = String(prob.sum);
+      const maxInputLen = Math.max(strA.length, strB.length);
+      const hasOverflow = strSum.length > maxInputLen;
+      numCols = hasOverflow ? maxInputLen + 1 : maxInputLen;
+      digitsA = strA.padStart(numCols, ' ').split('');
+      digitsB = strB.padStart(numCols, ' ').split('');
+      carries = new Array(numCols).fill(0);
+      activeCol = numCols - 1;
+      renderBoard(hasOverflow);
+      highlightActiveColumn();
+    }
+
+    function renderBoard(hasOverflow) {
+      const grid = document.getElementById('mathGrid');
+      grid.innerHTML = '';
+      grid.style.gridTemplateColumns = `42px repeat(${numCols}, auto)`;
+      grid.appendChild(createDiv(''));
+      for (let c = 0; c < numCols; c++) { const el = createDiv('carry-cell'); el.id = `carry-${c}`; grid.appendChild(el); }
+      grid.appendChild(createDiv(''));
+      for (let c = 0; c < numCols; c++) { const el = createDiv('cell', digitsA[c] === ' ' ? '' : digitsA[c]); el.id = `cellA-${c}`; grid.appendChild(el); }
+      grid.appendChild(createDiv('plus-sign', '+'));
+      for (let c = 0; c < numCols; c++) { const el = createDiv('cell', digitsB[c] === ' ' ? '' : digitsB[c]); el.id = `cellB-${c}`; grid.appendChild(el); }
+      grid.appendChild(createDiv('sum-line'));
+      grid.appendChild(createDiv(''));
+      for (let c = 0; c < numCols; c++) {
+        const ans = createDiv('ans-cell', '?'); ans.id = `ans-${c}`;
+        if (c === 0 && hasOverflow) { ans.classList.add('overflow-slot'); ans.textContent = ''; }
+        grid.appendChild(ans);
+      }
+    }
+
+    function createDiv(className, text = '') { const el = document.createElement('div'); if (className) el.className = className; el.textContent = text; return el; }
+
+    function highlightActiveColumn() {
+      for (let c = 0; c < numCols; c++) {
+        document.getElementById(`cellA-${c}`).classList.toggle('col-highlight', c === activeCol);
+        document.getElementById(`cellB-${c}`).classList.toggle('col-highlight', c === activeCol);
+        const ansEl = document.getElementById(`ans-${c}`);
+        if (!ansEl.classList.contains('solved')) ansEl.classList.toggle('active', c === activeCol);
+      }
+      const dA = digitsA[activeCol] === ' ' ? 0 : parseInt(digitsA[activeCol], 10);
+      const dB = digitsB[activeCol] === ' ' ? 0 : parseInt(digitsB[activeCol], 10);
+      const carry = carries[activeCol];
+      document.getElementById('instructionText').textContent = `Hvad giver ${dA} + ${dB}${carry > 0 ? ` + ${carry} (i mente)` : ''}?`;
+    }
+
+    function handleDigitInput(chosenDigit) {
+      if (isAnimating || isProblemDone) return;
+      const dA = digitsA[activeCol] === ' ' ? 0 : parseInt(digitsA[activeCol], 10);
+      const dB = digitsB[activeCol] === ' ' ? 0 : parseInt(digitsB[activeCol], 10);
+      const colSum = dA + dB + carries[activeCol];
+      const expectedOnes = colSum % 10, newCarry = Math.floor(colSum / 10);
+      const ansEl = document.getElementById(`ans-${activeCol}`), feedback = document.getElementById('feedbackMsg');
+
+      if (chosenDigit === expectedOnes) {
+        ansEl.textContent = expectedOnes; ansEl.classList.remove('active', 'wrong'); ansEl.classList.add('solved');
+        if (newCarry > 0) {
+          isAnimating = true; setNumpadDisabled(true);
+          const targetCol = activeCol - 1;
+          const hasLeftDigit = targetCol >= 0 && (digitsA[targetCol] !== ' ' || digitsB[targetCol] !== ' ');
+          if (hasLeftDigit) {
+            feedback.textContent = `${colSum} er over 10 – 10'eren flyver op til venstre! 🚀`; feedback.className = 'feedback-msg ok';
+            const targetEl = document.getElementById(`carry-${targetCol}`);
+            animateFlyingTen(ansEl, targetEl, () => {
+              carries[targetCol] = newCarry; targetEl.textContent = newCarry; targetEl.classList.add('has-carry');
+              activeCol--; isAnimating = false; setNumpadDisabled(false); highlightActiveColumn();
+            });
+          } else {
+            feedback.textContent = `Intet tal til venstre – 10'eren falder ned på facitlinjen! ⬇️`; feedback.className = 'feedback-msg ok';
+            const dropTargetEl = document.getElementById(`ans-${targetCol}`);
+            animateFlyingTen(ansEl, dropTargetEl, () => {
+              dropTargetEl.textContent = newCarry; dropTargetEl.classList.remove('overflow-slot'); dropTargetEl.classList.add('solved');
+              completeProblem();
+            });
+          }
+        } else {
+          const nextCol = activeCol - 1;
+          const hasMoreDigits = nextCol >= 0 && (digitsA[nextCol] !== ' ' || digitsB[nextCol] !== ' ');
+          if (hasMoreDigits) { feedback.textContent = 'Flot! Fortsæt med næste kolonne ✨'; feedback.className = 'feedback-msg ok'; activeCol = nextCol; highlightActiveColumn(); }
+          else completeProblem();
+        }
+      } else {
+        ansEl.classList.remove('wrong'); void ansEl.offsetWidth; ansEl.classList.add('wrong');
+        feedback.textContent = `Ikke helt! Husk kun at skrive ener-cifret i feltet.`; feedback.className = 'feedback-msg err';
+      }
+    }
+
+    function animateFlyingTen(fromEl, toEl, onDone) {
+      const fromRect = fromEl.getBoundingClientRect(), toRect = toEl.getBoundingClientRect();
+      const flyer = document.createElement('div');
+      flyer.className = 'flying-ten'; flyer.textContent = '1';
+      flyer.style.left = `${fromRect.left + fromRect.width / 2 - 22}px`;
+      flyer.style.top = `${fromRect.top + fromRect.height / 2 - 22}px`;
+      document.body.appendChild(flyer);
+      const deltaX = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
+      const deltaY = (toRect.top + toRect.height / 2) - (fromRect.top + fromRect.height / 2);
+      requestAnimationFrame(() => requestAnimationFrame(() => { flyer.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(1.05)`; }));
+      setTimeout(() => { flyer.remove(); onDone(); }, 780);
+    }
+
+    function completeProblem() {
+      isProblemDone = true;
+      for (let c = 0; c < numCols; c++) { document.getElementById(`cellA-${c}`).classList.remove('col-highlight'); document.getElementById(`cellB-${c}`).classList.remove('col-highlight'); }
+      const prob = problems[currentIdx];
+      document.getElementById('instructionText').textContent = `${prob.a} + ${prob.b} = ${prob.sum}`;
+      document.getElementById('numpad').style.display = 'none';
+      const feedback = document.getElementById('feedbackMsg');
+      feedback.textContent = `Rigtigt! Facit er ${prob.sum} 🎉`; feedback.className = 'feedback-msg ok';
+      document.getElementById('solvedActions').style.display = 'flex';
+      document.getElementById('nextBtn').focus();
+      if (autoSpeak) setTimeout(() => speakResult(), 300);
+    }
+
+    function speakResult() {
+      if (!('speechSynthesis' in window)) return;
+      const prob = problems[currentIdx];
+      window.speechSynthesis.cancel();
+      setTimeout(() => {
+        const utterance = new SpeechSynthesisUtterance(`${prob.a} plus ${prob.b} er lig med ${prob.sum}`);
+        utterance.lang = 'da-DK'; utterance.rate = 0.85;
+        if (availableVoices.length === 0) availableVoices = window.speechSynthesis.getVoices();
+        const danishVoice = availableVoices.find(v => v.lang.toLowerCase().includes('da'));
+        if (danishVoice) utterance.voice = danishVoice;
+        window.speechSynthesis.speak(utterance);
+      }, 50);
+    }
+
+    function nextProblem() {
+      currentIdx++;
+      if (currentIdx >= problems.length) { document.getElementById('activeGame').style.display = 'none'; document.getElementById('endScreen').style.display = 'flex'; }
+      else loadProblem();
+    }
+
+    function setNumpadDisabled(disabled) { document.querySelectorAll('.num-btn').forEach(btn => btn.disabled = disabled); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key >= '0' && e.key <= '9') handleDigitInput(parseInt(e.key, 10));
+      else if (e.key === 'Enter' && isProblemDone) nextProblem();
+    });
+
+    function toggleAutoSpeak() { autoSpeak = !autoSpeak; document.getElementById('autoSpeakBtn').textContent = autoSpeak ? '🔊' : '🔇'; }
+
+    function toggleTheme() {
+      const html = document.documentElement, btn = document.getElementById('themeBtn');
+      if (html.getAttribute('data-theme') === 'dark') { html.removeAttribute('data-theme'); btn.textContent = '🌙'; localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); btn.textContent = '☀️'; localStorage.setItem('theme', 'dark'); }
+    }
+
+    (function init() {
+      if (localStorage.getItem('theme') === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); document.getElementById('themeBtn').textContent = '☀️'; }
+      startNewGame();
+    })();
+  </script>
+</body>
+</html>
