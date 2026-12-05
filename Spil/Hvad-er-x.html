@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hvad er x? – Spil og Lær</title>
+  <style>
+    :root {
+      --bg: #f4f7fb; --surface: #ffffff; --text: #1e293b; --text-muted: #64748b;
+      --primary: #2563eb; --primary-hover: #1d4ed8; --accent-big: #8b5cf6;
+      --success: #10b981; --error: #ef4444; --warn: #f59e0b;
+      --hint-bg: #eff6ff; --hint-border: #bfdbfe;
+      --box-x-bg: #8b5cf6; --box-x-border: #6d28d9;
+      --box-num-bg: #e2e8f0; --box-num-border: #94a3b8; --box-num-text: #1e293b;
+      --scale-metal: #64748b; --border: #e2e8f0;
+      --shadow: 0 4px 12px rgba(0,0,0,0.06); --radius: 20px;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a; --surface: #1e293b; --text: #f1f5f9; --text-muted: #94a3b8;
+      --primary: #3b82f6; --primary-hover: #60a5fa; --accent-big: #a78bfa;
+      --success: #10b981; --error: #f87171; --warn: #fbbf24;
+      --hint-bg: #172554; --hint-border: #1e3a8a;
+      --box-x-bg: #7c3aed; --box-x-border: #a78bfa;
+      --box-num-bg: #334155; --box-num-border: #64748b; --box-num-text: #f1f5f9;
+      --scale-metal: #94a3b8; --border: #334155;
+      --shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); transition: 0.25s; min-height: 100vh; display: flex; flex-direction: column; }
+
+    header { background-color: var(--surface); border-bottom: 1px solid var(--border); padding: 0.75rem 1.5rem; box-shadow: var(--shadow); }
+    .nav-container { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .back-btn { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--text); font-weight: 700; background: var(--bg); border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 999px; }
+    .back-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .game-title-header { font-size: 1.25rem; font-weight: 800; color: var(--accent-big); }
+    .header-actions { display: flex; align-items: center; gap: 0.5rem; }
+    .icon-btn { background: var(--bg); border: 1px solid var(--border); color: var(--text); width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.2rem; }
+    .progress-pill { background: var(--bg); border: 1px solid var(--border); padding: 0.45rem 0.9rem; border-radius: 999px; font-weight: 800; font-size: 0.9rem; color: var(--text-muted); }
+
+    main { max-width: 920px; width: 100%; margin: 1.75rem auto; padding: 0 1.25rem; flex-grow: 1; display: flex; align-items: center; justify-content: center; }
+    .game-card { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem 2rem; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+    .level-badge { background: rgba(139, 92, 246, 0.14); color: var(--accent-big); font-size: 0.82rem; font-weight: 800; padding: 0.3rem 0.9rem; border-radius: 999px; margin-bottom: 0.9rem; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    /* Ligning øverst */
+    .equation-box { background: var(--bg); border: 2px solid var(--border); border-radius: 18px; padding: 0.9rem 2.2rem; margin-bottom: 1.1rem; display: inline-flex; align-items: center; gap: 0.85rem; }
+    .eq-text { font-size: 2.3rem; font-weight: 900; letter-spacing: 0.03em; color: var(--text); }
+    .eq-text span.x-highlight { color: var(--accent-big); }
+
+    .status-banner { min-height: 1.7rem; font-size: 1.02rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--text-muted); }
+    .status-banner.balanced { color: var(--success); }
+    .status-banner.unbalanced { color: var(--warn); }
+
+    /* Balancevægt */
+    .scale-stage { width: 100%; max-width: 680px; margin: 0.5rem auto 1.4rem; position: relative; padding-top: 1.5rem; }
+    .scale-assembly { position: relative; width: 100%; height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+
+    /* Vippebjælke */
+    .scale-beam { position: relative; width: 84%; height: 10px; background: var(--scale-metal); border-radius: 999px; transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1); transform-origin: center center; z-index: 2; margin-bottom: 92px; }
+    .scale-beam.tilt-left { transform: rotate(-7deg); }
+    .scale-beam.tilt-right { transform: rotate(7deg); }
+    .scale-beam.level { transform: rotate(0deg); }
+
+    /* De to vægtplader */
+    .pan-holder { position: absolute; bottom: 10px; width: 44%; display: flex; flex-direction: column; align-items: center; transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1); }
+    .pan-holder.left { left: -2%; }
+    .pan-holder.right { right: -2%; }
+    .scale-beam.tilt-left .pan-holder { transform: rotate(7deg); }
+    .scale-beam.tilt-right .pan-holder { transform: rotate(-7deg); }
+    .scale-beam.level .pan-holder { transform: rotate(0deg); }
+
+    .boxes-cluster { display: flex; flex-wrap: wrap-reverse; justify-content: center; align-items: flex-end; gap: 0.45rem; padding: 0 0.4rem 0.35rem; min-height: 62px; width: 100%; }
+
+    /* Kasser på vægten */
+    .weight-box { width: 48px; height: 48px; border-radius: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; transition: transform 0.16s, opacity 0.2s, box-shadow 0.16s; box-shadow: 0 3px 6px rgba(0,0,0,0.12); }
+    .weight-box:hover { transform: translateY(-4px) scale(1.06); }
+    .weight-box.box-x { background: var(--box-x-bg); border: 2px solid var(--box-x-border); color: #ffffff; font-size: 1.45rem; }
+    .weight-box.box-num { background: var(--box-num-bg); border: 2px solid var(--box-num-border); color: var(--box-num-text); font-size: 1.2rem; }
+    .weight-box.box-num.blank-unit { font-size: 0; } /* Kasser uden tal repræsenterer 1 */
+    .weight-box.must-match { outline: 3px dashed var(--warn); outline-offset: 2px; }
+
+    .pan-plate { width: 100%; height: 12px; background: var(--scale-metal); border-radius: 4px 4px 12px 12px; }
+    .pan-stem { width: 6px; height: 22px; background: var(--scale-metal); }
+
+    /* Midtersøjle og fod */
+    .scale-pillar { position: absolute; bottom: 18px; width: 14px; height: 96px; background: var(--scale-metal); border-radius: 6px 6px 0 0; z-index: 1; }
+    .scale-pivot { position: absolute; bottom: 102px; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); border: 4px solid var(--surface); z-index: 3; }
+    .scale-base { position: absolute; bottom: 0; width: 150px; height: 20px; background: var(--scale-metal); border-radius: 10px 10px 4px 4px; }
+
+    /* Svarområde når x er isoleret */
+    .answer-panel { display: none; flex-direction: column; align-items: center; gap: 0.75rem; background: var(--hint-bg); border: 2px solid var(--hint-border); border-radius: 18px; padding: 1.1rem 1.75rem; margin-bottom: 0.75rem; animation: popIn 0.3s ease; }
+    @keyframes popIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    .answer-row { display: flex; align-items: center; gap: 0.7rem; }
+    .answer-label { font-size: 1.65rem; font-weight: 900; color: var(--accent-big); }
+    .x-input { width: 96px; height: 52px; font-size: 1.6rem; font-weight: 900; text-align: center; border-radius: 12px; border: 3px solid var(--primary); background: var(--surface); color: var(--text); outline: none; }
+    .x-input.wrong { border-color: var(--error); animation: shake 0.35s; }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+    .check-btn { background: var(--primary); color: #fff; border: none; border-radius: 12px; height: 52px; padding: 0 1.4rem; font-size: 1.1rem; font-weight: 800; cursor: pointer; }
+    .check-btn:hover { background: var(--primary-hover); }
+
+    .controls-row { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 0.25rem; }
+    .reset-scale-btn { background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px; padding: 0.45rem 1.1rem; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+    .reset-scale-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .feedback-msg { min-height: 1.6rem; font-size: 1.08rem; font-weight: 700; margin-top: 0.35rem; }
+    .feedback-msg.ok { color: var(--success); }
+    .feedback-msg.err { color: var(--error); }
+
+    .next-btn { display: none; background: var(--success); color: #fff; border: none; border-radius: 14px; padding: 0.9rem 2rem; font-size: 1.15rem; font-weight: 800; cursor: pointer; margin-top: 0.6rem; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
+    .next-btn:hover { transform: scale(1.03); }
+
+    .end-screen { display: none; flex-direction: column; align-items: center; padding: 1.5rem 0; }
+    .end-emoji { font-size: 4.8rem; margin-bottom: 0.75rem; }
+    .end-screen h2 { font-size: 2rem; color: var(--success); margin-bottom: 0.5rem; }
+    .end-screen p { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 1.75rem; max-width: 440px; }
+    .restart-btn { background: var(--primary); color: #fff; border: none; border-radius: 14px; padding: 0.9rem 2rem; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+
+    @media (max-width: 600px) {
+      .weight-box { width: 40px; height: 40px; font-size: 1.15rem; }
+      .eq-text { font-size: 1.85rem; }
+      .scale-beam { width: 92%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="../index.html" class="back-btn">← Tilbage</a>
+      <div class="game-title-header">⚖️ Hvad er x?</div>
+      <div class="header-actions">
+        <span class="progress-pill" id="progressPill">1 / 30</span>
+        <button class="icon-btn" id="autoSpeakBtn" onclick="toggleAutoSpeak()" title="Oplæsning til/fra">🔊</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="game-card">
+      <div id="activeGame" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+        <div class="level-badge" id="levelBadge">Trin 1: Enkle ligninger</div>
+
+        <div class="equation-box">
+          <div class="eq-text" id="equationText">x + 2 = 5</div>
+        </div>
+
+        <div class="status-banner balanced" id="statusBanner">
+          Klik på de tomme kasser på begge sider, så x står helt alene!
+        </div>
+
+        <!-- Vægt med to plader -->
+        <div class="scale-stage">
+          <div class="scale-assembly">
+            <div class="scale-beam level" id="scaleBeam">
+              <div class="pan-holder left">
+                <div class="boxes-cluster" id="leftPan"></div>
+                <div class="pan-plate"></div>
+                <div class="pan-stem"></div>
+              </div>
+              <div class="pan-holder right">
+                <div class="boxes-cluster" id="rightPan"></div>
+                <div class="pan-plate"></div>
+                <div class="pan-stem"></div>
+              </div>
+            </div>
+            <div class="scale-pivot"></div>
+            <div class="scale-pillar"></div>
+            <div class="scale-base"></div>
+          </div>
+        </div>
+
+        <!-- Input når x er isoleret -->
+        <div class="answer-panel" id="answerPanel">
+          <div style="font-weight: 700; color: var(--primary);">Flot! Nu står x alene på vægten. Hvad er x?</div>
+          <div class="answer-row">
+            <span class="answer-label">x =</span>
+            <input type="number" id="xInput" class="x-input" placeholder="?" />
+            <button class="check-btn" onclick="checkXValue()">Tjek ✓</button>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <button class="reset-scale-btn" id="resetScaleBtn" onclick="resetCurrentEquation()">Nulstil vægten ↺</button>
+        </div>
+
+        <div class="feedback-msg" id="feedbackMsg"></div>
+        <button class="next-btn" id="nextBtn" onclick="nextEquation()">Næste ligning ▶</button>
+      </div>
+
+      <div class="end-screen" id="endScreen">
+        <div class="end-emoji">🏆⚖️</div>
+        <h2>Mester i ligninger!</h2>
+        <p>Du har løst alle 30 ligninger og holdt vægten i perfekt balance!</p>
+        <button class="restart-btn" onclick="startNewGame()">Spil forfra 🔄</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 30 LIGNINGER I STIGENDE SVÆRHEDSGRAD
+    // Format: { lx: antal x tv, lc: konstant tv, rx: antal x th, rc: konstant th, x: facit, tier }
+    // =========================================================================
+    const equations = [
+      // Trin 1 (1-6): 1 x og små tal (1-kasser uden tekst på kassen)
+      { lx: 1, lc: 1, rx: 0, rc: 4, x: 3, tier: "Trin 1: Find x med én ubekendt" },
+      { lx: 1, lc: 2, rx: 0, rc: 5, x: 3, tier: "Trin 1: Find x med én ubekendt" },
+      { lx: 1, lc: 3, rx: 0, rc: 7, x: 4, tier: "Trin 1: Find x med én ubekendt" },
+      { lx: 0, lc: 6, rx: 1, rc: 2, x: 4, tier: "Trin 1: Find x med én ubekendt" },
+      { lx: 1, lc: 4, rx: 0, rc: 9, x: 5, tier: "Trin 1: Find x med én ubekendt" },
+      { lx: 0, lc: 8, rx: 1, rc: 3, x: 5, tier: "Trin 1: Find x med én ubekendt" },
+
+      // Trin 2 (7-12): Flere x'er på den ene side
+      { lx: 2, lc: 0, rx: 0, rc: 6, x: 3, tier: "Trin 2: Flere x-kasser på én plade" },
+      { lx: 2, lc: 1, rx: 0, rc: 7, x: 3, tier: "Trin 2: Flere x-kasser på én plade" },
+      { lx: 2, lc: 2, rx: 0, rc: 10, x: 4, tier: "Trin 2: Flere x-kasser på én plade" },
+      { lx: 3, lc: 0, rx: 0, rc: 9, x: 3, tier: "Trin 2: Flere x-kasser på én plade" },
+      { lx: 3, lc: 2, rx: 0, rc: 14, x: 4, tier: "Trin 2: Flere x-kasser på én plade" },
+      { lx: 0, lc: 13, rx: 2, rc: 3, x: 5, tier: "Trin 2: Flere x-kasser på én plade" },
+
+      // Trin 3 (13-18): x på begge sider af lighedstegnet
+      { lx: 2, lc: 1, rx: 1, rc: 5, x: 4, tier: "Trin 3: x på begge sider af vægten" },
+      { lx: 2, lc: 3, rx: 1, rc: 8, x: 5, tier: "Trin 3: x på begge sider af vægten" },
+      { lx: 3, lc: 1, rx: 2, rc: 7, x: 6, tier: "Trin 3: x på begge sider af vægten" },
+      { lx: 1, lc: 9, rx: 2, rc: 3, x: 6, tier: "Trin 3: x på begge sider af vægten" },
+      { lx: 3, lc: 2, rx: 2, rc: 9, x: 7, tier: "Trin 3: x på begge sider af vægten" },
+      { lx: 2, lc: 10, rx: 3, rc: 2, x: 8, tier: "Trin 3: x på begge sider af vægten" },
+
+      // Trin 4 (19-24): Både flere x'er tilbage og konstanter på begge sider
+      { lx: 3, lc: 2, rx: 1, rc: 10, x: 4, tier: "Trin 4: Større ligninger på vægten" },
+      { lx: 3, lc: 4, rx: 1, rc: 14, x: 5, tier: "Trin 4: Større ligninger på vægten" },
+      { lx: 4, lc: 1, rx: 2, rc: 13, x: 6, tier: "Trin 4: Større ligninger på vægten" },
+      { lx: 2, lc: 15, rx: 4, rc: 3, x: 6, tier: "Trin 4: Større ligninger på vægten" },
+      { lx: 4, lc: 3, rx: 2, rc: 17, x: 7, tier: "Trin 4: Større ligninger på vægten" },
+      { lx: 3, lc: 18, rx: 5, rc: 4, x: 7, tier: "Trin 4: Større ligninger på vægten" },
+
+      // Trin 5 (25-30): Ekspert-ligninger
+      { lx: 4, lc: 5, rx: 1, rc: 23, x: 6, tier: "Trin 5: Ekspert-ligninger" },
+      { lx: 5, lc: 2, rx: 2, rc: 23, x: 7, tier: "Trin 5: Ekspert-ligninger" },
+      { lx: 4, lc: 6, rx: 2, rc: 22, x: 8, tier: "Trin 5: Ekspert-ligninger" },
+      { lx: 3, lc: 25, rx: 5, rc: 7, x: 9, tier: "Trin 5: Ekspert-ligninger" },
+      { lx: 5, lc: 4, rx: 2, rc: 31, x: 9, tier: "Trin 5: Ekspert-ligninger" },
+      { lx: 4, lc: 8, rx: 2, rc: 28, x: 10, tier: "Trin 5: Ekspert-ligninger" }
+    ];
+
+    let currentIdx = 0;
+    let leftBoxes = [];
+    let rightBoxes = [];
+    let isSolved = false;
+    let autoSpeak = true;
+    let availableVoices = [];
+
+    function loadVoices() { if ('speechSynthesis' in window) availableVoices = window.speechSynthesis.getVoices(); }
+    if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
+
+    function formatEquationHTML(eq) {
+      const sideStr = (xCount, cVal) => {
+        const parts = [];
+        if (xCount > 0) parts.push(`${xCount === 1 ? '' : xCount}<span class="x-highlight">x</span>`);
+        if (cVal > 0 || parts.length === 0) parts.push(`${cVal}`);
+        return parts.join(' + ');
+      };
+      return `${sideStr(eq.lx, eq.lc)} = ${sideStr(eq.rx, eq.rc)}`;
+    }
+
+    // Deler et tal op i kasser uden tekst (1'ere) eller kasser med tal, så der altid er overskueligt antal kasser
+    function buildSideBoxes(xCount, constVal) {
+      const boxes = [];
+      for (let i = 0; i < xCount; i++) {
+        boxes.push({ type: 'x', value: 1 });
+      }
+      // Op til 6 enheder vises som helt tomme 1-kasser; større tal kombineres med 5-kasser så man altid kan fjerne præcis samme mængde på begge sider
+      let rem = constVal;
+      while (rem >= 5 && constVal > 7) {
+        boxes.push({ type: 'num', value: 5 });
+        rem -= 5;
+      }
+      for (let i = 0; i < rem; i++) {
+        boxes.push({ type: 'num', value: 1 });
+      }
+      return boxes;
+    }
+
+    function startNewGame() {
+      currentIdx = 0;
+      document.getElementById('activeGame').style.display = 'flex';
+      document.getElementById('endScreen').style.display = 'none';
+      resetCurrentEquation();
+    }
+
+    function resetCurrentEquation() {
+      const eq = equations[currentIdx];
+      isSolved = false;
+      document.getElementById('progressPill').textContent = `${currentIdx + 1} / ${equations.length}`;
+      document.getElementById('levelBadge').textContent = eq.tier;
+      document.getElementById('equationText').innerHTML = formatEquationHTML(eq);
+
+      leftBoxes = buildSideBoxes(eq.lx, eq.lc);
+      rightBoxes = buildSideBoxes(eq.rx, eq.rc);
+
+      document.getElementById('answerPanel').style.display = 'none';
+      document.getElementById('nextBtn').style.display = 'none';
+      document.getElementById('resetScaleBtn').style.display = 'inline-block';
+      const feedback = document.getElementById('feedbackMsg');
+      feedback.textContent = ''; feedback.className = 'feedback-msg';
+
+      const input = document.getElementById('xInput');
+      input.value = ''; input.classList.remove('wrong');
+
+      renderScale();
+    }
+
+    function renderScale() {
+      const eq = equations[currentIdx];
+      const leftPan = document.getElementById('leftPan');
+      const rightPan = document.getElementById('rightPan');
+      leftPan.innerHTML = '';
+      rightPan.innerHTML = '';
+
+      leftBoxes.forEach((box, idx) => {
+        leftPan.appendChild(createBoxElement(box, 'left', idx));
+      });
+      rightBoxes.forEach((box, idx) => {
+        rightPan.appendChild(createBoxElement(box, 'right', idx));
+      });
+
+      // Beregn reel vægt på hver side for at vippe vægten
+      const leftWeight = leftBoxes.reduce((sum, b) => sum + (b.type === 'x' ? eq.x : b.value), 0);
+      const rightWeight = rightBoxes.reduce((sum, b) => sum + (b.type === 'x' ? eq.x : b.value), 0);
+
+      const beam = document.getElementById('scaleBeam');
+      const banner = document.getElementById('statusBanner');
+      beam.classList.remove('tilt-left', 'tilt-right', 'level');
+
+      if (leftWeight > rightWeight) {
+        beam.classList.add('tilt-left');
+        banner.textContent = 'Vægten tipper til venstre! Fjern det samme på højre side for at skabe balance.';
+        banner.className = 'status-banner unbalanced';
+      } else if (rightWeight > leftWeight) {
+        beam.classList.add('tilt-right');
+        banner.textContent = 'Vægten tipper til højre! Fjern det samme på venstre side for at skabe balance.';
+        banner.className = 'status-banner unbalanced';
+      } else {
+        beam.classList.add('level');
+        checkIfReadyToSolve();
+      }
+    }
+
+    function createBoxElement(box, side, idx) {
+      const el = document.createElement('div');
+      el.className = 'weight-box ' + (box.type === 'x' ? 'box-x' : 'box-num');
+      if (box.type === 'x') {
+        el.textContent = 'x';
+        el.title = 'Klik for at fjerne en x-kasse';
+      } else if (box.value === 1) {
+        el.classList.add('blank-unit');
+        el.title = 'Klik for at fjerne denne kasse';
+      } else {
+        el.textContent = box.value;
+        el.title = `Klik for at fjerne kassen (${box.value})`;
+      }
+      el.onclick = () => removeBox(side, idx);
+      return el;
+    }
+
+    function removeBox(side, idx) {
+      if (isSolved) return;
+      const sourceList = side === 'left' ? leftBoxes : rightBoxes;
+      const box = sourceList[idx];
+
+      // Undgå at fjerne det allersidste x på vægten
+      const totalX = leftBoxes.filter(b => b.type === 'x').length + rightBoxes.filter(b => b.type === 'x').length;
+      if (box.type === 'x' && totalX <= 1) {
+        const feedback = document.getElementById('feedbackMsg');
+        feedback.textContent = 'Du skal beholde mindst én x-kasse på vægten!';
+        feedback.className = 'feedback-msg err';
+        return;
+      }
+
+      document.getElementById('feedbackMsg').textContent = '';
+      sourceList.splice(idx, 1);
+      renderScale();
+    }
+
+    function checkIfReadyToSolve() {
+      const leftX = leftBoxes.filter(b => b.type === 'x').length;
+      const rightX = rightBoxes.filter(b => b.type === 'x').length;
+      const leftConst = leftBoxes.filter(b => b.type === 'num').reduce((s, b) => s + b.value, 0);
+      const rightConst = rightBoxes.filter(b => b.type === 'num').reduce((s, b) => s + b.value, 0);
+
+      const banner = document.getElementById('statusBanner');
+      const answerPanel = document.getElementById('answerPanel');
+
+      // Klar til svar når alle x'er er samlet på én side (uden konstanter) og kun tal på den anden side
+      const xIsolatedLeft = leftX >= 1 && leftConst === 0 && rightX === 0;
+      const xIsolatedRight = rightX >= 1 && rightConst === 0 && leftX === 0;
+
+      if (xIsolatedLeft || xIsolatedRight) {
+        const remainingX = Math.max(leftX, rightX);
+        banner.textContent = remainingX === 1
+          ? 'Vægten er i balance, og x står alene!'
+          : `Vægten er i balance! Del tallet ligeligt mellem de ${remainingX} x-kasser.`;
+        banner.className = 'status-banner balanced';
+        answerPanel.style.display = 'flex';
+        document.getElementById('xInput').focus();
+      } else {
+        answerPanel.style.display = 'none';
+        banner.textContent = 'Vægten er i balance! Klik flere ens kasser væk på begge sider.';
+        banner.className = 'status-banner balanced';
+      }
+    }
+
+    function checkXValue() {
+      if (isSolved) return;
+      const eq = equations[currentIdx];
+      const input = document.getElementById('xInput');
+      const val = parseInt(input.value, 10);
+      const feedback = document.getElementById('feedbackMsg');
+
+      if (val === eq.x) {
+        isSolved = true;
+        document.getElementById('answerPanel').style.display = 'none';
+        document.getElementById('resetScaleBtn').style.display = 'none';
+        feedback.textContent = `Rigtigt! x = ${eq.x} 🎉`;
+        feedback.className = 'feedback-msg ok';
+        document.getElementById('nextBtn').style.display = 'inline-block';
+        document.getElementById('nextBtn').focus();
+        if (autoSpeak) speakSolution(eq.x);
+      } else {
+        input.classList.remove('wrong');
+        void input.offsetWidth;
+        input.classList.add('wrong');
+        feedback.textContent = 'Ikke helt – tæl kasserne på den modsatte vægtplade og prøv igen!';
+        feedback.className = 'feedback-msg err';
+        input.focus();
+      }
+    }
+
+    function speakSolution(xVal) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      setTimeout(() => {
+        const utterance = new SpeechSynthesisUtterance(`Rigtigt! x er lig med ${xVal}`);
+        utterance.lang = 'da-DK'; utterance.rate = 0.88;
+        if (availableVoices.length === 0) availableVoices = window.speechSynthesis.getVoices();
+        const danishVoice = availableVoices.find(v => v.lang.toLowerCase().includes('da'));
+        if (danishVoice) utterance.voice = danishVoice;
+        window.speechSynthesis.speak(utterance);
+      }, 50);
+    }
+
+    function nextEquation() {
+      currentIdx++;
+      if (currentIdx >= equations.length) {
+        document.getElementById('activeGame').style.display = 'none';
+        document.getElementById('endScreen').style.display = 'flex';
+      } else {
+        resetCurrentEquation();
+      }
+    }
+
+    document.getElementById('xInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        checkXValue();
+      }
+    });
+
+    function toggleAutoSpeak() {
+      autoSpeak = !autoSpeak;
+      document.getElementById('autoSpeakBtn').textContent = autoSpeak ? '🔊' : '🔇';
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement, btn = document.getElementById('themeBtn');
+      if (html.getAttribute('data-theme') === 'dark') { html.removeAttribute('data-theme'); btn.textContent = '🌙'; localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); btn.textContent = '☀️'; localStorage.setItem('theme', 'dark'); }
+    }
+
+    (function init() {
+      if (localStorage.getItem('theme') === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); document.getElementById('themeBtn').textContent = '☀️'; }
+      startNewGame();
+    })();
+  </script>
+</body>
+</html>
