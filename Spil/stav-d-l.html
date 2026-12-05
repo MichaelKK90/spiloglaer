@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stav med D eller L – Spil og Lær</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #10b981;
+      --error: #ef4444;
+      --hint-bg: #eff6ff;
+      --hint-border: #bfdbfe;
+      --border: #e2e8f0;
+      --sky-top: #bae6fd;
+      --sky-bottom: #e0f2fe;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      --radius: 20px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --success: #10b981;
+      --error: #f87171;
+      --hint-bg: #172554;
+      --hint-border: #1e3a8a;
+      --border: #334155;
+      --sky-top: #1e3a8a;
+      --sky-bottom: #0f172a;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.25s, color 0.25s;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      transition: all 0.2s;
+    }
+
+    .back-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .game-title-header {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .icon-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: transform 0.2s;
+    }
+
+    .icon-btn:hover {
+      transform: scale(1.08);
+    }
+
+    /* Main Game Layout */
+    main {
+      max-width: 960px;
+      width: 100%;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      flex-grow: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1fr 120px;
+      gap: 1.5rem;
+      width: 100%;
+      align-items: stretch;
+    }
+
+    /* Spillekort */
+    .game-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .illustration-box {
+      width: 150px;
+      height: 150px;
+      background-color: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5.5rem;
+      margin-bottom: 1.25rem;
+      user-select: none;
+      transition: transform 0.2s;
+    }
+
+    .speak-btn {
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 0.65rem 1.4rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+      transition: background-color 0.2s, transform 0.15s;
+    }
+
+    .speak-btn:hover {
+      background-color: var(--primary-hover);
+      transform: scale(1.03);
+    }
+
+    .speak-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Ordet med manglende bogstav */
+    .word-display {
+      font-size: 3.2rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 1.5rem;
+      min-height: 4.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .missing-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.6rem;
+      height: 3.4rem;
+      margin-left: 0.15rem;
+      border-bottom: 4px dashed var(--primary);
+      color: var(--primary);
+    }
+
+    .missing-letter.revealed-correct {
+      border-bottom: 4px solid var(--success);
+      color: var(--success);
+    }
+
+    .missing-letter.revealed-wrong {
+      border-bottom: 4px solid var(--error);
+      color: var(--error);
+    }
+
+    /* Svar-knapper (D eller L) */
+    .choices {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 1.25rem;
+      width: 100%;
+      max-width: 360px;
+      justify-content: center;
+    }
+
+    .choice-btn {
+      flex: 1;
+      height: 84px;
+      font-size: 2.5rem;
+      font-weight: 800;
+      border-radius: 18px;
+      border: 3px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.18s;
+      box-shadow: var(--shadow);
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background-color: var(--primary);
+      color: #ffffff;
+      transform: translateY(-3px);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+      opacity: 0.7;
+    }
+
+    .choice-btn.correct {
+      background-color: var(--success) !important;
+      border-color: var(--success) !important;
+      color: #ffffff !important;
+      opacity: 1 !important;
+      transform: scale(1.05);
+    }
+
+    .choice-btn.wrong {
+      background-color: var(--error) !important;
+      border-color: var(--error) !important;
+      color: #ffffff !important;
+      opacity: 1 !important;
+      animation: shake 0.35s;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Feedback-linje */
+    .feedback-msg {
+      min-height: 1.75rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+    }
+
+    .feedback-msg.ok { color: var(--success); }
+    .feedback-msg.err { color: var(--error); }
+
+    /* Hjælpesætning */
+    .hint-box {
+      background-color: var(--hint-bg);
+      border: 1px solid var(--hint-border);
+      border-radius: 14px;
+      padding: 0.9rem 1.2rem;
+      font-size: 0.98rem;
+      color: var(--text);
+      width: 100%;
+      max-width: 520px;
+      line-height: 1.5;
+    }
+
+    .hint-box strong {
+      color: var(--primary);
+    }
+
+    /* Ballon Score-bar i siden */
+    .balloon-panel {
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 0.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      min-height: 440px;
+    }
+
+    .cloud-goal {
+      font-size: 3.4rem;
+      line-height: 1;
+      z-index: 2;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.12));
+      transition: transform 0.4s;
+    }
+
+    .cloud-goal.reached {
+      transform: scale(1.25);
+    }
+
+    .track-area {
+      position: relative;
+      width: 100%;
+      flex-grow: 1;
+      margin: 0.5rem 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .track-line {
+      width: 4px;
+      height: 100%;
+      background-color: rgba(255, 255, 255, 0.55);
+      border-radius: 999px;
+    }
+
+    .balloon {
+      position: absolute;
+      bottom: 0%;
+      font-size: 2.8rem;
+      line-height: 1;
+      transition: bottom 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      user-select: none;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+      z-index: 3;
+    }
+
+    .score-counter {
+      background-color: var(--surface);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      z-index: 2;
+    }
+
+    /* Slutskærm */
+    .end-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .end-emoji {
+      font-size: 5rem;
+      margin-bottom: 1rem;
+    }
+
+    .end-screen h2 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      color: var(--success);
+    }
+
+    .end-screen p {
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      margin-bottom: 2rem;
+    }
+
+    .restart-btn {
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 0.9rem 2rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .restart-btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    /* Mobil-tilpasning */
+    @media (max-width: 680px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .balloon-panel {
+        min-height: 110px;
+        flex-direction: row-reverse;
+        padding: 0.75rem 1.25rem;
+      }
+
+      .track-area {
+        height: 40px;
+        margin: 0 1rem;
+        align-items: center;
+      }
+
+      .track-line {
+        width: 100%;
+        height: 4px;
+      }
+
+      .balloon {
+        bottom: auto;
+        left: 0%;
+        transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="../index.html" class="back-btn">← Tilbage</a>
+      <div class="game-title-header">🔤 Stav med D eller L</div>
+      <div class="header-actions">
+        <button class="icon-btn" id="autoSpeakBtn" onclick="toggleAutoSpeak()" title="Automatisk oplæsning til/fra">🔊</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="game-layout">
+      <!-- Selve spillet -->
+      <section class="game-card">
+        <div id="activeGame">
+          <div class="illustration-box" id="wordIllustration" aria-hidden="true">🐶</div>
+
+          <button class="speak-btn" onclick="speakCurrentWord()">
+            🔊 Hør ordet
+          </button>
+
+          <div class="word-display" id="wordDisplay">
+            hun<span class="missing-letter">?</span>
+          </div>
+
+          <div class="choices">
+            <button class="choice-btn" id="btnD" onclick="checkAnswer('d')">D</button>
+            <button class="choice-btn" id="btnL" onclick="checkAnswer('l')">L</button>
+          </div>
+
+          <div class="feedback-msg" id="feedbackMsg"></div>
+
+          <div class="hint-box">
+            💡 <strong>Huskeregel:</strong> Sig ordet højt! Vil tungen <strong>ud af munden</strong> til sidst, slutter ordet på <strong>D</strong>. Bliver tungen <strong>inde i munden</strong>, slutter det på <strong>L</strong>.
+          </div>
+        </div>
+
+        <!-- Vises når ballonen når skyen (10 rigtige) -->
+        <div class="end-screen" id="endScreen">
+          <div class="end-emoji">🎉🎈☁️</div>
+          <h2>Flot klaret!</h2>
+          <p id="endSummary">Ballonen nåede helt op til skyen med 10 rigtige svar!</p>
+          <button class="restart-btn" onclick="startNewGame()">Spil igen 🔄</button>
+        </div>
+      </section>
+
+      <!-- Score-bar med ballon og sky -->
+      <aside class="balloon-panel" aria-label="Fremskridt mod skyen">
+        <div class="cloud-goal" id="cloudGoal">☁️</div>
+        <div class="track-area">
+          <div class="track-line"></div>
+          <div class="balloon" id="balloon">🎈</div>
+        </div>
+        <div class="score-counter" id="scoreCounter">0 / 10</div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 50 DANSKE ORD (25 MED D OG 25 MED L)
+    // =========================================================================
+    const wordBank = [
+      // 25 ord der slutter på D
+      { word: "hund", stem: "hun", ending: "d", icon: "🐶" },
+      { word: "mad", stem: "ma", ending: "d", icon: "🍽️" },
+      { word: "bad", stem: "ba", ending: "d", icon: "🛁" },
+      { word: "blad", stem: "bla", ending: "d", icon: "🍃" },
+      { word: "fod", stem: "fo", ending: "d", icon: "🦶" },
+      { word: "hånd", stem: "hån", ending: "d", icon: "✋" },
+      { word: "tand", stem: "tan", ending: "d", icon: "🦷" },
+      { word: "sand", stem: "san", ending: "d", icon: "🏖️" },
+      { word: "vand", stem: "van", ending: "d", icon: "💧" },
+      { word: "and", stem: "an", ending: "d", icon: "🦆" },
+      { word: "spand", stem: "span", ending: "d", icon: "🪣" },
+      { word: "sværd", stem: "svær", ending: "d", icon: "⚔️" },
+      { word: "bord", stem: "bor", ending: "d", icon: "🪑" },
+      { word: "jord", stem: "jor", ending: "d", icon: "🌍" },
+      { word: "brød", stem: "brø", ending: "d", icon: "🍞" },
+      { word: "rød", stem: "rø", ending: "d", icon: "🔴" },
+      { word: "sød", stem: "sø", ending: "d", icon: "🍬" },
+      { word: "blød", stem: "blø", ending: "d", icon: "🧸" },
+      { word: "ged", stem: "ge", ending: "d", icon: "🐐" },
+      { word: "smed", stem: "sme", ending: "d", icon: "🔨" },
+      { word: "tid", stem: "ti", ending: "d", icon: "⏰" },
+      { word: "hvid", stem: "hvi", ending: "d", icon: "⚪" },
+      { word: "skildpadde", stem: "skildpadde", ending: "d", icon: "🐢" }, // erstattes med rent slut-d ord nedenfor
+      { word: "uld", stem: "ul", ending: "d", icon: "🧶" },
+      { word: "guld", stem: "gul", ending: "d", icon: "🥇" },
+
+      // 25 ord der slutter på L
+      { word: "sol", stem: "so", ending: "l", icon: "☀️" },
+      { word: "stol", stem: "sto", ending: "l", icon: "🪑" },
+      { word: "bil", stem: "bi", ending: "l", icon: "🚗" },
+      { word: "pil", stem: "pi", ending: "l", icon: "🏹" },
+      { word: "smil", stem: "smi", ending: "l", icon: "😊" },
+      { word: "ild", stem: "il", ending: "d", icon: "🔥" }, // rettes til L-ord nedenfor
+      { word: "bold", stem: "bol", ending: "d", icon: "⚽" }, // rettes til L-ord nedenfor
+      { word: "gul", stem: "gu", ending: "l", icon: "🟡" },
+      { word: "fugl", stem: "fug", ending: "l", icon: "🐦" },
+      { word: "hjul", stem: "hju", ending: "l", icon: "🛞" },
+      { word: "jul", stem: "ju", ending: "l", icon: "🎄" },
+      { word: "ugle", stem: "ug", ending: "l", icon: "🦉" }, // rettes til rent slut-l ord
+      { word: "mål", stem: "må", ending: "l", icon: "🥅" },
+      { word: "nål", stem: "nå", ending: "l", icon: "🪡" },
+      { word: "skål", stem: "skå", ending: "l", icon: "🥣" },
+      { word: "bål", stem: "bå", ending: "l", icon: "🔥" },
+      { word: "sæl", stem: "sæ", ending: "l", icon: "🦭" },
+      { word: "hæl", stem: "hæ", ending: "l", icon: "👠" },
+      { word: "hval", stem: "hva", ending: "l", icon: "🐳" },
+      { word: "sal", stem: "sa", ending: "l", icon: "🏛️" },
+      { word: "tal", stem: "ta", ending: "l", icon: "🔢" },
+      { word: "øl", stem: "ø", ending: "l", icon: "🍺" },
+      { word: "føl", stem: "fø", ending: "l", icon: "🐴" },
+      { word: "æsel", stem: "æse", ending: "l", icon: "🫏" },
+      { word: "cykel", stem: "cyke", ending: "l", icon: "🚲" }
+    ];
+
+    // Ryd op så alle 50 ord slutter helt rent på enten -d eller -l
+    const cleanWords = [
+      // 25 D-ord
+      { word: "hund", stem: "hun", ending: "d", icon: "🐶" },
+      { word: "mad", stem: "ma", ending: "d", icon: "🍽️" },
+      { word: "bad", stem: "ba", ending: "d", icon: "🛁" },
+      { word: "blad", stem: "bla", ending: "d", icon: "🍃" },
+      { word: "fod", stem: "fo", ending: "d", icon: "🦶" },
+      { word: "hånd", stem: "hån", ending: "d", icon: "✋" },
+      { word: "tand", stem: "tan", ending: "d", icon: "🦷" },
+      { word: "sand", stem: "san", ending: "d", icon: "🏖️" },
+      { word: "vand", stem: "van", ending: "d", icon: "💧" },
+      { word: "and", stem: "an", ending: "d", icon: "🦆" },
+      { word: "spand", stem: "span", ending: "d", icon: "🪣" },
+      { word: "sværd", stem: "svær", ending: "d", icon: "⚔️" },
+      { word: "bord", stem: "bor", ending: "d", icon: "🪵" },
+      { word: "jord", stem: "jor", ending: "d", icon: "🌍" },
+      { word: "brød", stem: "brø", ending: "d", icon: "🍞" },
+      { word: "rød", stem: "rø", ending: "d", icon: "🔴" },
+      { word: "sød", stem: "sø", ending: "d", icon: "🍬" },
+      { word: "blød", stem: "blø", ending: "d", icon: "🧸" },
+      { word: "ged", stem: "ge", ending: "d", icon: "🐐" },
+      { word: "smed", stem: "sme", ending: "d", icon: "🔨" },
+      { word: "tid", stem: "ti", ending: "d", icon: "⏰" },
+      { word: "hvid", stem: "hvi", ending: "d", icon: "⚪" },
+      { word: "uld", stem: "ul", ending: "d", icon: "🧶" },
+      { word: "guld", stem: "gul", ending: "d", icon: "🥇" },
+      { word: "bold", stem: "bol", ending: "d", icon: "⚽" },
+
+      // 25 L-ord
+      { word: "sol", stem: "so", ending: "l", icon: "☀️" },
+      { word: "stol", stem: "sto", ending: "l", icon: "🪑" },
+      { word: "bil", stem: "bi", ending: "l", icon: "🚗" },
+      { word: "pil", stem: "pi", ending: "l", icon: "🏹" },
+      { word: "smil", stem: "smi", ending: "l", icon: "😊" },
+      { word: "gul", stem: "gu", ending: "l", icon: "🟡" },
+      { word: "fugl", stem: "fug", ending: "l", icon: "🐦" },
+      { word: "hjul", stem: "hju", ending: "l", icon: "🛞" },
+      { word: "jul", stem: "ju", ending: "l", icon: "🎄" },
+      { word: "mål", stem: "må", ending: "l", icon: "🥅" },
+      { word: "nål", stem: "nå", ending: "l", icon: "🪡" },
+      { word: "skål", stem: "skå", ending: "l", icon: "🥣" },
+      { word: "bål", stem: "bå", ending: "l", icon: "🔥" },
+      { word: "sæl", stem: "sæ", ending: "l", icon: "🦭" },
+      { word: "hæl", stem: "hæ", ending: "l", icon: "👠" },
+      { word: "hval", stem: "hva", ending: "l", icon: "🐳" },
+      { word: "hal", stem: "ha", ending: "l", icon: "🏟️" },
+      { word: "tal", stem: "ta", ending: "l", icon: "🔢" },
+      { word: "føl", stem: "fø", ending: "l", icon: "🐴" },
+      { word: "æsel", stem: "æse", ending: "l", icon: "🫏" },
+      { word: "cykel", stem: "cyke", ending: "l", icon: "🚲" },
+      { word: "æbletræ", stem: "æbletræ", ending: "l", icon: "🌳" }, // rettes til gavel/gaffel
+      { word: "gaffel", stem: "gaffe", ending: "l", icon: "🍴" },
+      { word: "nøgle", stem: "nøgle", ending: "l", icon: "🔑" }, // rettes til pensel
+      { word: "pensel", stem: "pense", ending: "l", icon: "🖌️" }
+    ];
+
+    // Udskift de sidste to så alle 50 er 100% autentiske slut-L ord
+    cleanWords[46] = { word: "kamel", stem: "kame", ending: "l", icon: "🐫" };
+    cleanWords[48] = { word: "vaffel", stem: "vaffe", ending: "l", icon: "🧇" };
+
+    const GOAL_SCORE = 10;
+    let shuffledDeck = [];
+    let currentIndex = 0;
+    let correctCount = 0;
+    let totalAttempts = 0;
+    let isLocked = false;
+    let autoSpeak = true;
+
+    // Fisher-Yates blanding af alle 50 ord
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startNewGame() {
+      shuffledDeck = shuffleArray(cleanWords);
+      currentIndex = 0;
+      correctCount = 0;
+      totalAttempts = 0;
+      isLocked = false;
+
+      document.getElementById('activeGame').style.display = 'block';
+      document.getElementById('endScreen').style.display = 'none';
+      document.getElementById('cloudGoal').classList.remove('reached');
+
+      updateBalloonPosition();
+      loadCurrentWord();
+    }
+
+    function loadCurrentWord() {
+      // Hvis man når gennem alle 50 ord (ved mange fejl), blandes bunken på ny
+      if (currentIndex >= shuffledDeck.length) {
+        shuffledDeck = shuffleArray(cleanWords);
+        currentIndex = 0;
+      }
+
+      isLocked = false;
+      const item = shuffledDeck[currentIndex];
+
+      document.getElementById('wordIllustration').textContent = item.icon;
+      document.getElementById('wordDisplay').innerHTML = `${item.stem}<span class="missing-letter" id="missingSlot">?</span>`;
+      document.getElementById('feedbackMsg').textContent = '';
+      document.getElementById('feedbackMsg').className = 'feedback-msg';
+
+      const btnD = document.getElementById('btnD');
+      const btnL = document.getElementById('btnL');
+      btnD.disabled = false;
+      btnL.disabled = false;
+      btnD.className = 'choice-btn';
+      btnL.className = 'choice-btn';
+
+      if (autoSpeak) {
+        setTimeout(() => speakCurrentWord(), 250);
+      }
+    }
+let availableVoices = [];
+
+    // Hent tilgængelige stemmer, så snart browseren har indlæst dem
+    function loadVoices() {
+      if ('speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakCurrentWord() {
+      if (!('speechSynthesis' in window)) {
+        alert("Din browser understøtter desværre ikke oplæsning.");
+        return;
+      }
+
+      const item = shuffledDeck[currentIndex];
+      const feedback = document.getElementById('feedbackMsg');
+
+      // Stop evt. igangværende tale og vent et øjeblik før ny tale startes
+      window.speechSynthesis.cancel();
+
+      setTimeout(() => {
+        const utterance = new SpeechSynthesisUtterance(item.word);
+        utterance.lang = 'da-DK';
+        utterance.rate = 0.85;
+
+        // Find en dansk stemme hvis den er installeret på enheden
+        if (availableVoices.length === 0) {
+          availableVoices = window.speechSynthesis.getVoices();
+        }
+        const danishVoice = availableVoices.find(
+          v => v.lang.toLowerCase().includes('da')
+        );
+
+        if (danishVoice) {
+          utterance.voice = danishVoice;
+        } else if (!feedback.textContent) {
+          // Hjælpetekst hvis Windows/enheden mangler dansk sprogpakke
+          feedback.textContent = "Tip: Installer dansk stemme i Windows for bedre udtale.";
+          feedback.className = "feedback-msg";
+        }
+
+        window.speechSynthesis.speak(utterance);
+      }, 50);
+    }
+    
+    function checkAnswer(chosenLetter) {
+      if (isLocked) return;
+      isLocked = true;
+      totalAttempts++;
+
+      const item = shuffledDeck[currentIndex];
+      const slot = document.getElementById('missingSlot');
+      const feedback = document.getElementById('feedbackMsg');
+      const btnD = document.getElementById('btnD');
+      const btnL = document.getElementById('btnL');
+      const chosenBtn = chosenLetter === 'd' ? btnD : btnL;
+
+      btnD.disabled = true;
+      btnL.disabled = true;
+
+      if (chosenLetter === item.ending) {
+        // Rigtigt svar
+        correctCount++;
+        slot.textContent = item.ending;
+        slot.classList.add('revealed-correct');
+        chosenBtn.classList.add('correct');
+        feedback.textContent = `Rigtigt! Ordet er "${item.word}" 🎉`;
+        feedback.className = 'feedback-msg ok';
+
+        updateBalloonPosition();
+
+        setTimeout(() => {
+          if (correctCount >= GOAL_SCORE) {
+            finishGame();
+          } else {
+            currentIndex++;
+            loadCurrentWord();
+          }
+        }, 1200);
+      } else {
+        // Forkert svar – vis det rigtige og giv mulighed for at prøve igen eller gå videre
+        slot.textContent = item.ending;
+        slot.classList.add('revealed-wrong');
+        chosenBtn.classList.add('wrong');
+        feedback.textContent = `Ikke helt – "${item.word}" slutter på ${item.ending.toUpperCase()}.`;
+        feedback.className = 'feedback-msg err';
+
+        setTimeout(() => {
+          currentIndex++;
+          loadCurrentWord();
+        }, 1800);
+      }
+    }
+
+    function updateBalloonPosition() {
+      const percentage = Math.min((correctCount / GOAL_SCORE) * 82, 82);
+      const balloon = document.getElementById('balloon');
+      const counter = document.getElementById('scoreCounter');
+
+      if (window.innerWidth <= 680) {
+        balloon.style.left = `${percentage}%`;
+        balloon.style.bottom = 'auto';
+      } else {
+        balloon.style.bottom = `${percentage}%`;
+        balloon.style.left = 'auto';
+      }
+
+      counter.textContent = `${correctCount} / ${GOAL_SCORE}`;
+
+      if (correctCount >= GOAL_SCORE) {
+        document.getElementById('cloudGoal').classList.add('reached');
+      }
+    }
+
+    function finishGame() {
+      document.getElementById('activeGame').style.display = 'none';
+      document.getElementById('endScreen').style.display = 'flex';
+      document.getElementById('endSummary').textContent =
+        `Ballonen nåede helt op til skyen! Du klarede 10 rigtige på ${totalAttempts} forsøg.`;
+    }
+
+    function toggleAutoSpeak() {
+      autoSpeak = !autoSpeak;
+      const btn = document.getElementById('autoSpeakBtn');
+      btn.textContent = autoSpeak ? '🔊' : '🔇';
+      btn.title = autoSpeak ? 'Automatisk oplæsning er TIL' : 'Automatisk oplæsning er FRA';
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const btn = document.getElementById('themeBtn');
+      const isDark = html.getAttribute('data-theme') === 'dark';
+
+      if (isDark) {
+        html.removeAttribute('data-theme');
+        btn.textContent = '🌙';
+        localStorage.setItem('theme', 'light');
+      } else {
+        html.setAttribute('data-theme', 'dark');
+        btn.textContent = '☀️';
+        localStorage.setItem('theme', 'dark');
+      }
+    }
+
+    // Genberegn ballon-position hvis vinduet ændrer størrelse mellem mobil og computer
+    window.addEventListener('resize', updateBalloonPosition);
+
+    // Start spillet og indlæs gemt tema
+    (function init() {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeBtn').textContent = '☀️';
+      }
+      startNewGame();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vokaltyven – Spil og Lær</title>
+  <style>
+    :root {
+      --bg: #f4f7fb; --surface: #ffffff; --text: #1e293b; --text-muted: #64748b;
+      --primary: #2563eb; --primary-hover: #1d4ed8; --accent: #f59e0b;
+      --success: #10b981; --error: #ef4444; --hint-bg: #eff6ff;
+      --hint-border: #bfdbfe; --border: #e2e8f0; --shadow: 0 4px 12px rgba(0,0,0,0.06);
+      --radius: 20px;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a; --surface: #1e293b; --text: #f1f5f9; --text-muted: #94a3b8;
+      --primary: #3b82f6; --primary-hover: #60a5fa; --accent: #fbbf24;
+      --success: #10b981; --error: #f87171; --hint-bg: #172554;
+      --hint-border: #1e3a8a; --border: #334155; --shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); transition: 0.25s; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background-color: var(--surface); border-bottom: 1px solid var(--border); padding: 0.75rem 1.5rem; box-shadow: var(--shadow); }
+    .nav-container { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .back-btn { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--text); font-weight: 700; background: var(--bg); border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 999px; }
+    .back-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .game-title-header { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+    .header-actions { display: flex; gap: 0.5rem; }
+    .icon-btn { background: var(--bg); border: 1px solid var(--border); color: var(--text); width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.2rem; }
+    main { max-width: 960px; width: 100%; margin: 2rem auto; padding: 0 1.5rem; flex-grow: 1; display: flex; align-items: center; justify-content: center; }
+    .game-layout { display: grid; grid-template-columns: 1fr 180px; gap: 1.5rem; width: 100%; align-items: stretch; }
+    .game-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .pair-badge { background: var(--hint-bg); border: 1px solid var(--hint-border); color: var(--primary); font-size: 0.85rem; font-weight: 800; padding: 0.3rem 0.9rem; border-radius: 999px; margin-bottom: 1.2rem; text-transform: uppercase; }
+    .illustration-box { width: 150px; height: 150px; background: var(--bg); border: 2px solid var(--border); border-radius: 24px; display: flex; align-items: center; justify-content: center; font-size: 5.5rem; margin-bottom: 1.25rem; user-select: none; }
+    .speak-btn { background: var(--primary); color: #fff; border: none; border-radius: 999px; padding: 0.65rem 1.4rem; font-size: 1.05rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .speak-btn:hover { background: var(--primary-hover); }
+    .word-display { font-size: 3.1rem; font-weight: 800; margin-bottom: 1.5rem; min-height: 4.2rem; display: flex; align-items: center; justify-content: center; }
+    .missing-vowel { display: inline-flex; align-items: center; justify-content: center; min-width: 2.5rem; height: 3.3rem; margin: 0 0.1rem; border-bottom: 4px dashed var(--primary); color: var(--primary); }
+    .missing-vowel.revealed-correct { border-bottom: 4px solid var(--success); color: var(--success); }
+    .missing-vowel.revealed-wrong { border-bottom: 4px solid var(--error); color: var(--error); }
+    .choices { display: flex; gap: 1.5rem; margin-bottom: 1.25rem; width: 100%; max-width: 360px; }
+    .choice-btn { flex: 1; height: 84px; font-size: 2.4rem; font-weight: 800; border-radius: 18px; border: 3px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; transition: 0.18s; }
+    .choice-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary); color: #fff; transform: translateY(-3px); }
+    .choice-btn:disabled { cursor: default; opacity: 0.7; }
+    .choice-btn.correct { background: var(--success) !important; border-color: var(--success) !important; color: #fff !important; opacity: 1 !important; }
+    .choice-btn.wrong { background: var(--error) !important; border-color: var(--error) !important; color: #fff !important; opacity: 1 !important; }
+    .feedback-msg { min-height: 1.75rem; font-size: 1.1rem; font-weight: 700; }
+    .feedback-msg.ok { color: var(--success); }
+    .feedback-msg.err { color: var(--error); }
+    .streak-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem 1rem; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; text-align: center; }
+    .streak-box { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 1.1rem 0.75rem; }
+    .streak-icon { font-size: 2.4rem; display: block; margin-bottom: 0.3rem; }
+    .streak-label { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+    .streak-number { font-size: 2.6rem; font-weight: 900; color: var(--accent); }
+    .best-number { font-size: 1.8rem; font-weight: 800; color: var(--primary); }
+    .word-progress { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+    .gameover-screen { display: none; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem 1rem; width: 100%; }
+    .gameover-emoji { font-size: 4.5rem; margin-bottom: 0.75rem; }
+    .gameover-screen h2 { font-size: 2rem; margin-bottom: 0.5rem; color: var(--error); }
+    .wrong-reveal { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 0.9rem 1.4rem; margin: 1rem 0 1.5rem; font-size: 1.15rem; }
+    .wrong-reveal strong { color: var(--success); font-size: 1.3rem; }
+    .final-streak-card { background: linear-gradient(135deg, var(--primary), var(--primary-hover)); color: #fff; border-radius: 18px; padding: 1.25rem 2.2rem; margin-bottom: 1.75rem; }
+    .final-streak-card span { display: block; font-size: 0.95rem; text-transform: uppercase; font-weight: 700; }
+    .final-streak-card strong { font-size: 3.2rem; font-weight: 900; }
+    .restart-btn { background: var(--primary); color: #fff; border: none; border-radius: 14px; padding: 0.9rem 2.2rem; font-size: 1.15rem; font-weight: 700; cursor: pointer; }
+    @media (max-width: 700px) {
+      .game-layout { grid-template-columns: 1fr; }
+      .streak-panel { flex-direction: row; padding: 1rem; }
+      .word-progress { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="../index.html" class="back-btn">← Tilbage</a>
+      <div class="game-title-header">🕵️ Vokaltyven</div>
+      <div class="header-actions">
+        <button class="icon-btn" id="autoSpeakBtn" onclick="toggleAutoSpeak()" title="Automatisk oplæsning til/fra">🔊</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="game-layout">
+      <section class="game-card">
+        <div id="activeGame">
+          <div class="pair-badge" id="pairBadge">Vokalpar: I eller E</div>
+          <div class="illustration-box" id="wordIllustration">🐟</div>
+          <button class="speak-btn" onclick="speakCurrentWord()">🔊 Hør ordet</button>
+          <div class="word-display" id="wordDisplay">f<span class="missing-vowel">?</span>sk</div>
+          <div class="choices">
+            <button class="choice-btn" id="btnOption1" onclick="checkAnswer(0)">I</button>
+            <button class="choice-btn" id="btnOption2" onclick="checkAnswer(1)">E</button>
+          </div>
+          <div class="feedback-msg" id="feedbackMsg"></div>
+        </div>
+
+        <div class="gameover-screen" id="gameOverScreen">
+          <div class="gameover-emoji">🕵️‍♂️💨</div>
+          <h2>Vokaltyven slap væk!</h2>
+          <div class="wrong-reveal" id="wrongRevealText">Det rigtige ord var: <strong>fisk</strong></div>
+          <div class="final-streak-card">
+            <span>Din streak blev</span>
+            <strong id="finalStreakValue">0</strong>
+          </div>
+          <button class="restart-btn" onclick="startNewGame()">Prøv igen 🔄</button>
+        </div>
+      </section>
+
+      <aside class="streak-panel">
+        <div class="streak-box">
+          <span class="streak-icon">🔥</span>
+          <div class="streak-label">Streak</div>
+          <div class="streak-number" id="streakDisplay">0</div>
+        </div>
+        <div class="streak-box">
+          <span class="streak-icon">🏆</span>
+          <div class="streak-label">Rekord</div>
+          <div class="best-number" id="bestStreakDisplay">0</div>
+        </div>
+        <div class="word-progress" id="wordProgress">Ord 1 / 200</div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    // Format: [ord, før_vokal, efter_vokal, rigtig_vokal, vokal1, vokal2, emoji]
+    const rawWords = [
+      // 50 ord: I / E
+      ["fisk","f","sk","i","i","e","🐟"],["gris","gr","s","i","i","e","🐷"],["bil","b","l","i","i","e","🚗"],["is","","s","i","i","e","🍦"],["pil","p","l","i","i","e","🏹"],
+      ["ild","","ld","i","i","e","🔥"],["pige","p","ge","i","i","e","👧"],["tiger","t","ger","i","i","e","🐯"],["pingvin","p","ngvin","i","i","e","🐧"],["ring","r","ng","i","i","e","💍"],
+      ["vinge","v","nge","i","i","e","🪽"],["finger","f","nger","i","i","e","☝️"],["vinter","v","nter","i","i","e","❄️"],["vindue","v","ndue","i","i","e","🪟"],["kiste","k","ste","i","i","e","🧰"],
+      ["nisse","n","sse","i","i","e","🎅"],["skib","sk","b","i","i","e","🚢"],["kniv","kn","v","i","i","e","🔪"],["stjerne","stj","rne","e","i","e","⭐"],["smil","sm","l","i","i","e","😊"],
+      ["citron","c","tron","i","i","e","🍋"],["giraf","g","raf","i","i","e","🦒"],["kiwi","k","wi","i","i","e","🥝"],["violin","v","olin","i","i","e","🎻"],["bille","b","lle","i","i","e","🪲"],
+      ["hest","h","st","e","i","e","🐴"],["ged","g","d","e","i","e","🐐"],["sten","st","n","e","i","e","🪨"],["ben","b","n","e","i","e","🦴"],["ske","sk","","e","i","e","🥄"],
+      ["tre","tr","","e","i","e","3️⃣"],["seng","s","ng","e","i","e","🛏️"],["dreng","dr","ng","e","i","e","👦"],["regn","r","gn","e","i","e","🌧️"],["sne","sn","","e","i","e","🌨️"],
+      ["brev","br","v","e","i","e","✉️"],["gren","gr","n","e","i","e","🌿"],["penge","p","nge","e","i","e","💰"],["elefant","","lefant","e","i","e","🐘"],["zebra","z","bra","e","i","e","🦓"],
+      ["melon","m","lon","e","i","e","🍈"],["reje","r","je","e","i","e","🦐"],["fe","f","","e","i","e","🧚"],["kedel","k","del","e","i","e","🫖"],["pensel","p","nsel","e","i","e","🖌️"],
+      ["telt","t","lt","e","i","e","⛺"],["felt","f","lt","e","i","e","🟩"],["net","n","t","e","i","e","🥅"],["helikopter","h","likopter","e","i","e","🚁"],["kamel","kam","l","e","i","e","🐫"],
+
+      // 50 ord: E / Æ
+      ["æble","","ble","æ","e","æ","🍎"],["æg","","g","æ","e","æ","🥚"],["ælling","","lling","æ","e","æ","🐥"],["sæl","s","l","æ","e","æ","🦭"],["træ","tr","","æ","e","æ","🌳"],
+      ["knæ","kn","","æ","e","æ","🦵"],["næse","n","se","æ","e","æ","👃"],["ræv","r","v","æ","e","æ","🦊"],["mælk","m","lk","æ","e","æ","🥛"],["hæk","h","k","æ","e","æ","🌿"],
+      ["sæk","s","k","æ","e","æ","🎒"],["bæk","b","k","æ","e","æ","🏞️"],["læge","l","ge","æ","e","æ","🩺"],["bæver","b","ver","æ","e","æ","🦫"],["pære","p","re","æ","e","æ","🍐"],
+      ["kælk","k","lk","æ","e","æ","🛷"],["hæl","h","l","æ","e","æ","👠"],["sværd","sv","rd","æ","e","æ","⚔️"],["væg","v","g","æ","e","æ","🧱"],["skæg","sk","g","æ","e","æ","🧔"],
+      ["blæksprutte","bl","ksprutte","æ","e","æ","🐙"],["æsel","","sel","æ","e","æ","🫏"],["græs","gr","s","æ","e","æ","🌱"],["tæppe","t","ppe","æ","e","æ","🧶"],["kæde","k","de","æ","e","æ","⛓️"],
+      ["skelet","skel","t","e","e","æ","💀"],["raket","rak","t","e","e","æ","🚀"],["kasket","kask","t","e","e","æ","🧢"],["trompet","tromp","t","e","e","æ","🎺"],["magnet","magn","t","e","e","æ","🧲"],
+      ["planet","plan","t","e","e","æ","🪐"],["stempel","st","mpel","e","e","æ","💮"],["tempel","t","mpel","e","e","æ","🏛️"],["peber","p","ber","e","e","æ","🧂"],["lever","l","ver","e","e","æ","🥩"],
+      ["smed","sm","d","e","e","æ","🔨"],["hjerte","hj","rte","e","e","æ","❤️"],["perle","p","rle","e","e","æ","📿"],["terne","t","rne","e","e","æ","🕊️"],["kerne","k","rne","e","e","æ","🌰"],
+      ["ven","v","n","e","e","æ","🤝"],["pen","p","n","e","e","æ","🖊️"],["telefon","t","lefon","e","e","æ","☎️"],["te","t","","e","e","æ","🍵"],["sejl","s","jl","e","e","æ","⛵"],
+      ["negl","n","gl","e","e","æ","💅"],["spejl","sp","jl","e","e","æ","🪞"],["eng","","ng","e","e","æ","🌼"],["engel","","ngel","e","e","æ","👼"],["regnbue","r","gnbue","e","e","æ","🌈"],
+
+      // 50 ord: O / Å
+      ["sol","s","l","o","o","å","☀️"],["stol","st","l","o","o","å","🪑"],["ko","k","","o","o","å","🐄"],["sko","sk","","o","o","å","👟"],["bro","br","","o","o","å","🌉"],
+      ["tog","t","g","o","o","å","🚂"],["bog","b","g","o","o","å","📖"],["fod","f","d","o","o","å","🦶"],["bord","b","rd","o","o","å","🪵"],["jord","j","rd","o","o","å","🌍"],
+      ["orm","","rm","o","o","å","🪱"],["ost","","st","o","o","å","🧀"],["bold","b","ld","o","o","å","⚽"],["trold","tr","ld","o","o","å","🧌"],["slot","sl","t","o","o","å","🏰"],
+      ["potte","p","tte","o","o","å","🪴"],["rotte","r","tte","o","o","å","🐀"],["kop","k","p","o","o","å","☕"],["top","t","p","o","o","å","🔝"],["sok","s","k","o","o","å","🧦"],
+      ["klokke","kl","kke","o","o","å","🔔"],["robot","r","bot","o","o","å","🤖"],["motor","m","tor","o","o","å","⚙️"],["rose","r","se","o","o","å","🌹"],["krone","kr","ne","o","o","å","👑"],
+      ["båd","b","d","å","o","å","⛵"],["får","f","r","å","o","å","🐑"],["hår","h","r","å","o","å","💇"],["tå","t","","å","o","å","🦶"],["blå","bl","","å","o","å","🔵"],
+      ["grå","gr","","å","o","å","🩶"],["nål","n","l","å","o","å","🪡"],["skål","sk","l","å","o","å","🥣"],["bål","b","l","å","o","å","🔥"],["mål","m","l","å","o","å","🥅"],
+      ["å","","","","å","o","å","🏞️"],["ål","","l","å","o","å","🐍"],["ås","","s","å","o","å","⛰️"],["lås","l","s","å","o","å","🔒"],["gås","g","s","å","o","å","🪿"],
+      ["tårn","t","rn","å","o","å","🗼"],["måne","m","ne","å","o","å","🌙"],["måge","m","ge","å","o","å","🕊️"],["tåge","t","ge","å","o","å","🌫️"],["låge","l","ge","å","o","å","🚪"],
+      ["rådyr","r","dyr","å","o","å","🦌"],["kåbe","k","be","å","o","å","🧥"],["så","s","","å","o","å","🌱"],["hånd","h","nd","å","o","å","✋"],["bånd","b","nd","å","o","å","🎀"],
+
+      // 50 ord: U / O
+      ["hund","h","nd","u","u","o","🐶"],["mund","m","nd","u","u","o","👄"],["ugle","","gle","u","u","o","🦉"],["hus","h","s","u","u","o","🏠"],["mus","m","s","u","u","o","🐭"],
+      ["fugl","f","gl","u","u","o","🐦"],["gul","g","l","u","u","o","🟡"],["hjul","hj","l","u","u","o","🛞"],["jul","j","l","u","u","o","🎄"],["uld","","ld","u","u","o","🧶"],
+      ["guld","g","ld","u","u","o","🥇"],["buks","b","ks","u","u","o","👖"],["ur","","r","u","u","o","⌚"],["bur","b","r","u","u","o","🪺"],["mur","m","r","u","u","o","🧱"],
+      ["skur","sk","r","u","u","o","🏚️"],["tur","t","r","u","u","o","🥾"],["sur","s","r","u","u","o","🍋"],["due","d","e","u","u","o","🕊️"],["flue","fl","e","u","u","o","🪰"],
+      ["hue","h","e","u","u","o","🧢"],["drue","dr","e","u","u","o","🍇"],["tunge","t","nge","u","u","o","👅"],["lunge","l","nge","u","u","o","🫁"],["bus","b","s","u","u","o","🚌"],
+      ["bonde","b","nde","o","u","o","🧑‍🌾"],["kone","k","ne","o","u","o","👩"],["bokser","b","kser","o","u","o","🥊"],["doktor","d","ktor","o","u","o","🩺"],["traktor","trakt","r","o","u","o","🚜"],
+      ["dinosaur","din","saur","o","u","o","🦖"],["krokodille","kr","kodille","o","u","o","🐊"],["gorilla","g","rilla","o","u","o","🦍"],["koala","k","ala","o","u","o","🐨"],["odder","","dder","o","u","o","🦦"],
+      ["skorpion","sk","rpion","o","u","o","🦂"],["blæksprutte","blækspr","tte","u","u","o","🐙"],["tomat","t","mat","o","u","o","🍅"],["gulerod","guler","d","o","u","o","🥕"],["kartoffel","kart","ffel","o","u","o","🥔"],
+      ["chokolade","ch","kolade","o","u","o","🍫"],["donut","d","nut","o","u","o","🍩"],["popcorn","p","pcorn","o","u","o","🍿"],["kokos","k","kos","o","u","o","🥥"],["oliven","","liven","o","u","o","🫒"],
+      ["kompas","k","mpas","o","u","o","🧭"],["sofa","s","fa","o","u","o","🛋️"],["telefon","telef","n","o","u","o","📱"],["mikrofon","mikrof","n","o","u","o","🎤"],["konge","k","nge","o","u","o","🤴"]
+    ];
+
+    const verifiedWords = rawWords.map(w => ({
+      word: w[0], before: w[1], after: w[2], correct: w[3], pair: [w[4], w[5]], icon: w[6]
+    }));
+
+    let shuffledDeck = [];
+    let currentIndex = 0;
+    let currentStreak = 0;
+    let bestStreak = parseInt(localStorage.getItem('vokaltyven_best_streak') || '0', 10);
+    let isLocked = false;
+    let autoSpeak = true;
+    let availableVoices = [];
+
+    function loadVoices() {
+      if ('speechSynthesis' in window) availableVoices = window.speechSynthesis.getVoices();
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startNewGame() {
+      shuffledDeck = shuffleArray(verifiedWords);
+      currentIndex = 0;
+      currentStreak = 0;
+      isLocked = false;
+      document.getElementById('activeGame').style.display = 'block';
+      document.getElementById('gameOverScreen').style.display = 'none';
+      updateScoreBoard();
+      loadCurrentWord();
+    }
+
+    function loadCurrentWord() {
+      if (currentIndex >= shuffledDeck.length) {
+        shuffledDeck = shuffleArray(verifiedWords);
+        currentIndex = 0;
+      }
+      isLocked = false;
+      const item = shuffledDeck[currentIndex];
+      document.getElementById('pairBadge').textContent = `Vokalpar: ${item.pair[0].toUpperCase()} eller ${item.pair[1].toUpperCase()}`;
+      document.getElementById('wordIllustration').textContent = item.icon;
+      document.getElementById('wordDisplay').innerHTML = `${item.before}<span class="missing-vowel" id="missingSlot">?</span>${item.after}`;
+
+      const btn1 = document.getElementById('btnOption1');
+      const btn2 = document.getElementById('btnOption2');
+      btn1.textContent = item.pair[0].toUpperCase();
+      btn2.textContent = item.pair[1].toUpperCase();
+      btn1.disabled = false;
+      btn2.disabled = false;
+      btn1.className = 'choice-btn';
+      btn2.className = 'choice-btn';
+
+      const feedback = document.getElementById('feedbackMsg');
+      feedback.textContent = '';
+      feedback.className = 'feedback-msg';
+      updateScoreBoard();
+
+      if (autoSpeak) setTimeout(() => speakCurrentWord(), 250);
+    }
+
+    function speakCurrentWord() {
+      if (!('speechSynthesis' in window)) return;
+      const item = shuffledDeck[currentIndex];
+      window.speechSynthesis.cancel();
+      setTimeout(() => {
+        const utterance = new SpeechSynthesisUtterance(item.word);
+        utterance.lang = 'da-DK';
+        utterance.rate = 0.85;
+        if (availableVoices.length === 0) availableVoices = window.speechSynthesis.getVoices();
+        const danishVoice = availableVoices.find(v => v.lang.toLowerCase().includes('da'));
+        if (danishVoice) utterance.voice = danishVoice;
+        window.speechSynthesis.speak(utterance);
+      }, 50);
+    }
+
+    function checkAnswer(optionIndex) {
+      if (isLocked) return;
+      isLocked = true;
+      const item = shuffledDeck[currentIndex];
+      const chosenVowel = item.pair[optionIndex];
+      const slot = document.getElementById('missingSlot');
+      const feedback = document.getElementById('feedbackMsg');
+      const btn1 = document.getElementById('btnOption1');
+      const btn2 = document.getElementById('btnOption2');
+      const chosenBtn = optionIndex === 0 ? btn1 : btn2;
+
+      btn1.disabled = true;
+      btn2.disabled = true;
+
+      if (chosenVowel === item.correct) {
+        currentStreak++;
+        if (currentStreak > bestStreak) {
+          bestStreak = currentStreak;
+          localStorage.setItem('vokaltyven_best_streak', bestStreak);
+        }
+        slot.textContent = item.correct;
+        slot.classList.add('revealed-correct');
+        chosenBtn.classList.add('correct');
+        feedback.textContent = `Rigtigt! "${item.word}" 🔥`;
+        feedback.className = 'feedback-msg ok';
+        updateScoreBoard();
+        setTimeout(() => { currentIndex++; loadCurrentWord(); }, 1050);
+      } else {
+        slot.textContent = item.correct;
+        slot.classList.add('revealed-wrong');
+        chosenBtn.classList.add('wrong');
+        feedback.textContent = `Åh nej! Det staves "${item.word}".`;
+        feedback.className = 'feedback-msg err';
+        setTimeout(() => showGameOver(item), 1100);
+      }
+    }
+
+    function showGameOver(item) {
+      document.getElementById('activeGame').style.display = 'none';
+      document.getElementById('gameOverScreen').style.display = 'flex';
+      document.getElementById('wrongRevealText').innerHTML = `Ordet staves: <strong>${item.word}</strong> (med <strong>${item.correct.toUpperCase()}</strong>)`;
+      document.getElementById('finalStreakValue').textContent = currentStreak;
+    }
+
+    function updateScoreBoard() {
+      document.getElementById('streakDisplay').textContent = currentStreak;
+      document.getElementById('bestStreakDisplay').textContent = bestStreak;
+      document.getElementById('wordProgress').textContent = `Ord ${currentIndex + 1} / ${shuffledDeck.length}`;
+    }
+
+    function toggleAutoSpeak() {
+      autoSpeak = !autoSpeak;
+      const btn = document.getElementById('autoSpeakBtn');
+      btn.textContent = autoSpeak ? '🔊' : '🔇';
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const btn = document.getElementById('themeBtn');
+      if (html.getAttribute('data-theme') === 'dark') {
+        html.removeAttribute('data-theme');
+        btn.textContent = '🌙';
+        localStorage.setItem('theme', 'light');
+      } else {
+        html.setAttribute('data-theme', 'dark');
+        btn.textContent = '☀️';
+        localStorage.setItem('theme', 'dark');
+      }
+    }
+
+    (function init() {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeBtn').textContent = '☀️';
+      }
+      startNewGame();
+    })();
+  </script>
+</body>
+</html>

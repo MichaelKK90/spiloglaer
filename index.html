@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spil og Lær – Sjove læringsspil til børn</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent-small: #10b981;
+      --accent-big: #8b5cf6;
+      --border: #e2e8f0;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --border: #334155;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.25s, color 0.25s;
+      line-height: 1.5;
+    }
+
+    /* Header & Navigation */
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 0.75rem 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-container {
+      max-width: 1150px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+
+    nav {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--bg);
+    }
+
+    .nav-btn.active {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .theme-toggle {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: transform 0.2s;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.08);
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1150px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .hero h1 {
+      font-size: 2.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    /* Search & Subject Filters */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      align-items: center;
+    }
+
+    .search-box {
+      width: 100%;
+      max-width: 480px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.8rem 1.2rem;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+    }
+
+    .subject-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+
+    .filter-pill {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--primary);
+    }
+
+    .filter-pill.active {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Game Grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .game-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .game-icon {
+      font-size: 2.5rem;
+    }
+
+    .badges {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .badge-subject {
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .badge-small {
+      background-color: rgba(16, 185, 129, 0.15);
+      color: var(--accent-small);
+    }
+
+    .badge-big {
+      background-color: rgba(139, 92, 246, 0.15);
+      color: var(--accent-big);
+    }
+
+    .game-card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .game-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.25rem;
+      flex-grow: 1;
+    }
+
+    .play-btn {
+      display: block;
+      text-align: center;
+      background-color: var(--primary);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 0.75rem;
+      border-radius: 12px;
+      transition: background-color 0.2s;
+    }
+
+    .play-btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .play-btn.coming-soon {
+      background-color: var(--border);
+      color: var(--text-muted);
+      cursor: default;
+    }
+
+    /* Help Section */
+    .help-section {
+      display: none;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .help-section h2 {
+      margin-bottom: 1rem;
+      color: var(--primary);
+    }
+
+    .help-item {
+      margin-bottom: 1.5rem;
+    }
+
+    .help-item h3 {
+      margin-bottom: 0.3rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+      grid-column: 1 / -1;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <div class="logo" onclick="setSection('hjem')">
+        🎮 Spil og Lær
+      </div>
+
+      <nav id="mainNav">
+        <button class="nav-btn active" data-section="hjem" onclick="setSection('hjem')">Hjem</button>
+        <button class="nav-btn" data-section="smaa" onclick="setSection('smaa')">For de små (0.–3. kl.)</button>
+        <button class="nav-btn" data-section="store" onclick="setSection('store')">For de store (4.–7. kl.)</button>
+        <button class="nav-btn" data-section="hjaelp" onclick="setSection('hjaelp')">Hjælp</button>
+      </nav>
+
+      <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema" aria-label="Skift tema">
+        🌙
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div id="gamesView">
+      <section class="hero">
+        <h1 id="heroTitle">Velkommen til Spil og Lær</h1>
+        <p id="heroSubtitle">Gratis læringsspil uden login – klik og spil med det samme!</p>
+      </section>
+
+      <section class="controls">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Søg efter et spil eller emne..." oninput="renderGames()" />
+        </div>
+
+        <div class="subject-filters" id="subjectFilters">
+          <button class="filter-pill active" data-subject="alle" onclick="setSubject('alle')">Alle fag</button>
+          <button class="filter-pill" data-subject="Dansk" onclick="setSubject('Dansk')">Dansk</button>
+          <button class="filter-pill" data-subject="Matematik" onclick="setSubject('Matematik')">Matematik</button>
+          <button class="filter-pill" data-subject="Engelsk" onclick="setSubject('Engelsk')">Engelsk</button>
+          <button class="filter-pill" data-subject="Logik" onclick="setSubject('Logik')">Logik & Husk</button>
+        </div>
+      </section>
+
+      <section class="games-grid" id="gamesGrid"></section>
+    </div>
+
+    <!-- Hjælpesektion -->
+    <section class="help-section" id="helpView">
+      <h2>Hjælp & Vejledning</h2>
+      <div class="help-item">
+        <h3>Hvordan kommer jeg i gang?</h3>
+        <p>Alle spil på siden er helt gratis og kræver hverken login eller oprettelse. Klik blot på "Spil nu" under det spil, du vil prøve.</p>
+      </div>
+      <div class="help-item">
+        <h3>Hvad betyder "For de små" og "For de store"?</h3>
+        <p><strong>For de små (0.–3. klasse):</strong> Fokus på bogstaver, lyd, simple ord, tal og genkendelse med oplæsningsstøtte.<br>
+        <strong>For de store (4.–7. klasse):</strong> Lidt sværere udfordringer inden for stavning, regning, engelsk og hovedbrud.</p>
+      </div>
+      <div class="help-item">
+        <h3>Virker spillene på iPad og mobil?</h3>
+        <p>Ja! Spillene er bygget til at virke direkte i browseren på både computer, tablet/iPad og smartphone.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Spil og Lær – Udviklet til sjov og nem læring i browseren.
+  </footer>
+
+  <script>
+    // =========================================================================
+    // HER TILFØJER DU DINE EGNE SPIL, NÅR DU UPLOADER DEM
+    // =========================================================================
+    const games = [
+  {
+    title: "Stav med D eller L",
+    description: "Hør ordet, se billedet og vælg om ordet slutter på D eller L.",
+    icon: "🔤",
+    subject: "Dansk",
+    group: "smaa",
+    url: "spil/stav-d-l.html",
+    ready: true
+    },
+{
+    title: "Vokaltyven",
+    description: "Fang den rigtige vokal (I/E, E/Æ, O/Å eller U/O) og byg din længste streak!",
+    icon: "🕵️",
+    subject: "Dansk",
+    group: "smaa",
+    url: "spil/Vokaltyven.html",
+    ready: true
+  },
+];
+    let currentSection = 'hjem';
+    let currentSubject = 'alle';
+
+    // Skift mellem Hjem, For de små, For de store og Hjælp
+    function setSection(section) {
+      currentSection = section;
+
+      // Opdater aktiv knap i menuen
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.section === section);
+      });
+
+      const gamesView = document.getElementById('gamesView');
+      const helpView = document.getElementById('helpView');
+      const heroTitle = document.getElementById('heroTitle');
+      const heroSubtitle = document.getElementById('heroSubtitle');
+
+      if (section === 'hjaelp') {
+        gamesView.style.display = 'none';
+        helpView.style.display = 'block';
+        return;
+      } else {
+        gamesView.style.display = 'block';
+        helpView.style.display = 'none';
+      }
+
+      if (section === 'hjem') {
+        heroTitle.textContent = 'Velkommen til Spil og Lær';
+        heroSubtitle.textContent = 'Gratis læringsspil uden login – klik og spil med det samme!';
+      } else if (section === 'smaa') {
+        heroTitle.textContent = 'For de små (0.–3. klasse)';
+        heroSubtitle.textContent = 'Sjove spil med fokus på bogstaver, lyd, ord og tal.';
+      } else if (section === 'store') {
+        heroTitle.textContent = 'For de store (4.–7. klasse)';
+        heroSubtitle.textContent = 'Udfordrende opgaver i stavning, matematik og sprog.';
+      }
+
+      renderGames();
+    }
+
+    // Skift fag-filter
+    function setSubject(subject) {
+      currentSubject = subject;
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        pill.classList.toggle('active', pill.dataset.subject === subject);
+      });
+      renderGames();
+    }
+
+    // Tegn spilkortene ud fra valgte filtre og søgning
+    function renderGames() {
+      const grid = document.getElementById('gamesGrid');
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+
+      const filtered = games.filter(game => {
+        const matchesSection = currentSection === 'hjem' || game.group === currentSection;
+        const matchesSubject = currentSubject === 'alle' || game.subject === currentSubject;
+        const matchesSearch =
+          game.title.toLowerCase().includes(searchTerm) ||
+          game.description.toLowerCase().includes(searchTerm) ||
+          game.subject.toLowerCase().includes(searchTerm);
+
+        return matchesSection && matchesSubject && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state"><h3>Ingen spil fundet</h3><p>Prøv at søge på noget andet eller vælg "Alle fag".</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(game => {
+        const groupLabel = game.group === 'smaa' ? '0.–3. kl.' : '4.–7. kl.';
+        const groupClass = game.group === 'smaa' ? 'badge-small' : 'badge-big';
+        const buttonHtml = game.ready
+          ? `<a href="${game.url}" class="play-btn">Spil nu ▶</a>`
+          : `<span class="play-btn coming-soon">Kommer snart</span>`;
+
+        return `
+          <article class="game-card">
+            <div>
+              <div class="card-header">
+                <span class="game-icon">${game.icon}</span>
+                <div class="badges">
+                  <span class="badge badge-subject">${game.subject}</span>
+                  <span class="badge ${groupClass}">${groupLabel}</span>
+                </div>
+              </div>
+              <h3>${game.title}</h3>
+              <p>${game.description}</p>
+            </div>
+            ${buttonHtml}
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Lyst / Mørkt tema (gemmer brugerens valg)
+    function toggleTheme() {
+      const html = document.documentElement;
+      const btn = document.getElementById('themeBtn');
+      const isDark = html.getAttribute('data-theme') === 'dark';
+
+      if (isDark) {
+        html.removeAttribute('data-theme');
+        btn.textContent = '🌙';
+        localStorage.setItem('theme', 'light');
+      } else {
+        html.setAttribute('data-theme', 'dark');
+        btn.textContent = '☀️';
+        localStorage.setItem('theme', 'dark');
+      }
+    }
+
+    // Indlæs gemt tema ved opstart
+    (function initTheme() {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeBtn').textContent = '☀️';
+      }
+      renderGames();
+    })();
+  </script>
+</body>
+</html>
