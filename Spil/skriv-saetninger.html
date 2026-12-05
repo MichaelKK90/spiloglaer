@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skriv sætninger – Spil og Lær</title>
+  <style>
+    :root {
+      --bg: #f4f7fb; --surface: #ffffff; --text: #1e293b; --text-muted: #64748b;
+      --primary: #2563eb; --primary-hover: #1d4ed8; --success: #10b981;
+      --error: #ef4444; --hint-bg: #eff6ff; --hint-border: #bfdbfe;
+      --border: #e2e8f0; --shadow: 0 4px 12px rgba(0,0,0,0.06); --radius: 20px;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a; --surface: #1e293b; --text: #f1f5f9; --text-muted: #94a3b8;
+      --primary: #3b82f6; --primary-hover: #60a5fa; --success: #10b981;
+      --error: #f87171; --hint-bg: #172554; --hint-border: #1e3a8a;
+      --border: #334155; --shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); transition: 0.25s; min-height: 100vh; display: flex; flex-direction: column; }
+
+    header { background-color: var(--surface); border-bottom: 1px solid var(--border); padding: 0.75rem 1.5rem; box-shadow: var(--shadow); }
+    .nav-container { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .back-btn { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--text); font-weight: 700; background: var(--bg); border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 999px; }
+    .back-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .game-title-header { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+    .header-actions { display: flex; align-items: center; gap: 0.5rem; }
+    .icon-btn { background: var(--bg); border: 1px solid var(--border); color: var(--text); width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.2rem; }
+    .progress-pill { background: var(--bg); border: 1px solid var(--border); padding: 0.45rem 0.9rem; border-radius: 999px; font-weight: 800; font-size: 0.9rem; color: var(--text-muted); }
+
+    main { max-width: 820px; width: 100%; margin: 2rem auto; padding: 0 1.5rem; flex-grow: 1; display: flex; align-items: center; justify-content: center; }
+    .game-card { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+    .illustration-box { width: 165px; height: 165px; background: var(--bg); border: 2px solid var(--border); border-radius: 26px; display: flex; align-items: center; justify-content: center; font-size: 5.5rem; margin-bottom: 1.1rem; user-select: none; }
+    .speak-btn { background: var(--primary); color: #fff; border: none; border-radius: 999px; padding: 0.65rem 1.45rem; font-size: 1.05rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25); transition: 0.15s; }
+    .speak-btn:hover { background: var(--primary-hover); transform: scale(1.03); }
+
+    /* Sætnings-linje under illustrationen */
+    .sentence-slots { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.75rem; min-height: 4.5rem; width: 100%; background: var(--bg); border: 2px dashed var(--border); border-radius: 18px; padding: 1rem 1.25rem; margin-bottom: 1.6rem; }
+    .word-slot { min-width: 3.2rem; height: 3.1rem; padding: 0 0.9rem; border-radius: 12px; border: 2px solid var(--border); background: var(--surface); display: inline-flex; align-items: center; justify-content: center; font-size: 1.7rem; font-weight: 800; color: var(--text-muted); transition: all 0.25s; }
+    .word-slot.current { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18); color: var(--primary); }
+    .word-slot.solved { background: var(--success); border-color: var(--success); color: #ffffff; animation: flyUpWord 0.45s cubic-bezier(0.22, 1.25, 0.36, 1); }
+
+    @keyframes flyUpWord {
+      0% { transform: translateY(48px) scale(0.75); opacity: 0.2; }
+      70% { transform: translateY(-6px) scale(1.06); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* Skriveområde nederst */
+    .input-area { width: 100%; max-width: 480px; display: flex; flex-direction: column; align-items: center; gap: 0.9rem; }
+    .prompt-label { font-size: 0.98rem; font-weight: 700; color: var(--text-muted); }
+    .input-row { display: flex; gap: 0.65rem; width: 100%; }
+    .word-input { flex: 1; padding: 0.85rem 1.2rem; font-size: 1.65rem; font-weight: 800; text-align: center; border-radius: 16px; border: 3px solid var(--border); background: var(--bg); color: var(--text); outline: none; transition: border-color 0.2s; }
+    .word-input:focus { border-color: var(--primary); }
+    .word-input.wrong { border-color: var(--error); animation: shake 0.35s; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+
+    .check-btn { background: var(--primary); color: #fff; border: none; border-radius: 16px; padding: 0 1.4rem; font-size: 1.1rem; font-weight: 800; cursor: pointer; transition: 0.2s; }
+    .check-btn:hover { background: var(--primary-hover); }
+
+    .feedback-msg { min-height: 1.6rem; font-size: 1.05rem; font-weight: 700; margin-top: 0.4rem; }
+    .feedback-msg.ok { color: var(--success); }
+    .feedback-msg.err { color: var(--error); }
+
+    /* Næste sætning-knap */
+    .next-btn { display: none; background: var(--success); color: #fff; border: none; border-radius: 16px; padding: 0.95rem 2.2rem; font-size: 1.2rem; font-weight: 800; cursor: pointer; margin-top: 0.5rem; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); transition: 0.2s; }
+    .next-btn:hover { transform: scale(1.04); }
+
+    /* Slutskærm når alle 50 er løst */
+    .end-screen { display: none; flex-direction: column; align-items: center; padding: 1.5rem 0; }
+    .end-emoji { font-size: 4.8rem; margin-bottom: 0.75rem; }
+    .end-screen h2 { font-size: 2rem; color: var(--success); margin-bottom: 0.5rem; }
+    .end-screen p { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 1.75rem; }
+    .restart-btn { background: var(--primary); color: #fff; border: none; border-radius: 14px; padding: 0.9rem 2rem; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="../index.html" class="back-btn">← Tilbage</a>
+      <div class="game-title-header">✍️ Skriv sætninger</div>
+      <div class="header-actions">
+        <span class="progress-pill" id="progressPill">1 / 50</span>
+        <button class="icon-btn" id="autoSpeakBtn" onclick="toggleAutoSpeak()" title="Automatisk oplæsning til/fra">🔊</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="game-card">
+      <div id="activeGame" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+        <div class="illustration-box" id="illustrationBox">🐱</div>
+
+        <button class="speak-btn" onclick="speakSentence()">🔊 Hør sætningen</button>
+
+        <!-- Sætningen bygges op herunder illustrationen -->
+        <div class="sentence-slots" id="sentenceSlots" aria-label="Sætning"></div>
+
+        <!-- Skrivefelt nederst -->
+        <div class="input-area" id="inputArea">
+          <div class="prompt-label" id="promptLabel">Skriv ord 1 af 3:</div>
+          <div class="input-row">
+            <input type="text" id="wordInput" class="word-input" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Skriv ordet her..." />
+            <button class="check-btn" onclick="submitWord()">Tjek ✓</button>
+          </div>
+        </div>
+
+        <div class="feedback-msg" id="feedbackMsg"></div>
+        <button class="next-btn" id="nextBtn" onclick="nextSentence()">Næste sætning ▶</button>
+      </div>
+
+      <!-- Slutskærm -->
+      <div class="end-screen" id="endScreen">
+        <div class="end-emoji">🏆🎉</div>
+        <h2>Flot arbejdet!</h2>
+        <p>Du har skrevet alle 50 sætninger helt rigtigt!</p>
+        <button class="restart-btn" onclick="startNewGame()">Start forfra 🔄</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 50 SMÅ LYDRETTE SÆTNINGER MED ILLUSTRATION
+    // =========================================================================
+    const sentencesBank = [
+      { text: "en sød kat", icon: "🐱" },
+      { text: "en stor hund", icon: "🐶" },
+      { text: "en rød bil", icon: "🚗" },
+      { text: "en gul sol", icon: "☀️" },
+      { text: "en blå båd", icon: "⛵" },
+      { text: "en tyk gris", icon: "🐷" },
+      { text: "en sur ko", icon: "🐄" },
+      { text: "en lille mus", icon: "🐭" },
+      { text: "en våd and", icon: "🦆" },
+      { text: "en kold is", icon: "🍦" },
+      { text: "en varm kop", icon: "☕" },
+      { text: "en ny bog", icon: "📖" },
+      { text: "en høj hat", icon: "🎩" },
+      { text: "en rund bold", icon: "⚽" },
+      { text: "en fin sko", icon: "👟" },
+      { text: "en gul and", icon: "🐥" },
+      { text: "en grå ulv", icon: "🐺" },
+      { text: "en vild løve", icon: "🦁" },
+      { text: "en glad dreng", icon: "👦" },
+      { text: "en sød pige", icon: "👧" },
+      { text: "far har en bil", icon: "🚙" },
+      { text: "mor har en kat", icon: "🐈" },
+      { text: "en rød rose", icon: "🌹" },
+      { text: "en grøn frø", icon: "🐸" },
+      { text: "en flad fisk", icon: "🐟" },
+      { text: "en lang orm", icon: "🪱" },
+      { text: "en sort myre", icon: "🐜" },
+      { text: "en hvid sky", icon: "☁️" },
+      { text: "en fuld måne", icon: "🌙" },
+      { text: "en lille bi", icon: "🐝" },
+      { text: "en skarp sav", icon: "🪚" },
+      { text: "en tung sten", icon: "🪨" },
+      { text: "en blød seng", icon: "🛏️" },
+      { text: "en høj stol", icon: "🪑" },
+      { text: "et stort hus", icon: "🏠" },
+      { text: "et rødt æble", icon: "🍎" },
+      { text: "et gult tog", icon: "🚂" },
+      { text: "et grønt blad", icon: "🍃" },
+      { text: "et blåt hav", icon: "🌊" },
+      { text: "et lille får", icon: "🐑" },
+      { text: "jeg kan løbe", icon: "🏃" },
+      { text: "jeg kan læse", icon: "📚" },
+      { text: "vi ser en ræv", icon: "🦊" },
+      { text: "vi har en bål", icon: "🔥" },
+      { text: "solen er varm", icon: "🌞" },
+      { text: "isen er kold", icon: "🧊" },
+      { text: "katten kan male", icon: "😺" },
+      { text: "hunden kan gø", icon: "🐕" },
+      { text: "fisken kan svømme", icon: "🐠" },
+      { text: "fuglen kan flyve", icon: "🐦" }
+    ];
+
+    // Ret eventuel slåfejl ("en bål" -> "et bål")
+    sentencesBank[43] = { text: "vi har et bål", icon: "🔥" };
+
+    let shuffledSentences = [];
+    let sentenceIndex = 0;
+    let currentWords = [];
+    let currentWordIdx = 0;
+    let autoSpeak = true;
+    let availableVoices = [];
+
+    function loadVoices() {
+      if ('speechSynthesis' in window) availableVoices = window.speechSynthesis.getVoices();
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startNewGame() {
+      shuffledSentences = shuffleArray(sentencesBank);
+      sentenceIndex = 0;
+      document.getElementById('activeGame').style.display = 'flex';
+      document.getElementById('endScreen').style.display = 'none';
+      loadSentence();
+    }
+
+    function loadSentence() {
+      const item = shuffledSentences[sentenceIndex];
+      currentWords = item.text.split(' ');
+      currentWordIdx = 0;
+
+      document.getElementById('progressPill').textContent = `${sentenceIndex + 1} / ${shuffledSentences.length}`;
+      document.getElementById('illustrationBox').textContent = item.icon;
+      document.getElementById('nextBtn').style.display = 'none';
+      document.getElementById('inputArea').style.display = 'flex';
+
+      const feedback = document.getElementById('feedbackMsg');
+      feedback.textContent = '';
+      feedback.className = 'feedback-msg';
+
+      renderSlots();
+      updatePrompt();
+
+      const input = document.getElementById('wordInput');
+      input.value = '';
+      input.classList.remove('wrong');
+      input.focus();
+
+      if (autoSpeak) {
+        setTimeout(() => speakSentence(), 250);
+      }
+    }
+
+    function renderSlots() {
+      const container = document.getElementById('sentenceSlots');
+      container.innerHTML = '';
+
+      currentWords.forEach((word, idx) => {
+        const slot = document.createElement('div');
+        slot.className = 'word-slot';
+        if (idx < currentWordIdx) {
+          slot.classList.add('solved');
+          slot.textContent = word;
+        } else if (idx === currentWordIdx) {
+          slot.classList.add('current');
+          slot.textContent = '•'.repeat(word.length);
+        } else {
+          slot.textContent = '•'.repeat(word.length);
+        }
+        container.appendChild(slot);
+      });
+    }
+
+    function updatePrompt() {
+      document.getElementById('promptLabel').textContent =
+        `Skriv ord ${currentWordIdx + 1} af ${currentWords.length}:`;
+    }
+
+    function speakSentence() {
+      if (!('speechSynthesis' in window)) return;
+      const item = shuffledSentences[sentenceIndex];
+      window.speechSynthesis.cancel();
+      setTimeout(() => {
+        const utterance = new SpeechSynthesisUtterance(item.text);
+        utterance.lang = 'da-DK';
+        utterance.rate = 0.82;
+        if (availableVoices.length === 0) availableVoices = window.speechSynthesis.getVoices();
+        const danishVoice = availableVoices.find(v => v.lang.toLowerCase().includes('da'));
+        if (danishVoice) utterance.voice = danishVoice;
+        window.speechSynthesis.speak(utterance);
+      }, 50);
+    }
+
+    function submitWord() {
+      const input = document.getElementById('wordInput');
+      const typed = input.value.trim().toLowerCase();
+      const target = currentWords[currentWordIdx].toLowerCase();
+      const feedback = document.getElementById('feedbackMsg');
+
+      if (!typed) return;
+
+      if (typed === target) {
+        // Rigtigt ord -> flyver op i sætningslinjen
+        currentWordIdx++;
+        input.value = '';
+        input.classList.remove('wrong');
+        renderSlots();
+
+        if (currentWordIdx >= currentWords.length) {
+          // Hele sætningen er færdig!
+          document.getElementById('inputArea').style.display = 'none';
+          feedback.textContent = `Flot! Du skrev hele sætningen "${shuffledSentences[sentenceIndex].text}"! 🎉`;
+          feedback.className = 'feedback-msg ok';
+          document.getElementById('nextBtn').style.display = 'inline-block';
+          document.getElementById('nextBtn').focus();
+        } else {
+          feedback.textContent = 'Rigtigt! Fortsæt med næste ord ✨';
+          feedback.className = 'feedback-msg ok';
+          updatePrompt();
+          input.focus();
+        }
+      } else {
+        // Forkert stavet -> ryst og lad eleven rette
+        input.classList.remove('wrong');
+        void input.offsetWidth; // genstart animation
+        input.classList.add('wrong');
+        feedback.textContent = 'Ikke helt – lyt til sætningen og prøv igen!';
+        feedback.className = 'feedback-msg err';
+        input.focus();
+      }
+    }
+
+    function nextSentence() {
+      sentenceIndex++;
+      if (sentenceIndex >= shuffledSentences.length) {
+        document.getElementById('activeGame').style.display = 'none';
+        document.getElementById('endScreen').style.display = 'flex';
+      } else {
+        loadSentence();
+      }
+    }
+
+    // Lad eleven trykke Enter eller Mellemrum for at sende ordet afsted
+    document.getElementById('wordInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        submitWord();
+      }
+    });
+
+    function toggleAutoSpeak() {
+      autoSpeak = !autoSpeak;
+      document.getElementById('autoSpeakBtn').textContent = autoSpeak ? '🔊' : '🔇';
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const btn = document.getElementById('themeBtn');
+      if (html.getAttribute('data-theme') === 'dark') {
+        html.removeAttribute('data-theme');
+        btn.textContent = '🌙';
+        localStorage.setItem('theme', 'light');
+      } else {
+        html.setAttribute('data-theme', 'dark');
+        btn.textContent = '☀️';
+        localStorage.setItem('theme', 'dark');
+      }
+    }
+
+    (function init() {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeBtn').textContent = '☀️';
+      }
+      startNewGame();
+    })();
+  </script>
+</body>
+</html>
