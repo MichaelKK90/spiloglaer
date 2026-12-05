@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Konsonantklynger – Spil og Lær</title>
+  <style>
+    :root {
+      --bg: #f4f7fb; --surface: #ffffff; --text: #1e293b; --text-muted: #64748b;
+      --primary: #2563eb; --primary-hover: #1d4ed8; --success: #10b981;
+      --error: #ef4444; --hint-bg: #eff6ff; --hint-border: #bfdbfe;
+      --border: #e2e8f0; --shadow: 0 4px 12px rgba(0,0,0,0.06); --radius: 20px;
+      --clover-leaf: #16a34a; --clover-stem: #15803d; --clover-empty: #cbd5e1;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a; --surface: #1e293b; --text: #f1f5f9; --text-muted: #94a3b8;
+      --primary: #3b82f6; --primary-hover: #60a5fa; --success: #10b981;
+      --error: #f87171; --hint-bg: #172554; --hint-border: #1e3a8a;
+      --border: #334155; --shadow: 0 4px 12px rgba(0,0,0,0.35);
+      --clover-leaf: #22c55e; --clover-stem: #4ade80; --clover-empty: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); transition: 0.25s; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background-color: var(--surface); border-bottom: 1px solid var(--border); padding: 0.75rem 1.5rem; box-shadow: var(--shadow); }
+    .nav-container { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .back-btn { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--text); font-weight: 700; background: var(--bg); border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 999px; }
+    .back-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .game-title-header { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+    .header-actions { display: flex; gap: 0.5rem; }
+    .icon-btn { background: var(--bg); border: 1px solid var(--border); color: var(--text); width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.2rem; }
+    main { max-width: 980px; width: 100%; margin: 2rem auto; padding: 0 1.5rem; flex-grow: 1; display: flex; align-items: center; justify-content: center; }
+    .game-layout { display: grid; grid-template-columns: 1fr 220px; gap: 1.5rem; width: 100%; align-items: stretch; }
+    .game-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem 2rem; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+
+    /* Sværhedsgrad-vælger */
+    .difficulty-bar { display: flex; gap: 0.6rem; background: var(--bg); padding: 0.35rem; border-radius: 999px; border: 1px solid var(--border); margin-bottom: 1.25rem; }
+    .diff-btn { border: none; background: transparent; color: var(--text-muted); font-weight: 700; font-size: 0.92rem; padding: 0.45rem 1.1rem; border-radius: 999px; cursor: pointer; transition: 0.2s; }
+    .diff-btn.active { background: var(--primary); color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25); }
+    .diff-btn:hover:not(.active) { color: var(--text); }
+
+    .illustration-box { width: 140px; height: 140px; background: var(--bg); border: 2px solid var(--border); border-radius: 24px; display: flex; align-items: center; justify-content: center; font-size: 5rem; margin-bottom: 1rem; user-select: none; }
+    .speak-btn { background: var(--primary); color: #fff; border: none; border-radius: 999px; padding: 0.6rem 1.35rem; font-size: 1.05rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.25rem; }
+    .speak-btn:hover { background: var(--primary-hover); }
+    .word-display { font-size: 2.9rem; font-weight: 800; margin-bottom: 1.4rem; min-height: 3.8rem; display: flex; align-items: center; justify-content: center; }
+    .missing-cluster { display: inline-flex; align-items: center; justify-content: center; min-width: 4.2rem; height: 3.2rem; margin: 0 0.15rem; border-bottom: 4px dashed var(--primary); color: var(--primary); padding: 0 0.4rem; }
+    .missing-cluster.revealed { border-bottom: 4px solid var(--success); color: var(--success); }
+
+    /* 4 svarmuligheder (2x2 gitter) */
+    .choices-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; width: 100%; max-width: 420px; margin-bottom: 1.1rem; }
+    .choice-btn { height: 72px; font-size: 1.85rem; font-weight: 800; border-radius: 16px; border: 3px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; transition: background-color 0.18s, border-color 0.18s, color 0.18s, transform 0.15s; }
+    .choice-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary); color: #fff; transform: translateY(-2px); }
+    .choice-btn:disabled { cursor: default; }
+    .choice-btn.correct { background: var(--success) !important; border-color: var(--success) !important; color: #fff !important; transform: scale(1.04); }
+    .choice-btn.wrong { background: var(--error) !important; border-color: var(--error) !important; color: #fff !important; opacity: 0.85; animation: shake 0.4s ease; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .feedback-msg { min-height: 1.75rem; font-size: 1.08rem; font-weight: 700; }
+    .feedback-msg.ok { color: var(--success); }
+    .feedback-msg.err { color: var(--error); }
+
+    /* Firkløver-panel i siden */
+    .clover-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem 1rem; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; gap: 1rem; }
+    .panel-title { font-size: 0.9rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.04em; }
+    .clover-svg { width: 155px; height: 185px; overflow: visible; }
+    .clover-leaf { fill: var(--clover-empty); opacity: 0.28; transition: fill 0.4s ease, opacity 0.4s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); transform-origin: 100px 85px; }
+    .clover-leaf.active { fill: var(--clover-leaf); opacity: 1; transform: scale(1.03); }
+    .clover-stem { stroke: var(--clover-stem); stroke-width: 8; stroke-linecap: round; fill: none; }
+
+    .progress-box { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 0.85rem; }
+    .leaf-count { font-size: 1.25rem; font-weight: 800; color: var(--clover-leaf); margin-bottom: 0.25rem; }
+    .step-dots { display: flex; justify-content: center; gap: 0.4rem; margin: 0.5rem 0 0.25rem; }
+    .step-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--border); transition: background 0.25s; }
+    .step-dot.filled { background: var(--success); }
+    .step-text { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+
+    /* Slutskærm (Vundet / Tabt) */
+    .end-screen { display: none; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem 1rem; width: 100%; }
+    .end-emoji { font-size: 4.8rem; margin-bottom: 0.75rem; }
+    .end-screen h2 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .end-screen h2.win { color: var(--success); }
+    .end-screen h2.lose { color: var(--error); }
+    .end-screen p { color: var(--text-muted); font-size: 1.15rem; margin-bottom: 1.75rem; max-width: 420px; }
+    .end-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center; }
+    .restart-btn { background: var(--primary); color: #fff; border: none; border-radius: 14px; padding: 0.9rem 1.8rem; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+    .restart-btn:hover { background: var(--primary-hover); }
+    .switch-btn { background: var(--bg); color: var(--text); border: 2px solid var(--border); border-radius: 14px; padding: 0.85rem 1.5rem; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+    .switch-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    @media (max-width: 720px) {
+      .game-layout { grid-template-columns: 1fr; }
+      .clover-panel { flex-direction: row; padding: 1rem; }
+      .clover-svg { width: 100px; height: 115px; }
+      .panel-title { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="../index.html" class="back-btn">← Tilbage</a>
+      <div class="game-title-header">🍀 Konsonantklynger</div>
+      <div class="header-actions">
+        <button class="icon-btn" id="autoSpeakBtn" onclick="toggleAutoSpeak()" title="Automatisk oplæsning til/fra">🔊</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="game-layout">
+      <!-- Spillekort -->
+      <section class="game-card">
+        <!-- Sværhedsgrad-vælger -->
+        <div class="difficulty-bar" role="group" aria-label="Vælg sværhedsgrad">
+          <button class="diff-btn active" id="diff2Btn" onclick="setDifficulty(2)">Let (2 bogstaver)</button>
+          <button class="diff-btn" id="diff3Btn" onclick="setDifficulty(3)">Svær (3 bogstaver)</button>
+        </div>
+
+        <div id="activeGame">
+          <div class="illustration-box" id="wordIllustration">🌸</div>
+          <button class="speak-btn" onclick="speakCurrentWord()">🔊 Hør ordet</button>
+          <div class="word-display" id="wordDisplay"><span class="missing-cluster">?</span>omst</div>
+          <div class="choices-grid" id="choicesGrid"></div>
+          <div class="feedback-msg" id="feedbackMsg"></div>
+        </div>
+
+        <!-- Slutskærm -->
+        <div class="end-screen" id="endScreen">
+          <div class="end-emoji" id="endEmoji">🍀🎉</div>
+          <h2 id="endTitle" class="win">Tillykke!</h2>
+          <p id="endMessage">Du samlede alle 4 blade på firkløveren!</p>
+          <div class="end-actions">
+            <button class="restart-btn" onclick="startNewGame()">Spil igen 🔄</button>
+            <button class="switch-btn" id="switchDiffEndBtn" onclick="toggleDifficultyFromEnd()">Prøv 3 bogstaver</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Firkløver score-panel i siden -->
+      <aside class="clover-panel" aria-label="Firkløver fremskridt">
+        <div class="panel-title">Din firkløver</div>
+
+        <svg class="clover-svg" viewBox="0 0 200 230">
+          <path class="clover-stem" d="M 100 85 Q 102 155 88 215" />
+          <path id="leaf1" class="clover-leaf" d="M100 85 C75 60, 70 25, 100 38 C130 25, 125 60, 100 85 Z" />
+          <path id="leaf2" class="clover-leaf" d="M100 85 C125 60, 160 55, 147 85 C160 115, 125 110, 100 85 Z" />
+          <path id="leaf3" class="clover-leaf" d="M100 85 C125 110, 130 145, 100 132 C70 145, 75 110, 100 85 Z" />
+          <path id="leaf4" class="clover-leaf" d="M100 85 C75 110, 40 115, 53 85 C40 55, 75 60, 100 85 Z" />
+          <circle cx="100" cy="85" r="5" fill="var(--clover-stem)" />
+        </svg>
+
+        <div class="progress-box">
+          <div class="leaf-count" id="leafCountText">0 / 4 blade</div>
+          <div class="step-dots" id="stepDots">
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+          </div>
+          <div class="step-text" id="stepText">0 / 5 til næste blad</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 50 ORD MED 2-BOGSTAVS KONSONANTKLYNGER
+    // =========================================================================
+    const words2 = [
+      ["blomst","","bl","omst",["bl","br","pl","fl"],"🌸"],
+      ["blæk","","bl","æk",["bl","br","gl","kl"],"🖋️"],
+      ["blå","","bl","å",["bl","br","pl","sl"],"🔵"],
+      ["blad","","bl","ad",["bl","br","gl","fl"],"🍃"],
+      ["blæksprutte","","bl","æksprutte",["bl","br","pl","kl"],"🐙"],
+      ["brød","","br","ød",["br","bl","dr","pr"],"🍞"],
+      ["briller","","br","iller",["br","bl","gr","tr"],"👓"],
+      ["bro","","br","o",["br","bl","fr","kr"],"🌉"],
+      ["brev","","br","ev",["br","bl","dr","gr"],"✉️"],
+      ["drage","","dr","age",["dr","tr","br","gr"],"🐉"],
+      ["dreng","","dr","eng",["dr","tr","br","fr"],"👦"],
+      ["drue","","dr","ue",["dr","tr","gr","pr"],"🍇"],
+      ["dråbe","","dr","åbe",["dr","tr","br","kr"],"💧"],
+      ["flue","","fl","ue",["fl","fr","bl","sl"],"🪰"],
+      ["flag","","fl","ag",["fl","fr","kl","pl"],"🇩🇰"],
+      ["flodhest","","fl","odhest",["fl","fr","gl","bl"],"🦛"],
+      ["flaske","","fl","aske",["fl","fr","pl","sl"],"🍼"],
+      ["frø","","fr","ø",["fr","fl","tr","gr"],"🐸"],
+      ["frokost","","fr","okost",["fr","fl","br","kr"],"🥪"],
+      ["fryser","","fr","yser",["fr","fl","dr","pr"],"🧊"],
+      ["glas","","gl","as",["gl","gr","kl","bl"],"🥛"],
+      ["glad","","gl","ad",["gl","gr","kl","fl"],"😄"],
+      ["glorie","","gl","orie",["gl","gr","bl","pl"],"😇"],
+      ["gris","","gr","is",["gr","gl","kr","br"],"🐷"],
+      ["græs","","gr","æs",["gr","gl","dr","tr"],"🌱"],
+      ["gren","","gr","en",["gr","gl","kr","fr"],"🌿"],
+      ["klokke","","kl","okke",["kl","kr","gl","pl"],"🔔"],
+      ["klovn","","kl","ovn",["kl","kr","kn","fl"],"🤡"],
+      ["klaver","","kl","aver",["kl","kr","gl","pl"],"🎹"],
+      ["kniv","","kn","iv",["kn","kl","kr","sn"],"🔪"],
+      ["knap","","kn","ap",["kn","kl","sn","sp"],"🔘"],
+      ["knæ","","kn","æ",["kn","kl","sn","tr"],"🦵"],
+      ["krone","","kr","one",["kr","kl","gr","tr"],"👑"],
+      ["krabbe","","kr","abbe",["kr","kl","gr","br"],"🦀"],
+      ["krokodille","","kr","okodille",["kr","kl","gr","dr"],"🐊"],
+      ["plaster","","pl","aster",["pl","pr","bl","fl"],"🩹"],
+      ["planet","","pl","anet",["pl","pr","kl","gl"],"🪐"],
+      ["prins","","pr","ins",["pr","pl","br","tr"],"🤴"],
+      ["pris","","pr","is",["pr","pl","fr","gr"],"🏷️"],
+      ["skib","","sk","ib",["sk","sp","st","sl"],"🚢"],
+      ["sko","","sk","o",["sk","sp","st","sn"],"👟"],
+      ["slange","","sl","ange",["sl","sn","sm","fl"],"🐍"],
+      ["slot","","sl","ot",["sl","sn","sm","sk"],"🏰"],
+      ["smil","","sm","il",["sm","sn","sl","sp"],"😊"],
+      ["snegl","","sn","egl",["sn","sm","sl","kn"],"🐌"],
+      ["spand","","sp","and",["sp","sk","st","sl"],"🪣"],
+      ["stol","","st","ol",["st","sk","sp","tr"],"🪑"],
+      ["svane","","sv","ane",["sv","sn","sl","sk"],"🦢"],
+      ["træ","","tr","æ",["tr","dr","kr","pr"],"🌳"],
+      ["tromme","","tr","omme",["tr","dr","kr","fr"],"🥁"]
+    ];
+
+    // =========================================================================
+    // 50 ORD MED 3-BOGSTAVS KONSONANTKLYNGER
+    // =========================================================================
+    const words3 = [
+      ["strand","","str","and",["str","skr","spr","stj"],"🏖️"],
+      ["strømpe","","str","ømpe",["str","stj","skr","spr"],"🧦"],
+      ["strik","","str","ik",["str","skr","spr","skj"],"🧶"],
+      ["struds","","str","uds",["str","skr","spr","stj"],"🦤"],
+      ["streg","","str","eg",["str","skr","spr","spl"],"📏"],
+      ["strå","","str","å",["str","skr","spr","skj"],"🌾"],
+      ["strøm","","str","øm",["str","skr","spr","stj"],"⚡"],
+      ["strygejern","","str","ygejern",["str","skr","spr","skj"],"🧺"],
+      ["stræde","","str","æde",["str","skr","spr","spl"],"🏘️"],
+      ["strigle","","str","igle",["str","skr","spr","stj"],"🐴"],
+      ["strop","","str","op",["str","skr","spr","spl"],"🎒"],
+      ["stråle","","str","åle",["str","skr","spr","stj"],"☀️"],
+      ["skrive","","skr","ive",["skr","str","spr","skj"],"✍️"],
+      ["skrald","","skr","ald",["skr","str","skj","spr"],"🗑️"],
+      ["skrig","","skr","ig",["skr","spr","str","skj"],"😱"],
+      ["skridt","","skr","idt",["skr","str","spr","stj"],"👣"],
+      ["skrue","","skr","ue",["skr","str","spr","spl"],"🔩"],
+      ["skrin","","skr","in",["skr","str","skj","spr"],"🧰"],
+      ["skrå","","skr","å",["skr","str","spr","skj"],"📐"],
+      ["skrift","","skr","ift",["skr","str","spr","stj"],"📜"],
+      ["skræmme","","skr","æmme",["skr","str","spr","skj"],"👻"],
+      ["skrælle","","skr","ælle",["skr","str","spr","spl"],"🥔"],
+      ["skranke","","skr","anke",["skr","str","spr","skj"],"🛎️"],
+      ["skrab","","skr","ab",["skr","str","spr","stj"],"🧹"],
+      ["springe","","spr","inge",["spr","str","skr","spl"],"🦘"],
+      ["sprøjte","","spr","øjte",["spr","str","spl","skr"],"💉"],
+      ["sprække","","spr","ække",["spr","str","skr","spl"],"🧱"],
+      ["spredt","","spr","edt",["spr","str","skr","spl"],"🍂"],
+      ["springvand","","spr","ingvand",["spr","str","skr","spl"],"⛲"],
+      ["sprutte","","spr","utte",["spr","str","skr","spl"],"🐙"],
+      ["sprød","","spr","ød",["spr","str","skr","spl"],"🥐"],
+      ["sprælle","","spr","ælle",["spr","str","skr","spl"],"🤸"],
+      ["sprint","","spr","int",["spr","str","skr","stj"],"🏃"],
+      ["splint","","spl","int",["spl","spr","skr","str"],"🪵"],
+      ["splitte","","spl","itte",["spl","spr","str","skr"],"🧩"],
+      ["splat","","spl","at",["spl","spr","str","skr"],"💦"],
+      ["skjorte","","skj","orte",["skj","stj","skr","str"],"👔"],
+      ["skjold","","skj","old",["skj","stj","skr","str"],"🛡️"],
+      ["skjule","","skj","ule",["skj","stj","skr","str"],"🙈"],
+      ["skjult","","skj","ult",["skj","stj","skr","str"],"🗺️"],
+      ["skjorteærme","","skj","orteærme",["skj","stj","skr","str"],"👕"],
+      ["stjerne","","stj","erne",["stj","skj","str","skr"],"⭐"],
+      ["stjæle","","stj","æle",["stj","skj","str","spr"],"🦹"],
+      ["stjerneskud","","stj","erneskud",["stj","skj","str","skr"],"🌠"],
+      ["stjernetegn","","stj","ernetegn",["stj","skj","str","skr"],"♈"],
+      ["stjernekikkert","","stj","ernekikkert",["stj","skj","str","skr"],"🔭"],
+      ["stjæler","","stj","æler",["stj","skj","str","skr"],"🦝"],
+      ["stjernestøv","","stj","ernestøv",["stj","skj","str","spr"],"✨"],
+      ["stjernefrugt","","stj","ernefrugt",["stj","skj","str","skr"],"🥭"],
+      ["stjernedrys","","stj","ernedrys",["stj","skj","str","spr"],"🧁"]
+    ];
+
+    function mapWords(rawList) {
+      return rawList.map(w => ({
+        word: w[0], before: w[1], cluster: w[2], after: w[3], options: w[4], icon: w[5]
+      }));
+    }
+
+    const decksByDifficulty = {
+      2: mapWords(words2),
+      3: mapWords(words3)
+    };
+
+    let currentDifficulty = 2;
+    let shuffledDeck = [];
+    let currentIndex = 0;
+    let leaves = 0;
+    let stepProgress = 0;
+    let hasGainedLeaf = false;
+    let isTransitioning = false;
+    let autoSpeak = true;
+    let availableVoices = [];
+
+    function loadVoices() {
+      if ('speechSynthesis' in window) availableVoices = window.speechSynthesis.getVoices();
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function setDifficulty(level) {
+      currentDifficulty = level;
+      document.getElementById('diff2Btn').classList.toggle('active', level === 2);
+      document.getElementById('diff3Btn').classList.toggle('active', level === 3);
+      document.getElementById('switchDiffEndBtn').textContent =
+        level === 2 ? 'Prøv 3 bogstaver' : 'Prøv 2 bogstaver';
+      startNewGame();
+    }
+
+    function toggleDifficultyFromEnd() {
+      setDifficulty(currentDifficulty === 2 ? 3 : 2);
+    }
+
+    function startNewGame() {
+      const activePool = decksByDifficulty[currentDifficulty];
+      shuffledDeck = shuffleArray(activePool);
+      currentIndex = 0;
+      leaves = 0;
+      stepProgress = 0;
+      hasGainedLeaf = false;
+      isTransitioning = false;
+
+      document.getElementById('activeGame').style.display = 'block';
+      document.getElementById('endScreen').style.display = 'none';
+
+      updateCloverUI();
+      loadCurrentWord();
+    }
+
+    function loadCurrentWord() {
+      if (currentIndex >= shuffledDeck.length) {
+        shuffledDeck = shuffleArray(decksByDifficulty[currentDifficulty]);
+        currentIndex = 0;
+      }
+
+      isTransitioning = false;
+      const item = shuffledDeck[currentIndex];
+
+      document.getElementById('wordIllustration').textContent = item.icon;
+      document.getElementById('wordDisplay').innerHTML =
+        `${item.before}<span class="missing-cluster" id="missingSlot">?</span>${item.after}`;
+
+      const feedback = document.getElementById('feedbackMsg');
+      feedback.textContent = '';
+      feedback.className = 'feedback-msg';
+
+      const shuffledOptions = shuffleArray(item.options);
+      const grid = document.getElementById('choicesGrid');
+      grid.innerHTML = '';
+
+      shuffledOptions.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(btn, opt);
+        grid.appendChild(btn);
+      });
+
+      if (autoSpeak) {
+        setTimeout(() => speakCurrentWord(), 250);
+      }
+    }
+
+    function speakCurrentWord() {
+      if (!('speechSynthesis' in window)) return;
+      const item = shuffledDeck[currentIndex];
+      window.speechSynthesis.cancel();
+      setTimeout(() => {
+        const utterance = new SpeechSynthesisUtterance(item.word);
+        utterance.lang = 'da-DK';
+        utterance.rate = 0.85;
+        if (availableVoices.length === 0) availableVoices = window.speechSynthesis.getVoices();
+        const danishVoice = availableVoices.find(v => v.lang.toLowerCase().includes('da'));
+        if (danishVoice) utterance.voice = danishVoice;
+        window.speechSynthesis.speak(utterance);
+      }, 50);
+    }
+
+    function checkAnswer(btn, chosenCluster) {
+      if (isTransitioning || btn.disabled) return;
+
+      const item = shuffledDeck[currentIndex];
+      const feedback = document.getElementById('feedbackMsg');
+
+      if (chosenCluster === item.cluster) {
+        isTransitioning = true;
+        btn.classList.add('correct');
+        document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+
+        const slot = document.getElementById('missingSlot');
+        slot.textContent = item.cluster;
+        slot.classList.add('revealed');
+
+        stepProgress++;
+        if (stepProgress >= 5) {
+          leaves++;
+          stepProgress = 0;
+          hasGainedLeaf = true;
+          feedback.textContent = `Rigtigt! "${item.word}" – Du fik et nyt blad på firkløveren! 🍀`;
+        } else {
+          feedback.textContent = `Rigtigt! "${item.word}" ✨`;
+        }
+        feedback.className = 'feedback-msg ok';
+
+        updateCloverUI();
+
+        setTimeout(() => {
+          if (leaves >= 4) {
+            finishGame(true);
+          } else {
+            currentIndex++;
+            loadCurrentWord();
+          }
+        }, 1250);
+      } else {
+        btn.classList.add('wrong');
+        btn.disabled = true;
+        stepProgress = 0;
+
+        if (leaves > 0) {
+          leaves--;
+          updateCloverUI();
+
+          if (leaves === 0 && hasGainedLeaf) {
+            isTransitioning = true;
+            feedback.textContent = `Åh nej! Firkløveren mistede sit sidste blad.`;
+            feedback.className = 'feedback-msg err';
+            setTimeout(() => finishGame(false), 1200);
+            return;
+          } else {
+            feedback.textContent = `Ikke helt – du mistede et blad. Prøv igen!`;
+            feedback.className = 'feedback-msg err';
+          }
+        } else {
+          isTransitioning = true;
+          updateCloverUI();
+          feedback.textContent = `Åh nej! Det rigtige ord var "${item.word}".`;
+          feedback.className = 'feedback-msg err';
+          setTimeout(() => finishGame(false), 1300);
+        }
+      }
+    }
+
+    function updateCloverUI() {
+      for (let i = 1; i <= 4; i++) {
+        const leafEl = document.getElementById(`leaf${i}`);
+        leafEl.classList.toggle('active', i <= leaves);
+      }
+
+      document.getElementById('leafCountText').textContent = `${leaves} / 4 blade`;
+
+      const dots = document.querySelectorAll('#stepDots .step-dot');
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('filled', idx < stepProgress);
+      });
+
+      document.getElementById('stepText').textContent =
+        leaves >= 4 ? 'Firkløveren er komplet!' : `${stepProgress} / 5 til næste blad`;
+    }
+
+    function finishGame(didWin) {
+      document.getElementById('activeGame').style.display = 'none';
+      const endScreen = document.getElementById('endScreen');
+      const endEmoji = document.getElementById('endEmoji');
+      const endTitle = document.getElementById('endTitle');
+      const endMessage = document.getElementById('endMessage');
+
+      endScreen.style.display = 'flex';
+
+      if (didWin) {
+        endEmoji.textContent = '🍀🎉';
+        endTitle.textContent = 'Tillykke – du vandt!';
+        endTitle.className = 'win';
+        endMessage.textContent = `Du samlede alle 4 blade på sværhedsgraden med ${currentDifficulty} bogstaver!`;
+      } else {
+        endEmoji.textContent = '🥀';
+        endTitle.textContent = 'Firkløveren mistede sine blade';
+        endTitle.className = 'lose';
+        endMessage.textContent = 'Godt kæmpet! Prøv igen og se, om du kan samle alle 4 blade.';
+      }
+    }
+
+    function toggleAutoSpeak() {
+      autoSpeak = !autoSpeak;
+      document.getElementById('autoSpeakBtn').textContent = autoSpeak ? '🔊' : '🔇';
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const btn = document.getElementById('themeBtn');
+      if (html.getAttribute('data-theme') === 'dark') {
+        html.removeAttribute('data-theme');
+        btn.textContent = '🌙';
+        localStorage.setItem('theme', 'light');
+      } else {
+        html.setAttribute('data-theme', 'dark');
+        btn.textContent = '☀️';
+        localStorage.setItem('theme', 'dark');
+      }
+    }
+
+    (function init() {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeBtn').textContent = '☀️';
+      }
+      startNewGame();
+    })();
+  </script>
+</body>
+</html>
