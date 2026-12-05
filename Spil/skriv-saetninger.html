@@ -33,8 +33,13 @@
     .game-card { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; text-align: center; }
 
     .illustration-box { width: 165px; height: 165px; background: var(--bg); border: 2px solid var(--border); border-radius: 26px; display: flex; align-items: center; justify-content: center; font-size: 5.5rem; margin-bottom: 1.1rem; user-select: none; }
-    .speak-btn { background: var(--primary); color: #fff; border: none; border-radius: 999px; padding: 0.65rem 1.45rem; font-size: 1.05rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25); transition: 0.15s; }
+
+    /* Oplæsningsknapper (Normal + Langsom) */
+    .audio-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-bottom: 1.5rem; }
+    .speak-btn { background: var(--primary); color: #fff; border: none; border-radius: 999px; padding: 0.65rem 1.4rem; font-size: 1.05rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25); transition: 0.15s; }
     .speak-btn:hover { background: var(--primary-hover); transform: scale(1.03); }
+    .slow-btn { background: var(--hint-bg); color: var(--primary); border: 2px solid var(--hint-border); border-radius: 999px; padding: 0.6rem 1.3rem; font-size: 1.02rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; transition: 0.15s; }
+    .slow-btn:hover { border-color: var(--primary); transform: scale(1.03); }
 
     /* Sætnings-linje under illustrationen */
     .sentence-slots { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.75rem; min-height: 4.5rem; width: 100%; background: var(--bg); border: 2px dashed var(--border); border-radius: 18px; padding: 1rem 1.25rem; margin-bottom: 1.6rem; }
@@ -99,7 +104,10 @@
       <div id="activeGame" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
         <div class="illustration-box" id="illustrationBox">🐱</div>
 
-        <button class="speak-btn" onclick="speakSentence()">🔊 Hør sætningen</button>
+        <div class="audio-controls">
+          <button class="speak-btn" onclick="speakSentence(0.85)">🔊 Hør sætningen</button>
+          <button class="slow-btn" onclick="speakSentence(0.48)">🐢 Hør langsomt</button>
+        </div>
 
         <!-- Sætningen bygges op herunder illustrationen -->
         <div class="sentence-slots" id="sentenceSlots" aria-label="Sætning"></div>
@@ -175,7 +183,7 @@
       { text: "jeg kan løbe", icon: "🏃" },
       { text: "jeg kan læse", icon: "📚" },
       { text: "vi ser en ræv", icon: "🦊" },
-      { text: "vi har en bål", icon: "🔥" },
+      { text: "vi har et bål", icon: "🔥" },
       { text: "solen er varm", icon: "🌞" },
       { text: "isen er kold", icon: "🧊" },
       { text: "katten kan male", icon: "😺" },
@@ -183,9 +191,6 @@
       { text: "fisken kan svømme", icon: "🐠" },
       { text: "fuglen kan flyve", icon: "🐦" }
     ];
-
-    // Ret eventuel slåfejl ("en bål" -> "et bål")
-    sentencesBank[43] = { text: "vi har et bål", icon: "🔥" };
 
     let shuffledSentences = [];
     let sentenceIndex = 0;
@@ -242,7 +247,7 @@
       input.focus();
 
       if (autoSpeak) {
-        setTimeout(() => speakSentence(), 250);
+        setTimeout(() => speakSentence(0.85), 250);
       }
     }
 
@@ -271,14 +276,14 @@
         `Skriv ord ${currentWordIdx + 1} af ${currentWords.length}:`;
     }
 
-    function speakSentence() {
+    function speakSentence(rate = 0.85) {
       if (!('speechSynthesis' in window)) return;
       const item = shuffledSentences[sentenceIndex];
       window.speechSynthesis.cancel();
       setTimeout(() => {
         const utterance = new SpeechSynthesisUtterance(item.text);
         utterance.lang = 'da-DK';
-        utterance.rate = 0.82;
+        utterance.rate = rate;
         if (availableVoices.length === 0) availableVoices = window.speechSynthesis.getVoices();
         const danishVoice = availableVoices.find(v => v.lang.toLowerCase().includes('da'));
         if (danishVoice) utterance.voice = danishVoice;
@@ -295,14 +300,12 @@
       if (!typed) return;
 
       if (typed === target) {
-        // Rigtigt ord -> flyver op i sætningslinjen
         currentWordIdx++;
         input.value = '';
         input.classList.remove('wrong');
         renderSlots();
 
         if (currentWordIdx >= currentWords.length) {
-          // Hele sætningen er færdig!
           document.getElementById('inputArea').style.display = 'none';
           feedback.textContent = `Flot! Du skrev hele sætningen "${shuffledSentences[sentenceIndex].text}"! 🎉`;
           feedback.className = 'feedback-msg ok';
@@ -315,9 +318,8 @@
           input.focus();
         }
       } else {
-        // Forkert stavet -> ryst og lad eleven rette
         input.classList.remove('wrong');
-        void input.offsetWidth; // genstart animation
+        void input.offsetWidth;
         input.classList.add('wrong');
         feedback.textContent = 'Ikke helt – lyt til sætningen og prøv igen!';
         feedback.className = 'feedback-msg err';
@@ -335,7 +337,6 @@
       }
     }
 
-    // Lad eleven trykke Enter eller Mellemrum for at sende ordet afsted
     document.getElementById('wordInput').addEventListener('keydown', function(e) {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
