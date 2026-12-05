@@ -34,20 +34,21 @@
     .level-badge { background: var(--hint-bg); border: 1px solid var(--hint-border); color: var(--primary); font-size: 0.85rem; font-weight: 800; padding: 0.3rem 0.95rem; border-radius: 999px; margin-bottom: 1.25rem; }
     .math-board { position: relative; background: var(--bg); border: 2px solid var(--border); border-radius: 22px; padding: 1.6rem 2rem; margin-bottom: 1.4rem; display: inline-flex; flex-direction: column; align-items: center; }
     .math-grid { display: grid; gap: 0.45rem 0.55rem; align-items: center; justify-items: center; }
-    .cell { width: 58px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 2.35rem; font-weight: 800; border-radius: 12px; position: relative; transition: 0.2s; }
+    .cell { width: 62px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 2.35rem; font-weight: 800; border-radius: 12px; position: relative; transition: 0.2s; }
     .col-highlight { background: rgba(37, 99, 235, 0.1); }
-    .carry-cell { width: 58px; height: 42px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; font-weight: 900; border-radius: 10px; color: var(--carry); }
+    .carry-cell { width: 62px; height: 42px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; font-weight: 900; border-radius: 10px; color: var(--carry); }
     .carry-cell.has-carry { background: var(--carry-bg); border: 2px solid var(--carry); }
     .plus-sign { font-size: 2.2rem; font-weight: 900; color: var(--primary); width: 42px; }
     .sum-line { grid-column: 1 / -1; width: 100%; height: 4px; background: var(--text); border-radius: 999px; margin: 0.25rem 0; }
-    .ans-cell { width: 58px; height: 66px; border-radius: 14px; border: 3px dashed var(--border); background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 2.3rem; font-weight: 900; color: var(--text-muted); transition: 0.2s; }
+    .ans-cell { width: 62px; height: 66px; border-radius: 14px; border: 3px dashed var(--border); background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 2.15rem; font-weight: 900; color: var(--text-muted); transition: 0.2s; }
     .ans-cell.active { border: 3px solid var(--primary); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2); color: var(--primary); }
+    .ans-cell.typing-two { border-color: var(--carry); color: var(--carry); }
     .ans-cell.solved { border: 3px solid var(--success); background: var(--success); color: #ffffff; }
     .ans-cell.wrong { border-color: var(--error); animation: shake 0.35s; }
     .ans-cell.overflow-slot { border-style: dotted; opacity: 0.45; }
     .ans-cell.overflow-slot.solved { opacity: 1; border-style: solid; }
     @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-    .flying-ten { position: fixed; z-index: 999; width: 44px; height: 44px; border-radius: 50%; background: var(--carry); color: #ffffff; font-size: 1.45rem; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(245, 158, 11, 0.45); pointer-events: none; transition: transform 0.75s cubic-bezier(0.22, 1.15, 0.36, 1), opacity 0.2s; }
+    .flying-ten { position: fixed; z-index: 999; width: 44px; height: 44px; border-radius: 50%; background: var(--carry); color: #ffffff; font-size: 1.45rem; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(245, 158, 11, 0.45); pointer-events: none; transition: transform 0.8s cubic-bezier(0.22, 1.15, 0.36, 1), opacity 0.2s; }
     .instruction-text { font-size: 1.05rem; font-weight: 700; color: var(--text); margin-bottom: 1rem; min-height: 1.6rem; }
     .numpad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.6rem; width: 100%; max-width: 420px; margin-bottom: 1rem; }
     .num-btn { height: 58px; font-size: 1.55rem; font-weight: 800; border-radius: 14px; border: 2px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; transition: 0.15s; }
@@ -66,7 +67,7 @@
     .end-screen p { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 1.75rem; max-width: 440px; }
     .restart-btn { background: var(--primary); color: #fff; border: none; border-radius: 14px; padding: 0.9rem 2rem; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
     @media (max-width: 520px) {
-      .cell, .carry-cell, .ans-cell { width: 44px; height: 52px; font-size: 1.85rem; }
+      .cell, .carry-cell, .ans-cell { width: 48px; height: 54px; font-size: 1.85rem; }
       .carry-cell { height: 34px; font-size: 1.1rem; }
       .math-board { padding: 1.2rem 1rem; }
     }
@@ -158,7 +159,9 @@
       return list;
     }
 
-    let problems = [], currentIdx = 0, numCols = 0, activeCol = 0, carries = [], digitsA = [], digitsB = [], isAnimating = false, isProblemDone = false, autoSpeak = true, availableVoices = [];
+    let problems = [], currentIdx = 0, numCols = 0, activeCol = 0, carries = [], digitsA = [], digitsB = [];
+    let typedBuffer = ''; // Holder det indtastede tal for den aktuelle kolonne (1 eller 2 cifre)
+    let isAnimating = false, isProblemDone = false, autoSpeak = true, availableVoices = [];
 
     function loadVoices() { if ('speechSynthesis' in window) availableVoices = window.speechSynthesis.getVoices(); }
     if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
@@ -173,7 +176,7 @@
 
     function loadProblem() {
       const prob = problems[currentIdx];
-      isAnimating = false; isProblemDone = false;
+      isAnimating = false; isProblemDone = false; typedBuffer = '';
       document.getElementById('progressPill').textContent = `${currentIdx + 1} / ${problems.length}`;
       document.getElementById('levelBadge').textContent = levelNames[prob.tier];
       document.getElementById('solvedActions').style.display = 'none';
@@ -216,56 +219,116 @@
     function createDiv(className, text = '') { const el = document.createElement('div'); if (className) el.className = className; el.textContent = text; return el; }
 
     function highlightActiveColumn() {
+      typedBuffer = '';
       for (let c = 0; c < numCols; c++) {
         document.getElementById(`cellA-${c}`).classList.toggle('col-highlight', c === activeCol);
         document.getElementById(`cellB-${c}`).classList.toggle('col-highlight', c === activeCol);
         const ansEl = document.getElementById(`ans-${c}`);
-        if (!ansEl.classList.contains('solved')) ansEl.classList.toggle('active', c === activeCol);
+        if (!ansEl.classList.contains('solved')) {
+          ansEl.classList.toggle('active', c === activeCol);
+          ansEl.classList.remove('typing-two');
+        }
       }
       const dA = digitsA[activeCol] === ' ' ? 0 : parseInt(digitsA[activeCol], 10);
       const dB = digitsB[activeCol] === ' ' ? 0 : parseInt(digitsB[activeCol], 10);
       const carry = carries[activeCol];
-      document.getElementById('instructionText').textContent = `Hvad giver ${dA} + ${dB}${carry > 0 ? ` + ${carry} (i mente)` : ''}?`;
+      document.getElementById('instructionText').textContent = `Skriv resultatet af ${dA} + ${dB}${carry > 0 ? ` + ${carry} (i mente)` : ''}:`;
     }
 
     function handleDigitInput(chosenDigit) {
       if (isAnimating || isProblemDone) return;
+
       const dA = digitsA[activeCol] === ' ' ? 0 : parseInt(digitsA[activeCol], 10);
       const dB = digitsB[activeCol] === ' ' ? 0 : parseInt(digitsB[activeCol], 10);
       const colSum = dA + dB + carries[activeCol];
-      const expectedOnes = colSum % 10, newCarry = Math.floor(colSum / 10);
-      const ansEl = document.getElementById(`ans-${activeCol}`), feedback = document.getElementById('feedbackMsg');
+      const expectedStr = String(colSum);
+      const ansEl = document.getElementById(`ans-${activeCol}`);
+      const feedback = document.getElementById('feedbackMsg');
 
-      if (chosenDigit === expectedOnes) {
-        ansEl.textContent = expectedOnes; ansEl.classList.remove('active', 'wrong'); ansEl.classList.add('solved');
+      const nextBuffer = typedBuffer + String(chosenDigit);
+
+      // Tjek om det indtastede passer med starten af kolonnens facit (f.eks. "1" når svaret er "15", eller "8" når svaret er "8")
+      if (expectedStr.startsWith(nextBuffer)) {
+        typedBuffer = nextBuffer;
+        ansEl.textContent = typedBuffer;
+        ansEl.classList.remove('wrong');
+
+        if (typedBuffer.length < expectedStr.length) {
+          // Første ciffer af et 2-cifret tal er skrevet (f.eks. "1") -> vent på det andet ciffer!
+          ansEl.classList.add('typing-two');
+          feedback.textContent = `Godt – skriv nu det andet tal i ${colSum}!`;
+          feedback.className = 'feedback-msg ok';
+          return;
+        }
+
+        // Hele kolonnens tal er skrevet rigtigt!
+        const expectedOnes = colSum % 10;
+        const newCarry = Math.floor(colSum / 10);
+
         if (newCarry > 0) {
-          isAnimating = true; setNumpadDisabled(true);
+          // Begge cifre står nu kortvarigt i facitfeltet (f.eks. "15"), hvorefter 10'eren river sig løs og flyver over!
+          isAnimating = true;
+          setNumpadDisabled(true);
+          ansEl.classList.remove('typing-two');
+
           const targetCol = activeCol - 1;
           const hasLeftDigit = targetCol >= 0 && (digitsA[targetCol] !== ' ' || digitsB[targetCol] !== ' ');
-          if (hasLeftDigit) {
-            feedback.textContent = `${colSum} er over 10 – 10'eren flyver op til venstre! 🚀`; feedback.className = 'feedback-msg ok';
-            const targetEl = document.getElementById(`carry-${targetCol}`);
-            animateFlyingTen(ansEl, targetEl, () => {
-              carries[targetCol] = newCarry; targetEl.textContent = newCarry; targetEl.classList.add('has-carry');
-              activeCol--; isAnimating = false; setNumpadDisabled(false); highlightActiveColumn();
-            });
-          } else {
-            feedback.textContent = `Intet tal til venstre – 10'eren falder ned på facitlinjen! ⬇️`; feedback.className = 'feedback-msg ok';
-            const dropTargetEl = document.getElementById(`ans-${targetCol}`);
-            animateFlyingTen(ansEl, dropTargetEl, () => {
-              dropTargetEl.textContent = newCarry; dropTargetEl.classList.remove('overflow-slot'); dropTargetEl.classList.add('solved');
-              completeProblem();
-            });
-          }
+
+          setTimeout(() => {
+            // Nu flyver 10'eren væk fra facitfeltet, så kun ener-cifret bliver tilbage
+            ansEl.textContent = expectedOnes;
+            ansEl.classList.remove('active');
+            ansEl.classList.add('solved');
+
+            if (hasLeftDigit) {
+              feedback.textContent = `${colSum} er over 10 – 10'eren flyver op til venstre! 🚀`;
+              feedback.className = 'feedback-msg ok';
+              const targetEl = document.getElementById(`carry-${targetCol}`);
+              animateFlyingTen(ansEl, targetEl, () => {
+                carries[targetCol] = newCarry;
+                targetEl.textContent = newCarry;
+                targetEl.classList.add('has-carry');
+                activeCol--;
+                isAnimating = false;
+                setNumpadDisabled(false);
+                highlightActiveColumn();
+              });
+            } else {
+              feedback.textContent = `Intet tal til venstre – 10'eren falder ned på facitlinjen! ⬇️`;
+              feedback.className = 'feedback-msg ok';
+              const dropTargetEl = document.getElementById(`ans-${targetCol}`);
+              animateFlyingTen(ansEl, dropTargetEl, () => {
+                dropTargetEl.textContent = newCarry;
+                dropTargetEl.classList.remove('overflow-slot');
+                dropTargetEl.classList.add('solved');
+                completeProblem();
+              });
+            }
+          }, 320);
         } else {
+          // 1-cifret resultat uden mente
+          ansEl.classList.remove('active');
+          ansEl.classList.add('solved');
           const nextCol = activeCol - 1;
           const hasMoreDigits = nextCol >= 0 && (digitsA[nextCol] !== ' ' || digitsB[nextCol] !== ' ');
-          if (hasMoreDigits) { feedback.textContent = 'Flot! Fortsæt med næste kolonne ✨'; feedback.className = 'feedback-msg ok'; activeCol = nextCol; highlightActiveColumn(); }
-          else completeProblem();
+          if (hasMoreDigits) {
+            feedback.textContent = 'Flot! Fortsæt med næste kolonne ✨';
+            feedback.className = 'feedback-msg ok';
+            activeCol = nextCol;
+            highlightActiveColumn();
+          } else {
+            completeProblem();
+          }
         }
       } else {
-        ansEl.classList.remove('wrong'); void ansEl.offsetWidth; ansEl.classList.add('wrong');
-        feedback.textContent = `Ikke helt! Husk kun at skrive ener-cifret i feltet.`; feedback.className = 'feedback-msg err';
+        // Forkert ciffer -> ryst feltet og nulstil det halvfærdige input i feltet
+        typedBuffer = '';
+        ansEl.textContent = '?';
+        ansEl.classList.remove('typing-two', 'wrong');
+        void ansEl.offsetWidth;
+        ansEl.classList.add('wrong');
+        feedback.textContent = `Ikke helt! Prøv at lægge tallene sammen igen.`;
+        feedback.className = 'feedback-msg err';
       }
     }
 
@@ -279,12 +342,15 @@
       const deltaX = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
       const deltaY = (toRect.top + toRect.height / 2) - (fromRect.top + fromRect.height / 2);
       requestAnimationFrame(() => requestAnimationFrame(() => { flyer.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(1.05)`; }));
-      setTimeout(() => { flyer.remove(); onDone(); }, 780);
+      setTimeout(() => { flyer.remove(); onDone(); }, 820);
     }
 
     function completeProblem() {
       isProblemDone = true;
-      for (let c = 0; c < numCols; c++) { document.getElementById(`cellA-${c}`).classList.remove('col-highlight'); document.getElementById(`cellB-${c}`).classList.remove('col-highlight'); }
+      for (let c = 0; c < numCols; c++) {
+        document.getElementById(`cellA-${c}`).classList.remove('col-highlight');
+        document.getElementById(`cellB-${c}`).classList.remove('col-highlight');
+      }
       const prob = problems[currentIdx];
       document.getElementById('instructionText').textContent = `${prob.a} + ${prob.b} = ${prob.sum}`;
       document.getElementById('numpad').style.display = 'none';
