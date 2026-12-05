@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sammensatte ord – Spil og Lær</title>
+  <style>
+    :root {
+      --bg: #f4f7fb; --surface: #ffffff; --text: #1e293b; --text-muted: #64748b;
+      --primary: #2563eb; --primary-hover: #1d4ed8; --accent-small: #10b981;
+      --success: #10b981; --success-bg: rgba(16, 185, 129, 0.16);
+      --error: #ef4444; --error-bg: rgba(239, 68, 68, 0.16);
+      --magnet: #e11d48; --magnet-hover: #be123c;
+      --split: #0284c7; --split-hover: #0369a1;
+      --hint-bg: #eff6ff; --hint-border: #bfdbfe;
+      --border: #e2e8f0; --shadow: 0 4px 12px rgba(0,0,0,0.06); --radius: 20px;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a; --surface: #1e293b; --text: #f1f5f9; --text-muted: #94a3b8;
+      --primary: #3b82f6; --primary-hover: #60a5fa; --accent-small: #34d399;
+      --success: #10b981; --success-bg: rgba(16, 185, 129, 0.22);
+      --error: #f87171; --error-bg: rgba(248, 113, 113, 0.22);
+      --magnet: #f43f5e; --magnet-hover: #fb7185;
+      --split: #38bdf8; --split-hover: #7dd3fc;
+      --hint-bg: #172554; --hint-border: #1e3a8a;
+      --border: #334155; --shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); transition: 0.25s; min-height: 100vh; display: flex; flex-direction: column; }
+
+    header { background-color: var(--surface); border-bottom: 1px solid var(--border); padding: 0.75rem 1.5rem; box-shadow: var(--shadow); }
+    .nav-container { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .back-btn { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--text); font-weight: 700; background: var(--bg); border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 999px; }
+    .back-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .game-title-header { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+    .header-actions { display: flex; align-items: center; gap: 0.5rem; }
+    .icon-btn { background: var(--bg); border: 1px solid var(--border); color: var(--text); width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.2rem; }
+    .progress-pill { background: var(--bg); border: 1px solid var(--border); padding: 0.45rem 0.9rem; border-radius: 999px; font-weight: 800; font-size: 0.9rem; color: var(--text-muted); }
+
+    /* 3-kolonne layout: Venstre (To ord) | Midten (Spillekort) | Højre (Sammensatte ord) */
+    main { max-width: 1260px; width: 100%; margin: 1.5rem auto; padding: 0 1.25rem; flex-grow: 1; display: grid; grid-template-columns: 245px 1fr 245px; gap: 1.25rem; align-items: start; }
+
+    /* Sidekolonner til indsamlede ord */
+    .side-column { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem; box-shadow: var(--shadow); min-height: 520px; display: flex; flex-direction: column; }
+    .col-header { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; padding-bottom: 0.75rem; margin-bottom: 0.75rem; border-bottom: 2px solid var(--border); font-weight: 800; font-size: 0.95rem; }
+    .col-header.left-title { color: var(--split); }
+    .col-header.right-title { color: var(--magnet); }
+    .col-count { background: var(--bg); border: 1px solid var(--border); padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.8rem; color: var(--text-muted); }
+
+    .word-bank-list { display: flex; flex-direction: column; gap: 0.42rem; max-height: 580px; overflow-y: auto; }
+    .sorted-chip { background: var(--bg); border: 1.5px solid var(--border); border-radius: 10px; padding: 0.42rem 0.7rem; font-size: 0.95rem; font-weight: 700; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; animation: chipPop 0.28s ease; }
+    @keyframes chipPop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    .sorted-chip.result-correct { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .sorted-chip.result-wrong { background: var(--error-bg); border-color: var(--error); color: var(--error); }
+
+    /* Midterkort */
+    .center-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem 1.75rem; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; text-align: center; min-height: 520px; justify-content: center; }
+
+    .instruction-badge { background: var(--hint-bg); border: 1px solid var(--hint-border); color: var(--primary); font-size: 0.85rem; font-weight: 800; padding: 0.35rem 1rem; border-radius: 999px; margin-bottom: 1.25rem; }
+
+    .speak-btn { background: var(--primary); color: #fff; border: none; border-radius: 999px; padding: 0.65rem 1.45rem; font-size: 1.05rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.6rem; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25); transition: 0.15s; }
+    .speak-btn:hover { background: var(--primary-hover); transform: scale(1.03); }
+
+    /* De to ordkort side om side */
+    .cards-arena { display: flex; align-items: center; justify-content: center; gap: 1rem; width: 100%; margin-bottom: 1.75rem; flex-wrap: wrap; }
+    .word-card { width: 185px; background: var(--bg); border: 2px solid var(--border); border-radius: 22px; padding: 1.25rem 1rem; display: flex; flex-direction: column; align-items: center; gap: 0.65rem; transition: transform 0.35s ease, opacity 0.3s ease; user-select: none; }
+    .word-card .card-emoji { font-size: 4.5rem; line-height: 1.1; }
+    .word-card .card-word { font-size: 1.75rem; font-weight: 900; color: var(--text); }
+
+    /* Animation når ordene trækkes sammen eller skubbes fra hinanden */
+    .cards-arena.fly-right .word-card:first-child { transform: translateX(42px) scale(0.92); opacity: 0; }
+    .cards-arena.fly-right .word-card:last-child { transform: translateX(65px) scale(0.92); opacity: 0; }
+    .cards-arena.fly-left .word-card:first-child { transform: translateX(-65px) scale(0.92); opacity: 0; }
+    .cards-arena.fly-left .word-card:last-child { transform: translateX(-42px) scale(0.92); opacity: 0; }
+
+    /* De to knapper i midten: Pil (hver for sig) & Magnet (sammen) */
+    .choice-buttons { display: flex; gap: 1.1rem; justify-content: center; flex-wrap: wrap; width: 100%; }
+    .action-btn { flex: 1; min-width: 175px; max-width: 220px; border: none; border-radius: 18px; padding: 1rem 1.1rem; color: #ffffff; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; font-weight: 800; transition: transform 0.16s, box-shadow 0.16s; }
+    .action-btn:hover:not(:disabled) { transform: translateY(-3px); }
+    .action-btn:disabled { opacity: 0.6; cursor: default; }
+
+    .btn-split { background: var(--split); box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28); }
+    .btn-split:hover:not(:disabled) { background: var(--split-hover); }
+
+    .btn-magnet { background: var(--magnet); box-shadow: 0 4px 12px rgba(225, 29, 72, 0.28); }
+    .btn-magnet:hover:not(:disabled) { background: var(--magnet-hover); }
+
+    .btn-symbol { font-size: 2.1rem; line-height: 1.1; }
+    .btn-label { font-size: 1.05rem; }
+    .btn-sub { font-size: 0.78rem; opacity: 0.9; font-weight: 600; }
+
+    /* Slutskærm i midten */
+    .summary-screen { display: none; flex-direction: column; align-items: center; gap: 1rem; width: 100%; }
+    .summary-emoji { font-size: 4.5rem; }
+    .summary-screen h2 { font-size: 1.95rem; color: var(--primary); }
+    .score-pill { background: var(--bg); border: 2px solid var(--border); border-radius: 18px; padding: 1rem 1.8rem; font-size: 1.35rem; font-weight: 900; }
+    .score-pill span { color: var(--success); font-size: 1.7rem; }
+    .legend-row { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; font-size: 0.95rem; font-weight: 700; }
+    .legend-ok { color: var(--success); }
+    .legend-err { color: var(--error); }
+    .restart-btn { background: var(--primary); color: #fff; border: none; border-radius: 14px; padding: 0.95rem 2.1rem; font-size: 1.12rem; font-weight: 800; cursor: pointer; margin-top: 0.5rem; }
+    .restart-btn:hover { background: var(--primary-hover); }
+
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+      .side-column { min-height: 140px; }
+      .word-bank-list { flex-direction: row; flex-wrap: wrap; max-height: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="../index.html" class="back-btn">← Tilbage</a>
+      <div class="game-title-header">🧲 Sammensatte ord</div>
+      <div class="header-actions">
+        <span class="progress-pill" id="progressPill">1 / 35</span>
+        <button class="icon-btn" id="autoSpeakBtn" onclick="toggleAutoSpeak()" title="Automatisk oplæsning til/fra">🔊</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Venstre side: Ord der står hver for sig -->
+    <aside class="side-column" aria-label="Ord hver for sig">
+      <div class="col-header left-title">
+        <span>↔️ Hver for sig</span>
+        <span class="col-count" id="leftCount">0</span>
+      </div>
+      <div class="word-bank-list" id="leftList"></div>
+    </aside>
+
+    <!-- Midten: Aktuelle to ordkort + valgknapper -->
+    <section class="center-card">
+      <div id="activeGame" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+        <div class="instruction-badge">Skal de to ord sættes sammen eller stå hver for sig?</div>
+
+        <button class="speak-btn" onclick="speakPair()">🔊 Hør ordene</button>
+
+        <div class="cards-arena" id="cardsArena">
+          <div class="word-card">
+            <div class="card-emoji" id="emoji1">☀️</div>
+            <div class="card-word" id="word1">sol</div>
+          </div>
+          <div class="word-card">
+            <div class="card-emoji" id="emoji2">👓</div>
+            <div class="card-word" id="word2">briller</div>
+          </div>
+        </div>
+
+        <div class="choice-buttons">
+          <button class="action-btn btn-split" id="btnSplit" onclick="chooseOption(false)">
+            <span class="btn-symbol">↔️</span>
+            <span class="btn-label">Hver for sig</span>
+            <span class="btn-sub">Rykker til venstre</span>
+          </button>
+
+          <button class="action-btn btn-magnet" id="btnMagnet" onclick="chooseOption(true)">
+            <span class="btn-symbol">🧲</span>
+            <span class="btn-label">Sæt sammen</span>
+            <span class="btn-sub">Rykker til højre</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Resultatskærm når alle 35 ord er sorteret -->
+      <div class="summary-screen" id="summaryScreen">
+        <div class="summary-emoji">🎉🧲</div>
+        <h2>Alle 35 ord er sorteret!</h2>
+        <div class="score-pill">Du fik <span id="scoreValue">0</span> ud af 35 rigtige</div>
+        <div class="legend-row">
+          <span class="legend-ok">✅ Grøn = Rigtigt placeret</span>
+          <span class="legend-err">❌ Rød = Forkert placeret</span>
+        </div>
+        <p style="color: var(--text-muted); max-width: 420px; font-size: 0.98rem;">
+          Kig ud i venstre og højre side for at se, hvilke ord der er grønne og røde.
+        </p>
+        <button class="restart-btn" onclick="startNewGame()">Spil igen 🔄</button>
+      </div>
+    </section>
+
+    <!-- Højre side: Sammensatte ord -->
+    <aside class="side-column" aria-label="Sammensatte ord">
+      <div class="col-header right-title">
+        <span>🧲 Sat sammen</span>
+        <span class="col-count" id="rightCount">0</span>
+      </div>
+      <div class="word-bank-list" id="rightList"></div>
+    </aside>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 25 SAMMENSATTE ORD + 10 IKKE-SAMMENSATTE ORD (DRILLEPAR)
+    // =========================================================================
+    const wordPairsBank = [
+      // 25 sammensatte ord (compound: true)
+      { w1: "sol", e1: "☀️", w2: "briller", e2: "👓", compound: true },
+      { w1: "fod", e1: "🦶", w2: "bold", e2: "⚽", compound: true },
+      { w1: "brand", e1: "🔥", w2: "bil", e2: "🚗", compound: true },
+      { w1: "is", e1: "🍦", w2: "bjørn", e2: "🐻", compound: true },
+      { w1: "tand", e1: "🦷", w2: "børste", e2: "🪥", compound: true },
+      { w1: "regn", e1: "🌧️", w2: "bue", e2: "🏹", compound: true },
+      { w1: "sne", e1: "❄️", w2: "mand", e2: "👨", compound: true },
+      { w1: "sommer", e1: "🌻", w2: "fugl", e2: "🐦", compound: true },
+      { w1: "hånd", e1: "✋", w2: "taske", e2: "👜", compound: true },
+      { w1: "skole", e1: "🏫", w2: "bus", e2: "🚌", compound: true },
+      { w1: "fødselsdags", e1: "🎂", w2: "kage", e2: "🍰", compound: true },
+      { w1: "træ", e1: "🌳", w2: "hus", e2: "🏠", compound: true },
+      { w1: "flyve", e1: "✈️", w2: "maskine", e2: "⚙️", compound: true },
+      { w1: "post", e1: "✉️", w2: "kasse", e2: "📦", compound: true },
+      { w1: "guld", e1: "🥇", w2: "fisk", e2: "🐟", compound: true },
+      { w1: "æble", e1: "🍎", w2: "træ", e2: "🌲", compound: true },
+      { w1: "vand", e1: "💧", w2: "melon", e2: "🍈", compound: true },
+      { w1: "sove", e1: "😴", w2: "pose", e2: "🛍️", compound: true },
+      { w1: "nøgle", e1: "🔑", w2: "ring", e2: "💍", compound: true },
+      { w1: "bade", e1: "🛁", w2: "and", e2: "🦆", compound: true },
+      { w1: "lys", e1: "🕯️", w2: "kryds", e2: "❌", compound: true },
+      { w1: "cykel", e1: "🚲", w2: "hjelm", e2: "🪖", compound: true },
+      { w1: "bog", e1: "📖", w2: "mærke", e2: "🏷️", compound: true },
+      { w1: "oste", e1: "🧀", w2: "mad", e2: "🍽️", compound: true },
+      { w1: "jord", e1: "🌍", w2: "bær", e2: "🫐", compound: true },
+
+      // 10 ikke-sammensatte ord (compound: false) – man kan tro de hænger sammen
+      { w1: "rød", e1: "🔴", w2: "bil", e2: "🚗", compound: false },
+      { w1: "stor", e1: "🐘", w2: "hund", e2: "🐶", compound: false },
+      { w1: "sød", e1: "🍬", w2: "kat", e2: "🐱", compound: false },
+      { w1: "kold", e1: "🥶", w2: "is", e2: "🍦", compound: false },
+      { w1: "varm", e1: "🔥", w2: "sol", e2: "☀️", compound: false },
+      { w1: "blå", e1: "🔵", w2: "sko", e2: "👟", compound: false },
+      { w1: "ny", e1: "✨", w2: "bog", e2: "📖", compound: false },
+      { w1: "glad", e1: "😊", w2: "dreng", e2: "👦", compound: false },
+      { w1: "lille", e1: "🐜", w2: "mus", e2: "🐭", compound: false },
+      { w1: "gul", e1: "🟡", w2: "and", e2: "🦆", compound: false }
+    ];
+
+    let deck = [];
+    let currentIdx = 0;
+    let leftChoices = [];
+    let rightChoices = [];
+    let isAnimating = false;
+    let autoSpeak = true;
+    let availableVoices = [];
+
+    function loadVoices() {
+      if ('speechSynthesis' in window) availableVoices = window.speechSynthesis.getVoices();
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startNewGame() {
+      deck = shuffleArray(wordPairsBank);
+      currentIdx = 0;
+      leftChoices = [];
+      rightChoices = [];
+      isAnimating = false;
+
+      document.getElementById('leftList').innerHTML = '';
+      document.getElementById('rightList').innerHTML = '';
+      document.getElementById('leftCount').textContent = '0';
+      document.getElementById('rightCount').textContent = '0';
+
+      document.getElementById('activeGame').style.display = 'flex';
+      document.getElementById('summaryScreen').style.display = 'none';
+
+      loadCard();
+    }
+
+    function loadCard() {
+      const item = deck[currentIdx];
+      document.getElementById('progressPill').textContent = `${currentIdx + 1} / ${deck.length}`;
+      document.getElementById('emoji1').textContent = item.e1;
+      document.getElementById('word1').textContent = item.w1;
+      document.getElementById('emoji2').textContent = item.e2;
+      document.getElementById('word2').textContent = item.w2;
+
+      const arena = document.getElementById('cardsArena');
+      arena.classList.remove('fly-left', 'fly-right');
+
+      document.getElementById('btnSplit').disabled = false;
+      document.getElementById('btnMagnet').disabled = false;
+      isAnimating = false;
+
+      if (autoSpeak) {
+        setTimeout(() => speakPair(), 250);
+      }
+    }
+
+    function speakPair() {
+      if (!('speechSynthesis' in window) || currentIdx >= deck.length) return;
+      const item = deck[currentIdx];
+      window.speechSynthesis.cancel();
+      setTimeout(() => {
+        const utterance = new SpeechSynthesisUtterance(`${item.w1} ... ${item.w2}`);
+        utterance.lang = 'da-DK';
+        utterance.rate = 0.85;
+        if (availableVoices.length === 0) availableVoices = window.speechSynthesis.getVoices();
+        const danishVoice = availableVoices.find(v => v.lang.toLowerCase().includes('da'));
+        if (danishVoice) utterance.voice = danishVoice;
+        window.speechSynthesis.speak(utterance);
+      }, 50);
+    }
+
+    function chooseOption(userChoseCompound) {
+      if (isAnimating || currentIdx >= deck.length) return;
+      isAnimating = true;
+
+      document.getElementById('btnSplit').disabled = true;
+      document.getElementById('btnMagnet').disabled = true;
+
+      const item = deck[currentIdx];
+      const isCorrect = userChoseCompound === item.compound;
+      const arena = document.getElementById('cardsArena');
+
+      if (userChoseCompound) {
+        // Sæt sammen -> flyver til højre som ét ord
+        arena.classList.add('fly-right');
+        const combinedText = `${item.w1}${item.w2}`;
+        rightChoices.push({ text: combinedText, isCorrect });
+        addChipToColumn('rightList', combinedText, isCorrect);
+        document.getElementById('rightCount').textContent = rightChoices.length;
+      } else {
+        // Hver for sig -> flyver til venstre som to ord
+        arena.classList.add('fly-left');
+        const separateText = `${item.w1} ${item.w2}`;
+        leftChoices.push({ text: separateText, isCorrect });
+        addChipToColumn('leftList', separateText, isCorrect);
+        document.getElementById('leftCount').textContent = leftChoices.length;
+      }
+
+      setTimeout(() => {
+        currentIdx++;
+        if (currentIdx >= deck.length) {
+          revealFinalResults();
+        } else {
+          loadCard();
+        }
+      }, 360);
+    }
+
+    function addChipToColumn(listId, text, isCorrect) {
+      const list = document.getElementById(listId);
+      const chip = document.createElement('div');
+      chip.className = 'sorted-chip';
+      chip.dataset.correct = isCorrect ? '1' : '0';
+      chip.innerHTML = `<span>${text}</span><span class="status-icon"></span>`;
+      list.appendChild(chip);
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function revealFinalResults() {
+      document.getElementById('activeGame').style.display = 'none';
+      document.getElementById('summaryScreen').style.display = 'flex';
+
+      let correctCount = 0;
+      document.querySelectorAll('.sorted-chip').forEach(chip => {
+        const ok = chip.dataset.correct === '1';
+        if (ok) {
+          correctCount++;
+          chip.classList.add('result-correct');
+          chip.querySelector('.status-icon').textContent = '✓';
+        } else {
+          chip.classList.add('result-wrong');
+          chip.querySelector('.status-icon').textContent = '✗';
+        }
+      });
+
+      document.getElementById('scoreValue').textContent = correctCount;
+    }
+
+    function toggleAutoSpeak() {
+      autoSpeak = !autoSpeak;
+      document.getElementById('autoSpeakBtn').textContent = autoSpeak ? '🔊' : '🔇';
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const btn = document.getElementById('themeBtn');
+      if (html.getAttribute('data-theme') === 'dark') {
+        html.removeAttribute('data-theme');
+        btn.textContent = '🌙';
+        localStorage.setItem('theme', 'light');
+      } else {
+        html.setAttribute('data-theme', 'dark');
+        btn.textContent = '☀️';
+        localStorage.setItem('theme', 'dark');
+      }
+    }
+
+    (function init() {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeBtn').textContent = '☀️';
+      }
+      startNewGame();
+    })();
+  </script>
+</body>
+</html>
