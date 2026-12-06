@@ -4,17 +4,54 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Spil og Lær – Sjove læringsspil til børn</title>
- /* === LEVENDE DAG- OG NATTEHIMMEL PÅ FORSIDEN === */
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent-small: #10b981;
+      --accent-big: #8b5cf6;
+      --border: #e2e8f0;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --border: #334155;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
     body {
       background: linear-gradient(180deg, #dff1ff 0%, #f4f7fb 55%, #eef4fa 100%) !important;
+      color: var(--text);
+      transition: background-color 0.25s, color 0.25s;
+      line-height: 1.5;
       position: relative;
       overflow-x: hidden;
+      min-height: 100vh;
     }
 
     [data-theme="dark"] body {
       background: linear-gradient(180deg, #060b19 0%, #0f172a 55%, #162038 100%) !important;
     }
 
+    /* === LEVENDE DAG- OG NATTEHIMMEL PÅ FORSIDEN === */
     .sky-backdrop {
       position: fixed;
       inset: 0;
@@ -137,60 +174,6 @@
     @keyframes twinkle {
       0%, 100% { opacity: 0.25; transform: scale(0.85); }
       50% { opacity: 1; transform: scale(1.25); }
-    }
-  
-  <style>
-    :root {
-      --bg: #f4f7fb;
-      --surface: #ffffff;
-      --text: #1e293b;
-      --text-muted: #64748b;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --accent-small: #10b981;
-      --accent-big: #8b5cf6;
-      --border: #e2e8f0;
-      --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-      --radius: 16px;
-    }
-
-    [data-theme="dark"] {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #60a5fa;
-      --border: #334155;
-      --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    }
-
-    body {
-      <!-- Baggrund med dag- og nattehimmel -->
-  <div class="sky-backdrop" aria-hidden="true">
-    <div class="day-scene">
-      <div class="sun"></div>
-      <div class="cloud cloud-1"></div>
-      <div class="cloud cloud-2"></div>
-      <div class="cloud cloud-3"></div>
-    </div>
-
-    <div class="night-scene" id="nightScene">
-      <div class="moon"></div>
-    </div>
-  </div>
-    
-      background-color: var(--bg);
-      color: var(--text);
-      transition: background-color 0.25s, color 0.25s;
-      line-height: 1.5;
     }
 
     /* Header & Navigation */
@@ -494,6 +477,20 @@
 </head>
 <body>
 
+  <!-- Baggrund med dag- og nattehimmel -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="day-scene">
+      <div class="sun"></div>
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+      <div class="cloud cloud-3"></div>
+    </div>
+
+    <div class="night-scene" id="nightScene">
+      <div class="moon"></div>
+    </div>
+  </div>
+
   <header>
     <div class="nav-container">
       <div class="logo" onclick="setSection('hjem')">
@@ -560,108 +557,94 @@
     Spil og Lær – Udviklet til sjov og nem læring i browseren.
   </footer>
 
-  // Drys 45 blinkende stjerner ud på nattehimmelen
-    (function createStars() {
-      const nightScene = document.getElementById('nightScene');
-      if (!nightScene) return;
-      for (let i = 0; i < 45; i++) {
-        const star = document.createElement('div');
-        star.className = 'star' + (i % 5 === 0 ? ' big' : '');
-        star.style.top = (Math.random() * 88) + '%';
-        star.style.left = (Math.random() * 98) + '%';
-        star.style.animationDelay = (Math.random() * 4).toFixed(2) + 's';
-        star.style.animationDuration = (2.4 + Math.random() * 2.5).toFixed(2) + 's';
-        nightScene.appendChild(star);
-      }
-    })();
-  
   <script>
     // =========================================================================
     // HER TILFØJER DU DINE EGNE SPIL, NÅR DU UPLOADER DEM
     // =========================================================================
     const games = [
-  {
-    title: "Stav med D eller L",
-    description: "Hør ordet, se billedet og vælg om ordet slutter på D eller L.",
-    icon: "🔤",
-    subject: "Dansk",
-    group: "smaa",
-    url: "Spil/stav-d-l.html",
-    ready: true
-    },
-{
-    title: "Vokaltyven",
-    description: "Fang den rigtige vokal (I/E, E/Æ, O/Å eller U/O) og byg din længste streak!",
-    icon: "🕵️",
-    subject: "Dansk",
-    group: "smaa",
-    url: "Spil/vokaltyven.html",
-    ready: true
-  },
       {
-    title: "Konsonantklynger",
-    description: "Vælg 2 eller 3 bogstaver, saml 4 blade til din firkløver og vind spillet!",
-    icon: "🍀",
-    subject: "Dansk",
-    group: "smaa",
-    url: "Spil/konsonantklynger.html",
-    ready: true
-  },
+        title: "Stav med D eller L",
+        description: "Hør ordet, se billedet og vælg om ordet slutter på D eller L.",
+        icon: "🔤",
+        subject: "Dansk",
+        group: "smaa",
+        url: "Spil/stav-d-l.html",
+        ready: true
+      },
       {
-    title: "Skriv sætninger",
-    description: "Lyt til de lydrette sætninger og skriv dem ord for ord!",
-    icon: "✍️",
-    subject: "Dansk",
-    group: "smaa",
-    url: "Spil/skriv-saetninger.html",
-    ready: true
-  },
+        title: "Vokaltyven",
+        description: "Fang den rigtige vokal (I/E, E/Æ, O/Å eller U/O) og byg din længste streak!",
+        icon: "🕵️",
+        subject: "Dansk",
+        group: "smaa",
+        url: "Spil/vokaltyven.html",
+        ready: true
+      },
       {
-    title: "10-overgang",
-    description: "Løs lodrette plusstykker, se 10'eren flyve i mente og byg større og større tal!",
-    icon: "🔟",
-    subject: "Matematik",
-    group: "smaa",
-    url: "Spil/10-overgang.html",
-    ready: true
-  },
+        title: "Konsonantklynger",
+        description: "Vælg 2 eller 3 bogstaver, saml 4 blade til din firkløver og vind spillet!",
+        icon: "🍀",
+        subject: "Dansk",
+        group: "smaa",
+        url: "Spil/konsonantklynger.html",
+        ready: true
+      },
       {
-    title: "Hvad er x?",
-    description: "Fjern kasser på balancevægten og regn ud, hvad x er i 30 ligninger!",
-    icon: "⚖️",
-    subject: "Matematik",
-    group: "store",
-    url: "Spil/Hvad-er-x.html",
-    ready: true
-  },
+        title: "Skriv sætninger",
+        description: "Lyt til de lydrette sætninger og skriv dem ord for ord!",
+        icon: "✍️",
+        subject: "Dansk",
+        group: "smaa",
+        url: "Spil/skriv-saetninger.html",
+        ready: true
+      },
       {
-    title: "Sammensatte ord",
-    description: "Brug magneten eller pilene til at sortere 35 ordpar – skal de samles eller stå hver for sig?",
-    icon: "🧲",
-    subject: "Dansk",
-    group: "smaa",
-    url: "Spil/sammensatte-ord.html",
-    ready: true
-  },
+        title: "10-overgang",
+        description: "Løs lodrette plusstykker, se 10'eren flyve i mente og byg større og større tal!",
+        icon: "🔟",
+        subject: "Matematik",
+        group: "smaa",
+        url: "Spil/10-overgang.html",
+        ready: true
+      },
       {
-    title: "Find the word",
-    description: "Se billedet, klik på det rigtige engelske ord, hør udtalen og byg din streak!",
-    icon: "⭐",
-    subject: "Engelsk",
-    group: "smaa",
-    url: "Spil/find-the-word.html",
-    ready: true
-  },
+        title: "Hvad er x?",
+        description: "Fjern kasser på balancevægten og regn ud, hvad x er i 30 ligninger!",
+        icon: "⚖️",
+        subject: "Matematik",
+        group: "store",
+        url: "Spil/Hvad-er-x.html",
+        ready: true
+      },
       {
-    title: "Kend kroppen",
-    description: "Træk ordkortene på plads på kroppens ydre, organerne og skelettet!",
-    icon: "🧍",
-    subject: "Natur/Teknik",
-    group: "smaa",
-    url: "Spil/kend-kroppen.html",
-    ready: true
-  },
-];
+        title: "Sammensatte ord",
+        description: "Brug magneten eller pilene til at sortere 35 ordpar – skal de samles eller stå hver for sig?",
+        icon: "🧲",
+        subject: "Dansk",
+        group: "smaa",
+        url: "Spil/sammensatte-ord.html",
+        ready: true
+      },
+      {
+        title: "Find the word",
+        description: "Se billedet, klik på det rigtige engelske ord, hør udtalen og byg din streak!",
+        icon: "⭐",
+        subject: "Engelsk",
+        group: "smaa",
+        url: "Spil/find-the-word.html",
+        ready: true
+      },
+      {
+        title: "Kend kroppen",
+        description: "Træk ordkortene på plads på kroppens ydre, organerne og skelettet!",
+        icon: "🧍",
+        subject: "Natur/Teknik",
+        group: "smaa",
+        url: "Spil/kend-kroppen.html",
+        ready: true
+      }
+    ];
+
     let currentSection = 'hjem';
     let currentSubject = 'alle';
 
@@ -757,6 +740,21 @@
         `;
       }).join('');
     }
+
+    // Drys 45 blinkende stjerner ud på nattehimmelen
+    (function createStars() {
+      const nightScene = document.getElementById('nightScene');
+      if (!nightScene) return;
+      for (let i = 0; i < 45; i++) {
+        const star = document.createElement('div');
+        star.className = 'star' + (i % 5 === 0 ? ' big' : '');
+        star.style.top = (Math.random() * 88) + '%';
+        star.style.left = (Math.random() * 98) + '%';
+        star.style.animationDelay = (Math.random() * 4).toFixed(2) + 's';
+        star.style.animationDuration = (2.4 + Math.random() * 2.5).toFixed(2) + 's';
+        nightScene.appendChild(star);
+      }
+    })();
 
     // Lyst / Mørkt tema (gemmer brugerens valg)
     function toggleTheme() {
