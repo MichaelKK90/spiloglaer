@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Spil og Lær – Sjove læringsspil til børn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #f4f7fb;
@@ -198,14 +201,65 @@
     }
 
     .logo {
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: var(--primary);
-      text-decoration: none;
-      display: flex;
+      font-family: 'Fredoka', 'Segoe UI', sans-serif;
+      display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
       cursor: pointer;
+      user-select: none;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      font-size: 1.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #fef08a, #facc15);
+      border-radius: 14px;
+      box-shadow: 0 4px 0 #ca8a04;
+      transform: rotate(-5deg);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .logo:hover .logo-icon {
+      transform: rotate(6deg) scale(1.08);
+    }
+
+    .logo-block {
+      padding: 0.28rem 0.78rem;
+      border-radius: 12px;
+      color: #ffffff;
+      font-size: 1.42rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .logo-block.spil {
+      background: linear-gradient(180deg, #3b82f6, #2563eb);
+      box-shadow: 0 4px 0 #1d4ed8;
+      transform: rotate(-1.5deg);
+    }
+
+    .logo-block.laer {
+      background: linear-gradient(180deg, #10b981, #059669);
+      box-shadow: 0 4px 0 #047857;
+      transform: rotate(1.5deg);
+    }
+
+    .logo-og {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 0 0.05rem;
+    }
+
+    .logo:hover .logo-block {
+      transform: translateY(-2px) rotate(0deg);
+    }
     }
 
     nav {
@@ -493,8 +547,11 @@
 
   <header>
     <div class="nav-container">
-      <div class="logo" onclick="setSection('hjem')">
-        🎮 Spil og Lær
+    <div class="logo" onclick="setSection('hjem')">
+        <span class="logo-icon">🎮</span>
+        <span class="logo-block spil">Spil</span>
+        <span class="logo-og">og</span>
+        <span class="logo-block laer">Lær</span>
       </div>
 
       <nav id="mainNav">
