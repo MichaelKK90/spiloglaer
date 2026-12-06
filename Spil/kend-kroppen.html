@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menneskekroppen – Spil og Lær</title>
+  <style>
+    :root {
+      --bg: #f4f7fb; --surface: #ffffff; --text: #1e293b; --text-muted: #64748b;
+      --primary: #2563eb; --primary-hover: #1d4ed8; --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.16); --error: #ef4444;
+      --hint-bg: #eff6ff; --hint-border: #bfdbfe;
+      --skin-fill: #fed7aa; --skin-shade: #fdba74; --skin-stroke: #ea580c;
+      --bone-fill: #ffffff; --bone-shade: #e2e8f0; --bone-stroke: #64748b;
+      --border: #e2e8f0; --shadow: 0 4px 12px rgba(0,0,0,0.06); --radius: 20px;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a; --surface: #1e293b; --text: #f1f5f9; --text-muted: #94a3b8;
+      --primary: #3b82f6; --primary-hover: #60a5fa; --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.22); --error: #f87171;
+      --hint-bg: #172554; --hint-border: #1e3a8a;
+      --skin-fill: #fdba74; --skin-shade: #fb923c; --skin-stroke: #c2410c;
+      --bone-fill: #f1f5f9; --bone-shade: #cbd5e1; --bone-stroke: #475569;
+      --border: #334155; --shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); transition: 0.25s; min-height: 100vh; display: flex; flex-direction: column; }
+
+    header { background-color: var(--surface); border-bottom: 1px solid var(--border); padding: 0.75rem 1.5rem; box-shadow: var(--shadow); }
+    .nav-container { max-width: 1140px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .back-btn { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--text); font-weight: 700; background: var(--bg); border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 999px; }
+    .back-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .game-title-header { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+    .header-actions { display: flex; align-items: center; gap: 0.5rem; }
+    .icon-btn { background: var(--bg); border: 1px solid var(--border); color: var(--text); width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.2rem; }
+    .progress-pill { background: var(--bg); border: 1px solid var(--border); padding: 0.45rem 0.9rem; border-radius: 999px; font-weight: 800; font-size: 0.9rem; color: var(--text-muted); }
+
+    main { max-width: 1140px; width: 100%; margin: 1.35rem auto; padding: 0 1.25rem; flex-grow: 1; display: flex; flex-direction: column; gap: 1.15rem; }
+
+    .category-bar { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.65rem; }
+    .cat-btn { background: var(--surface); border: 2px solid var(--border); color: var(--text); padding: 0.65rem 1.35rem; border-radius: 999px; font-size: 1rem; font-weight: 800; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 0.45rem; box-shadow: var(--shadow); }
+    .cat-btn:hover:not(.active) { border-color: var(--primary); }
+    .cat-btn.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+
+    .board-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.4rem 1.5rem; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; }
+    .instruction-text { font-size: 0.98rem; font-weight: 700; color: var(--text-muted); margin-bottom: 1rem; text-align: center; }
+
+    /* Bredere spilleplade med stort anatomi-vindue i midten */
+    .anatomy-arena { display: grid; grid-template-columns: 185px 380px 185px; gap: 0.9rem; width: 100%; max-width: 810px; align-items: center; justify-content: center; margin-bottom: 0.85rem; }
+    .drop-column { display: flex; flex-direction: column; justify-content: space-between; height: 490px; }
+
+    .drop-zone { height: 56px; background: var(--bg); border: 2.5px dashed var(--border); border-radius: 14px; padding: 0.35rem 0.65rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; font-weight: 800; font-size: 0.98rem; color: var(--text-muted); transition: all 0.2s; cursor: pointer; user-select: none; }
+    .drop-zone.drag-over, .drop-zone.hovered { border-color: var(--primary); background: var(--hint-bg); transform: scale(1.03); }
+    .drop-zone.locked { border: 2.5px solid var(--success); background: var(--success-bg); color: var(--success); cursor: default; animation: lockPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes lockPop { 0% { transform: scale(0.88); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+
+    .figure-stage { position: relative; width: 380px; height: 510px; background: var(--bg); border: 2px solid var(--border); border-radius: 26px; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: inset 0 2px 8px rgba(0,0,0,0.04); }
+    .figure-svg { width: 100%; height: 100%; }
+
+    .cards-tray { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.15rem; box-shadow: var(--shadow); }
+    .tray-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; font-size: 0.9rem; font-weight: 800; color: var(--text-muted); }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.65rem; }
+
+    .drag-card { background: var(--bg); border: 2px solid var(--border); border-radius: 14px; padding: 0.65rem 0.75rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 1.04rem; font-weight: 800; color: var(--text); cursor: grab; user-select: none; transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    .drag-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .drag-card:active { cursor: grabbing; }
+    .drag-card.dragging { opacity: 0.45; transform: scale(0.95); }
+    .drag-card.selected { border-color: var(--primary); background: var(--hint-bg); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22); }
+    .drag-card.shake-back { border-color: var(--error); animation: gentleShake 0.42s ease; }
+    .drag-card.used { display: none; }
+
+    @keyframes gentleShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+
+    .feedback-msg { min-height: 1.55rem; font-size: 1.05rem; font-weight: 700; text-align: center; }
+    .feedback-msg.ok { color: var(--success); }
+    .feedback-msg.err { color: var(--error); }
+
+    .win-banner { display: none; flex-direction: column; align-items: center; gap: 0.75rem; background: var(--success-bg); border: 2px solid var(--success); border-radius: 18px; padding: 1.2rem 2rem; margin-top: 0.5rem; text-align: center; }
+    .win-banner h3 { color: var(--success); font-size: 1.4rem; }
+    .next-cat-btn { background: var(--primary); color: #fff; border: none; border-radius: 12px; padding: 0.75rem 1.6rem; font-size: 1.05rem; font-weight: 800; cursor: pointer; }
+    .next-cat-btn:hover { background: var(--primary-hover); }
+
+    @media (max-width: 820px) {
+      .anatomy-arena { grid-template-columns: 1fr; justify-items: center; }
+      .drop-column { width: 100%; height: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.55rem; }
+      .figure-stage { width: 320px; height: 430px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="../index.html" class="back-btn">← Tilbage</a>
+      <div class="game-title-header">🧍 Menneskekroppen</div>
+      <div class="header-actions">
+        <span class="progress-pill" id="progressPill">0 / 12</span>
+        <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="Lyd og oplæsning til/fra">🔊</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="category-bar" role="group" aria-label="Vælg kategori">
+      <button class="cat-btn active" id="cat-ydre" onclick="selectCategory('ydre')">🧍 Kroppens ydre</button>
+      <button class="cat-btn" id="cat-organer" onclick="selectCategory('organer')">🫀 Kroppens organer</button>
+      <button class="cat-btn" id="cat-skelet" onclick="selectCategory('skelet')">🦴 Kroppens skelet</button>
+    </div>
+
+    <section class="board-card">
+      <div class="instruction-text">
+        Træk ordkortene op i den rigtige kasse på tegningen (eller klik på et kort og derefter på kassen):
+      </div>
+
+      <div class="anatomy-arena">
+        <div class="drop-column" id="leftTargets"></div>
+
+        <div class="figure-stage">
+          <svg class="figure-svg" id="anatomySvg" viewBox="0 0 360 500"></svg>
+        </div>
+
+        <div class="drop-column" id="rightTargets"></div>
+      </div>
+
+      <div class="feedback-msg" id="feedbackMsg"></div>
+
+      <div class="win-banner" id="winBanner">
+        <h3>🎉 Flot klaret! Du har sat alle 12 dele på plads!</h3>
+        <button class="next-cat-btn" onclick="nextCategory()">Prøv næste kategori ▶</button>
+      </div>
+    </section>
+
+    <section class="cards-tray">
+      <div class="tray-header">
+        <span>Ordkort (træk op i den rigtige kasse)</span>
+        <span id="remainingText">12 kort tilbage</span>
+      </div>
+      <div class="cards-grid" id="cardsGrid"></div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // KATEGORIER MED PRÆCISE KOORDINATER PÅ DEN DETALJEREDE TEGNING (360 x 500)
+    // =========================================================================
+    const categories = {
+      ydre: {
+        items: [
+          // Venstre kolonne (6 punkter)
+          { id: "hoved", label: "Hoved", icon: "🙂", side: "left", px: 180, py: 28 },
+          { id: "oere", label: "Øre", icon: "👂", side: "left", px: 141, py: 66 },
+          { id: "mund", label: "Mund", icon: "👄", side: "left", px: 180, py: 86 },
+          { id: "skulder", label: "Skulder", icon: "💪", side: "left", px: 118, py: 130 },
+          { id: "haand", label: "Hånd", icon: "✋", side: "left", px: 64, py: 282 },
+          { id: "ben", label: "Ben", icon: "🦵", side: "left", px: 152, py: 382 },
+          // Højre kolonne (6 punkter)
+          { id: "oeje", label: "Øje", icon: "👁️", side: "right", px: 194, py: 58 },
+          { id: "naese", label: "Næse", icon: "👃", side: "right", px: 180, py: 71 },
+          { id: "hals", label: "Hals", icon: "🧣", side: "right", px: 180, py: 109 },
+          { id: "arm", label: "Arm", icon: "🦾", side: "right", px: 264, py: 205 },
+          { id: "mave", label: "Mave", icon: "👕", side: "right", px: 180, py: 222 },
+          { id: "fod", label: "Fod", icon: "🦶", side: "right", px: 215, py: 472 }
+        ]
+      },
+      organer: {
+        items: [
+          // Venstre kolonne (6 organer)
+          { id: "hjerne", label: "Hjerne", icon: "🧠", side: "left", px: 180, py: 46 },
+          { id: "luftror", label: "Luftrør", icon: "🌬️", side: "left", px: 175, py: 116 },
+          { id: "hjerte", label: "Hjerte", icon: "❤️", side: "left", px: 188, py: 162 },
+          { id: "lever", label: "Lever", icon: "🟤", side: "left", px: 154, py: 205 },
+          { id: "nyrer", label: "Nyrer", icon: "🫘", side: "left", px: 148, py: 238 },
+          { id: "tyktarm", label: "Tyktarm", icon: "➰", side: "left", px: 148, py: 268 },
+          // Højre kolonne (6 organer)
+          { id: "spiseror", label: "Spiserør", icon: "🥤", side: "right", px: 186, py: 124 },
+          { id: "lunger", label: "Lunger", icon: "🫁", side: "right", px: 208, py: 168 },
+          { id: "mavesaek", label: "Mavesæk", icon: "🍽️", side: "right", px: 198, py: 212 },
+          { id: "tyndtarm", label: "Tyndtarm", icon: "🌀", side: "right", px: 180, py: 262 },
+          { id: "blaere", label: "Blære", icon: "💧", side: "right", px: 180, py: 302 },
+          { id: "hud", label: "Hud", icon: "🖐️", side: "right", px: 274, py: 220 }
+        ]
+      },
+      skelet: {
+        items: [
+          // Venstre kolonne (6 knogler)
+          { id: "kranium", label: "Kranium", icon: "💀", side: "left", px: 180, py: 46 },
+          { id: "kraveben", label: "Kraveben", icon: "🦴", side: "left", px: 145, py: 124 },
+          { id: "ribben", label: "Ribben", icon: "🩻", side: "left", px: 152, py: 175 },
+          { id: "overarmsben", label: "Overarmsben", icon: "💪", side: "left", px: 102, py: 178 },
+          { id: "baekken", label: "Bækken", icon: "🦴", side: "left", px: 150, py: 272 },
+          { id: "laarben", label: "Lårben", icon: "🍗", side: "left", px: 150, py: 345 },
+          // Højre kolonne (6 knogler)
+          { id: "kaebeben", label: "Kæbeben", icon: "😬", side: "right", px: 180, py: 85 },
+          { id: "skulderblad", label: "Skulderblad", icon: "🦴", side: "right", px: 222, py: 146 },
+          { id: "brystben", label: "Brystben", icon: "🛡️", side: "right", px: 180, py: 172 },
+          { id: "rygsoejle", label: "Rygsøjle", icon: "🧬", side: "right", px: 180, py: 230 },
+          { id: "underarmsben", label: "Underarmsben", icon: "🦴", side: "right", px: 275, py: 242 },
+          { id: "skinneben", label: "Skinneben", icon: "🦵", side: "right", px: 208, py: 422 }
+        ]
+      }
+    };
+
+    const categoryOrder = ['ydre', 'organer', 'skelet'];
+    let currentCategory = 'ydre';
+    let solvedIds = new Set();
+    let draggedId = null;
+    let selectedCardId = null;
+    let soundEnabled = true;
+    let availableVoices = [];
+
+    function loadVoices() { if ('speechSynthesis' in window) availableVoices = window.speechSynthesis.getVoices(); }
+    if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
+
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function selectCategory(catKey) {
+      currentCategory = catKey;
+      solvedIds.clear();
+      draggedId = null;
+      selectedCardId = null;
+
+      categoryOrder.forEach(k => document.getElementById(`cat-${k}`).classList.toggle('active', k === catKey));
+      document.getElementById('winBanner').style.display = 'none';
+      const feedback = document.getElementById('feedbackMsg');
+      feedback.textContent = ''; feedback.className = 'feedback-msg';
+
+      renderAnatomyScene();
+      renderBottomCards();
+      updateProgress();
+    }
+
+    function nextCategory() {
+      const idx = categoryOrder.indexOf(currentCategory);
+      selectCategory(categoryOrder[(idx + 1) % categoryOrder.length]);
+    }
+
+    // Tegner anatomisk silhuet + detaljerede organer eller skelet
+    function renderAnatomyScene() {
+      const cat = categories[currentCategory];
+      const svg = document.getElementById('anatomySvg');
+      const leftCol = document.getElementById('leftTargets');
+      const rightCol = document.getElementById('rightTargets');
+      leftCol.innerHTML = '';
+      rightCol.innerHTML = '';
+
+      const isOuter = currentCategory === 'ydre';
+      const bodyOpacity = isOuter ? '1' : '0.28';
+
+      // Naturlig, blød og anatomisk kropssilhuet med hænder, fingre, hals, talje og fødder
+      let svgContent = `
+        <defs>
+          <radialGradient id="organGlow" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#000000" stop-opacity="0.12"/>
+          </radialGradient>
+        </defs>
+
+        <g opacity="${bodyOpacity}">
+          <!-- Ører -->
+          <ellipse cx="141" cy="65" rx="7" ry="12" fill="var(--skin-fill)" stroke="var(--skin-stroke)" stroke-width="2.5"/>
+          <ellipse cx="219" cy="65" rx="7" ry="12" fill="var(--skin-fill)" stroke="var(--skin-stroke)" stroke-width="2.5"/>
+
+          <!-- Samlet anatomisk krop, arme, hænder og ben -->
+          <path d="
+            M 164 96
+            L 164 114
+            C 145 117, 122 121, 111 134
+            C 98 150, 86 184, 76 216
+            C 69 240, 62 260, 56 273
+            C 47 279, 44 292, 51 298
+            C 57 303, 66 297, 70 288
+            C 74 280, 77 268, 82 252
+            C 93 224, 106 188, 118 164
+            L 122 216
+            C 124 234, 121 254, 123 274
+            L 134 374
+            L 137 456
+            C 124 464, 116 472, 120 479
+            C 125 485, 148 484, 159 478
+            C 164 474, 162 463, 160 454
+            L 168 374
+            L 177 296
+            L 183 296
+            L 192 374
+            L 200 454
+            C 198 463, 196 474, 201 478
+            C 212 484, 235 485, 240 479
+            C 244 472, 236 464, 223 456
+            L 226 374
+            L 237 274
+            C 239 254, 236 234, 238 216
+            L 242 164
+            C 254 188, 267 224, 278 252
+            C 283 268, 286 280, 290 288
+            C 294 297, 303 303, 309 298
+            C 316 292, 313 279, 304 273
+            C 298 260, 291 240, 284 216
+            C 274 184, 262 150, 249 134
+            C 238 121, 215 117, 196 114
+            L 196 96 Z"
+            fill="var(--skin-fill)" stroke="var(--skin-stroke)" stroke-width="2.8" stroke-linejoin="round"
+          />
+
+          <!-- Hoved -->
+          <path d="M 145 58 C 145 28, 215 28, 215 58 C 215 84, 199 101, 180 101 C 161 101, 145 84, 145 58 Z"
+            fill="var(--skin-fill)" stroke="var(--skin-stroke)" stroke-width="2.8" />
+        </g>
+      `;
+
+      // =====================================================================
+      // 1) DETALJER TIL KROPPENS YDRE
+      // =====================================================================
+      if (currentCategory === 'ydre') {
+        svgContent += `
+          <!-- Hår på toppen -->
+          <path d="M 146 52 C 146 24, 214 24, 214 52 C 207 37, 193 35, 180 39 C 167 35, 153 37, 146 52 Z"
+            fill="#78350f" stroke="#451a03" stroke-width="2" />
+          <!-- Øjenbryn -->
+          <path d="M 159 50 Q 166 46 173 50" stroke="#451a03" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M 187 50 Q 194 46 201 50" stroke="#451a03" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <!-- Øjne -->
+          <ellipse cx="166" cy="58" rx="6.5" ry="4.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+          <circle cx="166" cy="58" r="2.8" fill="#1e293b"/>
+          <ellipse cx="194" cy="58" rx="6.5" ry="4.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+          <circle cx="194" cy="58" r="2.8" fill="#1e293b"/>
+          <!-- Næse -->
+          <path d="M 180 58 L 176 72 Q 180 75 184 72" stroke="var(--skin-stroke)" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+          <!-- Smilende mund -->
+          <path d="M 168 83 Q 180 93 192 83" stroke="#dc2626" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <!-- Navle & knæ-markeringer -->
+          <circle cx="180" cy="236" r="2.6" fill="var(--skin-stroke)" opacity="0.75"/>
+          <path d="M 144 374 Q 152 379 160 374" stroke="var(--skin-stroke)" stroke-width="2" fill="none" opacity="0.65"/>
+          <path d="M 200 374 Q 208 379 216 374" stroke="var(--skin-stroke)" stroke-width="2" fill="none" opacity="0.65"/>
+        `;
+      }
+
+      // =====================================================================
+      // 2) DETALJEREDE INDRE ORGANER
+      // =====================================================================
+      if (currentCategory === 'organer') {
+        svgContent += `
+          <!-- Hjerne med hjernevindinger -->
+          <g>
+            <path d="M 155 54 C 152 35, 208 35, 205 54 C 204 64, 156 64, 155 54 Z" fill="#f472b6" stroke="#be185d" stroke-width="2.2"/>
+            <path d="M 180 38 L 180 61 M 164 46 Q 172 50 165 55 M 196 46 Q 188 50 195 55" stroke="#be185d" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          </g>
+
+          <!-- Spiserør (bagved luftrøret) -->
+          <path d="M 185 95 L 187 195" stroke="#fb7185" stroke-width="7" stroke-linecap="round"/>
+
+          <!-- Luftrør med bruskringe -->
+          <rect x="171" y="96" width="9" height="46" rx="4" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
+          <line x1="172" y1="105" x2="179" y2="105" stroke="#0284c7" stroke-width="1.5"/>
+          <line x1="172" y1="114" x2="179" y2="114" stroke="#0284c7" stroke-width="1.5"/>
+          <line x1="172" y1="123" x2="179" y2="123" stroke="#0284c7" stroke-width="1.5"/>
+
+          <!-- Venstre og højre lunge -->
+          <path d="M 171 136 C 150 136, 136 156, 138 186 C 140 196, 165 196, 172 188 Z" fill="#fda4af" stroke="#e11d48" stroke-width="2.2"/>
+          <path d="M 189 136 C 210 136, 224 156, 222 186 C 220 196, 195 196, 188 188 Z" fill="#fda4af" stroke="#e11d48" stroke-width="2.2"/>
+
+          <!-- Hjerte -->
+          <path d="M 186 156 C 181 149, 171 153, 173 163 C 175 171, 186 178, 186 178 C 186 178, 197 171, 199 163 C 201 153, 191 149, 186 156 Z"
+            fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+
+          <!-- Lever -->
+          <path d="M 138 197 C 154 192, 182 195, 184 205 C 174 214, 150 220, 139 214 Z" fill="#92400e" stroke="#451a03" stroke-width="2"/>
+
+          <!-- Mavesæk -->
+          <path d="M 184 196 C 204 194, 217 208, 210 222 C 202 232, 183 226, 181 214 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+
+          <!-- Nyrer (bønneformede) -->
+          <ellipse cx="148" cy="238" rx="8" ry="12" transform="rotate(-12 148 238)" fill="#7c2d12" stroke="#431407" stroke-width="1.8"/>
+          <ellipse cx="212" cy="238" rx="8" ry="12" transform="rotate(12 212 238)" fill="#7c2d12" stroke="#431407" stroke-width="1.8"/>
+
+          <!-- Tyktarm (ramme rundt om tyndtarmen) -->
+          <path d="M 146 286 L 146 248 Q 146 238 158 238 L 202 238 Q 214 238 214 248 L 214 286"
+            fill="none" stroke="#ea580c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M 146 286 L 146 248 Q 146 238 158 238 L 202 238 Q 214 238 214 248 L 214 286"
+            fill="none" stroke="#fdba74" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Tyndtarm (snoet i midten) -->
+          <path d="M 162 252 Q 180 246 198 252 Q 162 260 198 266 Q 162 274 196 280"
+            fill="none" stroke="#f43f5e" stroke-width="7" stroke-linecap="round"/>
+
+          <!-- Blære -->
+          <ellipse cx="180" cy="303" rx="12" ry="10" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+        `;
+      }
+
+      // =====================================================================
+      // 3) DETALJERET SKELET MED RIGTIGE KNOGLEFORMER
+      // =====================================================================
+      if (currentCategory === 'skelet') {
+        svgContent += `
+          <g fill="var(--bone-fill)" stroke="var(--bone-stroke)" stroke-width="2.2" stroke-linejoin="round">
+            <!-- Kranium -->
+            <path d="M 152 54 C 152 30, 208 30, 208 54 C 208 66, 201 73, 195 75 L 165 75 C 159 73, 152 66, 152 54 Z"/>
+            <!-- Øjenhuler & næsehule -->
+            <circle cx="168" cy="54" r="6.5" fill="#334155"/>
+            <circle cx="192" cy="54" r="6.5" fill="#334155"/>
+            <polygon points="180,60 176,68 184,68" fill="#334155"/>
+            <!-- Kæbeben med tænder -->
+            <path d="M 163 76 L 167 91 Q 180 96 193 91 L 197 76 Z"/>
+            <line x1="167" y1="82" x2="193" y2="82" stroke-width="1.6"/>
+
+            <!-- Rygsøjle (ryghvirvler) -->
+            <rect x="174" y="96" width="12" height="164" rx="4" fill="var(--bone-shade)"/>
+            <line x1="174" y1="112" x2="186" y2="112"/><line x1="174" y1="128" x2="186" y2="128"/>
+            <line x1="174" y1="144" x2="186" y2="144"/><line x1="174" y1="160" x2="186" y2="160"/>
+            <line x1="174" y1="176" x2="186" y2="176"/><line x1="174" y1="192" x2="186" y2="192"/>
+            <line x1="174" y1="208" x2="186" y2="208"/><line x1="174" y1="224" x2="186" y2="224"/>
+            <line x1="174" y1="240" x2="186" y2="240"/>
+
+            <!-- Skulderblade (bag brystkassen) -->
+            <polygon points="142,132 162,134 148,168" fill="var(--bone-shade)"/>
+            <polygon points="218,132 198,134 212,168" fill="var(--bone-shade)"/>
+
+            <!-- Kraveben -->
+            <path d="M 176 122 Q 150 116 122 128" fill="none" stroke="var(--bone-fill)" stroke-width="6" stroke-linecap="round"/>
+            <path d="M 176 122 Q 150 116 122 128" fill="none" stroke="var(--bone-stroke)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M 184 122 Q 210 116 238 128" fill="none" stroke="var(--bone-fill)" stroke-width="6" stroke-linecap="round"/>
+            <path d="M 184 122 Q 210 116 238 128" fill="none" stroke="var(--bone-stroke)" stroke-width="2" stroke-linecap="round"/>
+
+            <!-- Ribben (5 buede ribbenspar) -->
+            <path d="M 175 138 C 142 136, 134 152, 175 154" fill="none" stroke-width="5"/>
+            <path d="M 185 138 C 218 136, 226 152, 185 154" fill="none" stroke-width="5"/>
+            <path d="M 175 154 C 138 152, 132 170, 175 172" fill="none" stroke-width="5"/>
+            <path d="M 185 154 C 222 152, 228 170, 185 172" fill="none" stroke-width="5"/>
+            <path d="M 175 170 C 140 168, 136 186, 175 188" fill="none" stroke-width="5"/>
+            <path d="M 185 170 C 220 168, 224 186, 185 188" fill="none" stroke-width="5"/>
+            <path d="M 175 186 C 146 184, 144 200, 175 202" fill="none" stroke-width="4.5"/>
+            <path d="M 185 186 C 214 184, 216 200, 185 202" fill="none" stroke-width="4.5"/>
+
+            <!-- Brystben -->
+            <rect x="175" y="132" width="10" height="64" rx="5"/>
+
+            <!-- Bækken -->
+            <path d="M 142 256 C 134 256, 134 286, 154 290 L 180 278 L 206 290 C 226 286, 226 256, 218 256 C 204 256, 194 266, 180 266 C 166 266, 156 256, 142 256 Z"/>
+
+            <!-- Overarmsben + Underarmsben (venstre & højre) -->
+            <line x1="118" y1="134" x2="94" y2="205" stroke-width="8" stroke-linecap="round"/>
+            <line x1="94" y1="210" x2="68" y2="272" stroke-width="6" stroke-linecap="round"/>
+            <line x1="242" y1="134" x2="266" y2="205" stroke-width="8" stroke-linecap="round"/>
+            <line x1="266" y1="210" x2="292" y2="272" stroke-width="6" stroke-linecap="round"/>
+
+            <!-- Lårben + Knæskal + Skinneben (venstre & højre) -->
+            <line x1="150" y1="286" x2="150" y2="368" stroke-width="10" stroke-linecap="round"/>
+            <circle cx="150" cy="375" r="6"/>
+            <line x1="150" y1="382" x2="150" y2="458" stroke-width="8" stroke-linecap="round"/>
+
+            <line x1="210" y1="286" x2="210" y2="368" stroke-width="10" stroke-linecap="round"/>
+            <circle cx="210" cy="375" r="6"/>
+            <line x1="210" y1="382" x2="210" y2="458" stroke-width="8" stroke-linecap="round"/>
+          </g>
+        `;
+      }
+
+      const leftItems = cat.items.filter(i => i.side === 'left');
+      const rightItems = cat.items.filter(i => i.side === 'right');
+
+      // Tegn tydelige pegepile og markører fra kasserne i siderne ind til punkterne på kroppen
+      leftItems.forEach((item, idx) => {
+        const targetY = 34 + idx * 86;
+        svgContent += `
+          <g id="pointer-${item.id}">
+            <line x1="6" y1="${targetY}" x2="${item.px}" y2="${item.py}" stroke="var(--primary)" stroke-width="2.4" stroke-dasharray="5 3" opacity="0.8"/>
+            <circle cx="${item.px}" cy="${item.py}" r="6.5" fill="var(--primary)" stroke="#ffffff" stroke-width="2.2"/>
+          </g>
+        `;
+        leftCol.appendChild(createDropZone(item));
+      });
+
+      rightItems.forEach((item, idx) => {
+        const targetY = 34 + idx * 86;
+        svgContent += `
+          <g id="pointer-${item.id}">
+            <line x1="354" y1="${targetY}" x2="${item.px}" y2="${item.py}" stroke="var(--primary)" stroke-width="2.4" stroke-dasharray="5 3" opacity="0.8"/>
+            <circle cx="${item.px}" cy="${item.py}" r="6.5" fill="var(--primary)" stroke="#ffffff" stroke-width="2.2"/>
+          </g>
+        `;
+        rightCol.appendChild(createDropZone(item));
+      });
+
+      svg.innerHTML = svgContent;
+    }
+
+    function createDropZone(item) {
+      const zone = document.createElement('div');
+      zone.className = 'drop-zone';
+      zone.id = `zone-${item.id}`;
+      zone.textContent = '?';
+
+      zone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (!solvedIds.has(item.id)) zone.classList.add('drag-over');
+      });
+
+      zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('drag-over');
+        const incomingId = e.dataTransfer.getData('text/plain') || draggedId;
+        if (incomingId) evaluatePlacement(incomingId, item);
+      });
+
+      zone.addEventListener('click', () => {
+        if (selectedCardId && !solvedIds.has(item.id)) evaluatePlacement(selectedCardId, item);
+      });
+
+      return zone;
+    }
+
+    function renderBottomCards() {
+      const grid = document.getElementById('cardsGrid');
+      grid.innerHTML = '';
+
+      const shuffled = shuffleArray(categories[currentCategory].items);
+      shuffled.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'drag-card';
+        card.id = `card-${item.id}`;
+        card.draggable = true;
+        card.innerHTML = `<span>${item.icon}</span><span>${item.label}</span>`;
+
+        card.addEventListener('dragstart', (e) => {
+          draggedId = item.id;
+          selectedCardId = item.id;
+          card.classList.add('dragging');
+          e.dataTransfer.setData('text/plain', item.id);
+          speakWord(item.label);
+        });
+
+        card.addEventListener('dragend', () => {
+          card.classList.remove('dragging');
+          draggedId = null;
+        });
+
+        card.addEventListener('click', () => {
+          document.querySelectorAll('.drag-card').forEach(c => c.classList.remove('selected'));
+          selectedCardId = item.id;
+          card.classList.add('selected');
+          speakWord(item.label);
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function evaluatePlacement(cardId, targetItem) {
+      if (solvedIds.has(targetItem.id)) return;
+
+      const cardEl = document.getElementById(`card-${cardId}`);
+      const zoneEl = document.getElementById(`zone-${targetItem.id}`);
+      const feedback = document.getElementById('feedbackMsg');
+
+      if (cardId === targetItem.id) {
+        solvedIds.add(targetItem.id);
+        zoneEl.classList.add('locked');
+        zoneEl.innerHTML = `<span>${targetItem.icon}</span><span>${targetItem.label}</span>`;
+
+        // Farv også pegeprikken grøn på tegningen
+        const pointerGroup = document.getElementById(`pointer-${targetItem.id}`);
+        if (pointerGroup) {
+          pointerGroup.querySelector('line').setAttribute('stroke', 'var(--success)');
+          pointerGroup.querySelector('circle').setAttribute('fill', 'var(--success)');
+        }
+
+        if (cardEl) {
+          cardEl.classList.remove('selected');
+          cardEl.classList.add('used');
+        }
+        selectedCardId = null;
+
+        playHappySound();
+        feedback.textContent = `Rigtigt! "${targetItem.label}" er sat på plads ✨`;
+        feedback.className = 'feedback-msg ok';
+        updateProgress();
+
+        if (solvedIds.size === categories[currentCategory].items.length) {
+          document.getElementById('winBanner').style.display = 'flex';
+          feedback.textContent = '';
+        }
+      } else {
+        if (cardEl) {
+          cardEl.classList.remove('shake-back', 'selected');
+          void cardEl.offsetWidth;
+          cardEl.classList.add('shake-back');
+        }
+        selectedCardId = null;
+        playGentleBoing();
+        feedback.textContent = 'Ikke helt – prøv en anden kasse!';
+        feedback.className = 'feedback-msg err';
+      }
+    }
+
+    function updateProgress() {
+      const total = categories[currentCategory].items.length;
+      const done = solvedIds.size;
+      document.getElementById('progressPill').textContent = `${done} / ${total}`;
+      document.getElementById('remainingText').textContent = `${total - done} kort tilbage`;
+    }
+
+    function playHappySound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'triangle'; osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.28);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.08); osc.stop(ctx.currentTime + i * 0.08 + 0.3);
+        });
+      } catch (e) {}
+    }
+
+    function playGentleBoing() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(240, ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(175, ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.1, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.22);
+      } catch (e) {}
+    }
+
+    function speakWord(text) {
+      if (!soundEnabled || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      setTimeout(() => {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'da-DK'; utterance.rate = 0.9;
+        if (availableVoices.length === 0) availableVoices = window.speechSynthesis.getVoices();
+        const danishVoice = availableVoices.find(v => v.lang.toLowerCase().includes('da'));
+        if (danishVoice) utterance.voice = danishVoice;
+        window.speechSynthesis.speak(utterance);
+      }, 20);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement, btn = document.getElementById('themeBtn');
+      if (html.getAttribute('data-theme') === 'dark') { html.removeAttribute('data-theme'); btn.textContent = '🌙'; localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); btn.textContent = '☀️'; localStorage.setItem('theme', 'dark'); }
+    }
+
+    (function init() {
+      if (localStorage.getItem('theme') === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); document.getElementById('themeBtn').textContent = '☀️'; }
+      selectCategory('ydre');
+    })();
+  </script>
+</body>
+</html>
