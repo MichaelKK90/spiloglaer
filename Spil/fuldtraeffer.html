@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="da">
+<script src="../tale-fix.js"></script>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fuldtræffer – Matematik Straffespark</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-page: #f0f9ff;
+      --bg-card: #ffffff;
+      --bg-card-soft: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-soft: #e2e8f0;
+      --sky-top: #7dd3fc;
+      --sky-bottom: #e0f2fe;
+      --grass-light: #4ade80;
+      --grass-dark: #22c55e;
+      --shadow-card: 0 12px 30px -6px rgba(15, 23, 42, 0.12);
+    }
+
+    html.dark {
+      --bg-page: #0b132b;
+      --bg-card: #16213e;
+      --bg-card-soft: #1f2b4d;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border-soft: #2e3d66;
+      --sky-top: #0f172a;
+      --sky-bottom: #1e293b;
+      --grass-light: #166534;
+      --grass-dark: #14532d;
+      --shadow-card: 0 14px 34px -6px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100vh;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .card-surface {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* Stadium & Pitch Scene */
+    .stadium-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10.5;
+      min-height: 360px;
+      max-height: 540px;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      border: 3px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 46%, var(--grass-light) 46%, var(--grass-dark) 100%);
+    }
+
+    /* Grass stripes */
+    .pitch-stripes {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 54%;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.08) 0px,
+        rgba(255, 255, 255, 0.08) 44px,
+        rgba(0, 0, 0, 0.04) 44px,
+        rgba(0, 0, 0, 0.04) 88px
+      );
+      pointer-events: none;
+    }
+
+    /* Goal frame & net */
+    .goal-container {
+      position: absolute;
+      top: 12%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 78%;
+      max-width: 620px;
+      height: 46%;
+      z-index: 10;
+    }
+
+    .goal-net {
+      position: absolute;
+      inset: 6px 8px 0 8px;
+      background-color: rgba(255, 255, 255, 0.22);
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.55) 1.5px, transparent 1.5px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.55) 1.5px, transparent 1.5px);
+      background-size: 18px 18px;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .goal-net.net-shake {
+      animation: netRipple 0.55s ease-out;
+    }
+
+    @keyframes netRipple {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.035, 0.98) translateY(-3px); }
+      65% { transform: scale(0.99, 1.01); }
+      100% { transform: scale(1); }
+    }
+
+    .goal-post-frame {
+      position: absolute;
+      inset: 0;
+      border-top: 10px solid #ffffff;
+      border-left: 10px solid #ffffff;
+      border-right: 10px solid #ffffff;
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* Corner Target Buttons */
+    .target-btn {
+      position: absolute;
+      width: clamp(58px, 11vw, 84px);
+      height: clamp(58px, 11vw, 84px);
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #fef08a 60%, #facc15 100%);
+      border: 4px solid #ef4444;
+      box-shadow:
+        0 0 0 4px rgba(255, 255, 255, 0.85),
+        0 8px 18px rgba(0, 0, 0, 0.28);
+      color: #0f172a;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.35rem, 3vw, 2rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 30;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .target-btn::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 9999px;
+      border: 2px dashed rgba(239, 68, 68, 0.55);
+      pointer-events: none;
+    }
+
+    .target-btn:hover:not(:disabled) {
+      transform: scale(1.11);
+      box-shadow:
+        0 0 0 5px #ffffff,
+        0 12px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .target-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .target-btn:disabled {
+      cursor: default;
+    }
+
+    .target-tl { top: 14px; left: 16px; }
+    .target-tr { top: 14px; right: 16px; }
+    .target-bl { bottom: 10px; left: 16px; }
+    .target-br { bottom: 10px; right: 16px; }
+
+    .target-btn.correct-highlight {
+      background: radial-gradient(circle at 30% 30%, #dcfce7 0%, #4ade80 65%, #16a34a 100%);
+      border-color: #14532d;
+      color: #052e16;
+      transform: scale(1.14);
+      box-shadow: 0 0 0 5px #bbf7d0, 0 0 25px #4ade80;
+    }
+
+    .target-btn.wrong-highlight {
+      background: radial-gradient(circle at 30% 30%, #fee2e2 0%, #f87171 65%, #dc2626 100%);
+      border-color: #7f1d1d;
+      color: #ffffff;
+      transform: scale(0.95);
+    }
+
+    /* Goalkeeper */
+    .goalkeeper-wrapper {
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      width: clamp(92px, 16vw, 136px);
+      height: clamp(110px, 19vw, 162px);
+      transform: translateX(-50%) rotate(0deg);
+      transform-origin: bottom center;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), left 0.52s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .goalkeeper-idle {
+      animation: keeperBounce 1.4s ease-in-out infinite;
+    }
+
+    @keyframes keeperBounce {
+      0%, 100% { transform: translateX(-50%) translateY(0px) scaleY(1); }
+      50% { transform: translateX(-50%) translateY(-5px) scaleY(1.02); }
+    }
+
+    /* Dive positions matching target corners */
+    .dive-tl {
+      left: 19% !important;
+      bottom: 24% !important;
+      transform: translateX(-50%) rotate(-58deg) scale(1.04) !important;
+    }
+
+    .dive-tr {
+      left: 81% !important;
+      bottom: 24% !important;
+      transform: translateX(-50%) rotate(58deg) scale(1.04) !important;
+    }
+
+    .dive-bl {
+      left: 20% !important;
+      bottom: 2% !important;
+      transform: translateX(-50%) rotate(-74deg) scale(1.04) !important;
+    }
+
+    .dive-br {
+      left: 80% !important;
+      bottom: 2% !important;
+      transform: translateX(-50%) rotate(74deg) scale(1.04) !important;
+    }
+
+    /* Football */
+    .soccer-ball {
+      position: absolute;
+      left: 50%;
+      top: 84%;
+      width: clamp(46px, 8vw, 64px);
+      height: clamp(46px, 8vw, 64px);
+      transform: translate(-50%, -50%) scale(1) rotate(0deg);
+      z-index: 35;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.35));
+      transition:
+        left 0.52s cubic-bezier(0.2, 0.85, 0.32, 1),
+        top 0.52s cubic-bezier(0.18, 0.9, 0.32, 1),
+        transform 0.52s cubic-bezier(0.2, 0.85, 0.32, 1);
+    }
+
+    .soccer-ball.rebound {
+      transition:
+        left 0.45s ease-out,
+        top 0.45s cubic-bezier(0.55, 0.085, 0.68, 0.53),
+        transform 0.45s ease-out;
+    }
+
+    /* Feedback Banner Overlay inside stadium */
+    .result-toast {
+      position: absolute;
+      top: 63%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 40;
+      transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .result-toast.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Operator Card Hover */
+    .op-card {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .op-card:hover {
+      transform: translateY(-5px) scale(1.02);
+    }
+    .op-card:active {
+      transform: translateY(0) scale(0.98);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Top Navigation Header -->
+  <header class="w-full max-w-5xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <button id="home-btn" onclick="returnToMenu()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-2xl font-bold text-sm sm:text-base card-surface hover:scale-105 active:scale-95 transition cursor-pointer" title="Tilbage til start">
+        <span>🏠</span>
+        <span class="hidden sm:inline">Menu</span>
+      </button>
+      <div class="flex items-center gap-2">
+        <span class="text-2xl sm:text-3xl">⚽</span>
+        <span class="font-display font-bold text-xl sm:text-2xl tracking-tight text-emerald-600 dark:text-emerald-400">Fuldtræffer</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Sound Effects Toggle -->
+      <button id="sfx-toggle" onclick="toggleSfx()" class="flex items-center gap-1.5 px-3 py-2 rounded-2xl font-bold text-sm card-surface hover:scale-105 active:scale-95 transition cursor-pointer" aria-label="Skift lydeffekter">
+        <span id="sfx-icon" class="text-lg">🔊</span>
+        <span class="hidden md:inline">Lyd</span>
+      </button>
+
+      <!-- Voice / Read Aloud Toggle -->
+      <button id="tts-toggle" onclick="toggleTts()" class="flex items-center gap-1.5 px-3 py-2 rounded-2xl font-bold text-sm card-surface hover:scale-105 active:scale-95 transition cursor-pointer" aria-label="Skift oplæsning">
+        <span id="tts-icon" class="text-lg">🗣️</span>
+        <span class="hidden md:inline">Oplæsning</span>
+      </button>
+
+      <!-- Light / Dark Theme Toggle -->
+      <button id="theme-toggle" onclick="toggleTheme()" class="flex items-center gap-1.5 px-3 py-2 rounded-2xl font-bold text-sm card-surface hover:scale-105 active:scale-95 transition cursor-pointer" aria-label="Skift farvetema">
+        <span id="theme-icon" class="text-lg">🌙</span>
+        <span id="theme-label" class="hidden md:inline">Mørkt tema</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-3 flex flex-col justify-center">
+
+    <!-- ==================== START SCREEN ==================== -->
+    <section id="start-screen" class="w-full py-2">
+      <div class="card-surface rounded-3xl p-6 sm:p-8 text-center mb-6 relative overflow-hidden">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 font-extrabold text-xs sm:text-sm mb-3">
+          <span>🏆</span>
+          <span>MATEMATIK PÅ STRAFFESPARKSPLETTEN</span>
+        </div>
+        <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-bold mb-3 tracking-tight">
+          Klar til <span class="text-emerald-600 dark:text-emerald-400">Fuldtræffer</span>?
+        </h1>
+        <p class="text-base sm:text-lg max-w-2xl mx-auto font-semibold opacity-85">
+          Vælg en regneart herunder. Du får <strong>10 skud</strong> mod mål – klik på det rigtige svar i målets hjørner for at score forbi målmanden!
+        </p>
+      </div>
+
+      <!-- 4 Main Operations Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+        <!-- Plus -->
+        <button onclick="startGame('plus')" class="op-card rounded-3xl p-6 text-left bg-gradient-to-br from-emerald-400 to-green-600 text-white shadow-lg border-4 border-white/40 cursor-pointer flex flex-col justify-between min-h-[175px]">
+          <div class="flex items-center justify-between">
+            <span class="w-14 h-14 rounded-2xl bg-white/25 flex items-center justify-center font-display text-4xl font-bold shadow-inner">+</span>
+            <span class="text-xs font-extrabold uppercase tracking-wider bg-black/20 px-3 py-1 rounded-full">50 opgaver</span>
+          </div>
+          <div class="mt-4">
+            <h2 class="font-display text-2xl sm:text-3xl font-bold">Plus</h2>
+            <p class="text-sm font-bold text-white/90 mt-0.5">Læg tallene sammen</p>
+          </div>
+        </button>
+
+        <!-- Minus -->
+        <button onclick="startGame('minus')" class="op-card rounded-3xl p-6 text-left bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-lg border-4 border-white/40 cursor-pointer flex flex-col justify-between min-h-[175px]">
+          <div class="flex items-center justify-between">
+            <span class="w-14 h-14 rounded-2xl bg-white/25 flex items-center justify-center font-display text-4xl font-bold shadow-inner">−</span>
+            <span class="text-xs font-extrabold uppercase tracking-wider bg-black/20 px-3 py-1 rounded-full">50 opgaver</span>
+          </div>
+          <div class="mt-4">
+            <h2 class="font-display text-2xl sm:text-3xl font-bold">Minus</h2>
+            <p class="text-sm font-bold text-white/90 mt-0.5">Træk tallene fra hinanden</p>
+          </div>
+        </button>
+
+        <!-- Gange -->
+        <button onclick="startGame('gange')" class="op-card rounded-3xl p-6 text-left bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg border-4 border-white/40 cursor-pointer flex flex-col justify-between min-h-[175px]">
+          <div class="flex items-center justify-between">
+            <span class="w-14 h-14 rounded-2xl bg-white/25 flex items-center justify-center font-display text-4xl font-bold shadow-inner">×</span>
+            <span class="text-xs font-extrabold uppercase tracking-wider bg-black/20 px-3 py-1 rounded-full">50 opgaver</span>
+          </div>
+          <div class="mt-4">
+            <h2 class="font-display text-2xl sm:text-3xl font-bold">Gange</h2>
+            <p class="text-sm font-bold text-white/90 mt-0.5">De små tabeller</p>
+          </div>
+        </button>
+
+        <!-- Dividere -->
+        <button onclick="startGame('dividere')" class="op-card rounded-3xl p-6 text-left bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-lg border-4 border-white/40 cursor-pointer flex flex-col justify-between min-h-[175px]">
+          <div class="flex items-center justify-between">
+            <span class="w-14 h-14 rounded-2xl bg-white/25 flex items-center justify-center font-display text-4xl font-bold shadow-inner">÷</span>
+            <span class="text-xs font-extrabold uppercase tracking-wider bg-black/20 px-3 py-1 rounded-full">50 opgaver</span>
+          </div>
+          <div class="mt-4">
+            <h2 class="font-display text-2xl sm:text-3xl font-bold">Dividere</h2>
+            <p class="text-sm font-bold text-white/90 mt-0.5">Del i lige store bunker</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- Optional Mixed Mode Banner -->
+      <div class="flex justify-center">
+        <button onclick="startGame('blandet')" class="op-card w-full sm:w-auto px-6 py-3.5 rounded-2xl card-surface font-extrabold text-base sm:text-lg flex items-center justify-center gap-3 cursor-pointer hover:border-emerald-400">
+          <span class="text-2xl">🎲</span>
+          <span>Blandet landhandel (alle 4 regnearter)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== GAMEPLAY SCREEN ==================== -->
+    <section id="game-screen" class="hidden w-full flex-col gap-3">
+
+      <!-- Top Scoreboard & Progress Bar -->
+      <div class="card-surface rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span id="mode-badge" class="px-3 py-1 rounded-xl font-extrabold text-sm bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200">
+            Plus (+)
+          </span>
+          <span class="font-display font-bold text-lg sm:text-xl">
+            Skud <span id="shot-number">1</span> af 10
+          </span>
+        </div>
+
+        <!-- 10 Shot Dots -->
+        <div id="shot-dots" class="flex items-center gap-1.5 sm:gap-2" aria-label="Status på de 10 skud">
+          <!-- Generated dynamically -->
+        </div>
+
+        <div class="flex items-center gap-1.5 font-display font-bold text-lg sm:text-xl text-emerald-600 dark:text-emerald-400">
+          <span>⚽ Mål:</span>
+          <span id="goals-count">0</span>
+        </div>
+      </div>
+
+      <!-- Math Question Card -->
+      <div class="card-surface rounded-3xl px-4 py-3 sm:py-4 flex items-center justify-center gap-3 sm:gap-5">
+        <button onclick="speakCurrentQuestion()" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-900 flex items-center justify-center text-2xl sm:text-3xl shadow-md transition cursor-pointer shrink-0" title="Læs regnestykket højt" aria-label="Læs regnestykket højt">
+          🔊
+        </button>
+        <div id="question-display" class="font-display font-bold text-3xl sm:text-5xl md:text-6xl tracking-wide text-center">
+          5 + 3 = ?
+        </div>
+      </div>
+
+      <!-- Interactive Penalty Pitch -->
+      <div class="stadium-wrapper" id="stadium">
+        <!-- Clouds & Stadium Crowd Silhouette -->
+        <svg class="absolute inset-0 w-full h-[46%] pointer-events-none" viewBox="0 0 800 220" preserveAspectRatio="none">
+          <!-- Soft Clouds -->
+          <g fill="rgba(255,255,255,0.45)">
+            <circle cx="110" cy="48" r="24" />
+            <circle cx="135" cy="44" r="30" />
+            <circle cx="164" cy="50" r="22" />
+            <circle cx="640" cy="42" r="22" />
+            <circle cx="668" cy="38" r="28" />
+            <circle cx="696" cy="45" r="20" />
+          </g>
+          <!-- Distant Stadium Stand -->
+          <path d="M0,165 Q400,130 800,165 L800,220 L0,220 Z" fill="rgba(30, 41, 59, 0.28)" />
+          <!-- Colorful Crowd Dots -->
+          <g opacity="0.65">
+            <circle cx="60" cy="175" r="5" fill="#f87171" />
+            <circle cx="95" cy="172" r="5" fill="#facc15" />
+            <circle cx="130" cy="170" r="5" fill="#38bdf8" />
+            <circle cx="170" cy="168" r="5" fill="#ffffff" />
+            <circle cx="215" cy="165" r="5" fill="#fb923c" />
+            <circle cx="585" cy="165" r="5" fill="#facc15" />
+            <circle cx="630" cy="168" r="5" fill="#f87171" />
+            <circle cx="675" cy="170" r="5" fill="#ffffff" />
+            <circle cx="715" cy="172" r="5" fill="#38bdf8" />
+            <circle cx="750" cy="176" r="5" fill="#4ade80" />
+          </g>
+        </svg>
+
+        <!-- Grass Stripes & Penalty Box Markings -->
+        <div class="pitch-stripes"></div>
+        <svg class="absolute inset-x-0 bottom-0 h-[54%] w-full pointer-events-none" viewBox="0 0 800 260" preserveAspectRatio="none">
+          <!-- Penalty Box Lines -->
+          <polygon points="110,12 690,12 775,215 25,215" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="5" />
+          <!-- Goal Area -->
+          <polygon points="225,12 575,12 610,75 190,75" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="4" />
+          <!-- Penalty Spot -->
+          <ellipse cx="400" cy="164" rx="14" ry="6" fill="#ffffff" />
+        </svg>
+
+        <!-- Goal Frame, 4 Corner Targets & Goalkeeper -->
+        <div class="goal-container" id="goal-container">
+          <div class="goal-net" id="goal-net"></div>
+          <div class="goal-post-frame"></div>
+
+          <!-- 4 Corner Target Buttons -->
+          <button id="target-0" data-corner="tl" onclick="handleShot(0)" class="target-btn target-tl" aria-label="Øverst til venstre">?</button>
+          <button id="target-1" data-corner="tr" onclick="handleShot(1)" class="target-btn target-tr" aria-label="Øverst til højre">?</button>
+          <button id="target-2" data-corner="bl" onclick="handleShot(2)" class="target-btn target-bl" aria-label="Nederst til venstre">?</button>
+          <button id="target-3" data-corner="br" onclick="handleShot(3)" class="target-btn target-br" aria-label="Nederst til højre">?</button>
+
+          <!-- Cute Illustrated Goalkeeper SVG -->
+          <div id="goalkeeper" class="goalkeeper-wrapper goalkeeper-idle">
+            <svg viewBox="0 0 140 165" class="w-full h-full overflow-visible">
+              <!-- Ground Shadow -->
+              <ellipse cx="70" cy="158" rx="34" ry="7" fill="rgba(0,0,0,0.28)" />
+              <!-- Legs & Boots -->
+              <rect x="48" y="114" width="14" height="34" rx="7" fill="#1e293b" />
+              <rect x="78" y="114" width="14" height="34" rx="7" fill="#1e293b" />
+              <!-- Socks -->
+              <rect x="48" y="128" width="14" height="18" rx="4" fill="#ef4444" />
+              <rect x="78" y="128" width="14" height="18" rx="4" fill="#ef4444" />
+              <!-- Boots -->
+              <ellipse cx="52" cy="150" rx="11" ry="6" fill="#0f172a" />
+              <ellipse cx="88" cy="150" rx="11" ry="6" fill="#0f172a" />
+              <!-- Shorts -->
+              <path d="M44,96 L96,96 L99,120 L73,120 L70,112 L67,120 L41,120 Z" fill="#0f172a" />
+              <!-- Goalkeeper Jersey (Bright Orange/Yellow) -->
+              <path d="M38,54 Q70,46 102,54 L106,98 L34,98 Z" fill="#f97316" stroke="#c2410c" stroke-width="2" />
+              <!-- Jersey Stripe & Number 1 -->
+              <rect x="46" y="54" width="48" height="42" rx="6" fill="#fb923c" />
+              <text x="70" y="84" text-anchor="middle" fill="#ffffff" font-family="Fredoka, sans-serif" font-weight="700" font-size="24">1</text>
+              <!-- Arms Outstretched Ready -->
+              <path d="M38,60 L12,44" stroke="#f97316" stroke-width="13" stroke-linecap="round" />
+              <path d="M102,60 L128,44" stroke="#f97316" stroke-width="13" stroke-linecap="round" />
+              <!-- Big Goalkeeper Gloves -->
+              <circle cx="11" cy="42" r="13" fill="#bef264" stroke="#4d7c0f" stroke-width="2.5" />
+              <circle cx="129" cy="42" r="13" fill="#bef264" stroke="#4d7c0f" stroke-width="2.5" />
+              <!-- Head -->
+              <circle cx="70" cy="31" r="21" fill="#fde68a" stroke="#d97706" stroke-width="2" />
+              <!-- Hair -->
+              <path d="M49,26 Q55,7 70,9 Q85,7 91,26 Q82,18 70,19 Q58,18 49,26 Z" fill="#78350f" />
+              <!-- Eyes -->
+              <circle cx="62" cy="30" r="3.2" fill="#0f172a" />
+              <circle cx="78" cy="30" r="3.2" fill="#0f172a" />
+              <circle cx="63" cy="29" r="1.1" fill="#ffffff" />
+              <circle cx="79" cy="29" r="1.1" fill="#ffffff" />
+              <!-- Smile -->
+              <path id="keeper-mouth" d="M62,39 Q70,46 78,39" fill="none" stroke="#92400e" stroke-width="2.8" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Soccer Ball on Penalty Spot -->
+        <div id="soccer-ball" class="soccer-ball">
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <circle cx="50" cy="50" r="46" fill="#ffffff" stroke="#1e293b" stroke-width="5" />
+            <!-- Classic Pentagon Pattern -->
+            <polygon points="50,28 69,42 62,64 38,64 31,42" fill="#1e293b" />
+            <polygon points="50,4 64,14 58,24 42,24 36,14" fill="#1e293b" />
+            <polygon points="93,36 88,53 75,49 74,36 84,27" fill="#1e293b" />
+            <polygon points="7,36 16,27 26,36 25,49 12,53" fill="#1e293b" />
+            <polygon points="24,87 16,74 28,67 38,75 34,88" fill="#1e293b" />
+            <polygon points="76,87 66,88 62,75 72,67 84,74" fill="#1e293b" />
+            <!-- Highlight -->
+            <ellipse cx="36" cy="26" rx="12" ry="6" transform="rotate(-25 36 26)" fill="rgba(255,255,255,0.45)" />
+          </svg>
+        </div>
+
+        <!-- Result Toast Inside Pitch -->
+        <div id="result-toast" class="result-toast">
+          <div id="result-toast-box" class="px-6 py-3 rounded-3xl font-display font-bold text-2xl sm:text-4xl shadow-2xl border-4 border-white text-center whitespace-nowrap">
+            MÅÅÅL! ⚽🎉
+          </div>
+        </div>
+      </div>
+
+      <!-- Helper Instruction Footer -->
+      <p id="pitch-hint" class="text-center font-bold text-sm sm:text-base opacity-80">
+        Klik på den gule cirkel i målet med det rigtige svar for at skyde!
+      </p>
+    </section>
+
+    <!-- ==================== END / SUMMARY SCREEN ==================== -->
+    <section id="end-screen" class="hidden w-full py-2">
+      <div class="card-surface rounded-3xl p-6 sm:p-10 text-center max-w-2xl mx-auto">
+        <div id="trophy-emoji" class="text-7xl sm:text-8xl mb-3 animate-bounce">🏆</div>
+        <h2 id="end-title" class="font-display text-3xl sm:text-5xl font-bold mb-2 text-emerald-600 dark:text-emerald-400">
+          Kæmpe Fuldtræffer!
+        </h2>
+        <p id="end-message" class="text-base sm:text-xl font-bold opacity-90 mb-6">
+          Du scorede 9 ud af 10 mål! Fantastisk regnet!
+        </p>
+
+        <!-- Final Score Pill -->
+        <div class="inline-flex items-center gap-4 px-7 py-4 rounded-3xl bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-300 dark:border-emerald-700 mb-6">
+          <span class="text-3xl sm:text-4xl">⚽</span>
+          <div class="text-left">
+            <div class="text-xs font-extrabold uppercase tracking-wider opacity-75">Dit resultat</div>
+            <div class="font-display text-3xl sm:text-4xl font-bold text-emerald-600 dark:text-emerald-400">
+              <span id="final-score">0</span> / 10 mål
+            </div>
+          </div>
+        </div>
+
+        <!-- Mini Summary of the 10 shots -->
+        <div id="end-dots" class="flex justify-center flex-wrap gap-2 mb-8"></div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+          <button onclick="replaySameMode()" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-display font-bold text-xl shadow-lg transition cursor-pointer flex items-center justify-center gap-2">
+            <span>🔄</span>
+            <span>Spil igen</span>
+          </button>
+          <button onclick="returnToMenu()" class="w-full sm:w-auto px-7 py-4 rounded-2xl card-surface hover:border-emerald-400 active:scale-95 font-display font-bold text-xl transition cursor-pointer flex items-center justify-center gap-2">
+            <span>🎯</span>
+            <span>Vælg ny regneart</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ============================================================================
+       1. OPGAVEDATABASE: 50 UNIKKE REGNESTYKKER PR. REGNEART (200 I ALT)
+       ============================================================================ */
+    const QUESTION_BANK = {
+      plus: [
+        { q: "1 + 1", a: 2 }, { q: "2 + 1", a: 3 }, { q: "1 + 3", a: 4 }, { q: "2 + 2", a: 4 }, { q: "3 + 2", a: 5 },
+        { q: "4 + 1", a: 5 }, { q: "3 + 3", a: 6 }, { q: "4 + 2", a: 6 }, { q: "5 + 1", a: 6 }, { q: "4 + 3", a: 7 },
+        { q: "5 + 2", a: 7 }, { q: "6 + 1", a: 7 }, { q: "4 + 4", a: 8 }, { q: "5 + 3", a: 8 }, { q: "6 + 2", a: 8 },
+        { q: "5 + 4", a: 9 }, { q: "6 + 3", a: 9 }, { q: "7 + 2", a: 9 }, { q: "5 + 5", a: 10 }, { q: "6 + 4", a: 10 },
+        { q: "7 + 3", a: 10 }, { q: "8 + 2", a: 10 }, { q: "9 + 1", a: 10 }, { q: "6 + 5", a: 11 }, { q: "7 + 4", a: 11 },
+        { q: "8 + 3", a: 11 }, { q: "6 + 6", a: 12 }, { q: "7 + 5", a: 12 }, { q: "8 + 4", a: 12 }, { q: "9 + 3", a: 12 },
+        { q: "7 + 6", a: 13 }, { q: "8 + 5", a: 13 }, { q: "9 + 4", a: 13 }, { q: "7 + 7", a: 14 }, { q: "8 + 6", a: 14 },
+        { q: "9 + 5", a: 14 }, { q: "10 + 4", a: 14 }, { q: "8 + 7", a: 15 }, { q: "9 + 6", a: 15 }, { q: "10 + 5", a: 15 },
+        { q: "8 + 8", a: 16 }, { q: "9 + 7", a: 16 }, { q: "10 + 6", a: 16 }, { q: "9 + 8", a: 17 }, { q: "10 + 7", a: 17 },
+        { q: "9 + 9", a: 18 }, { q: "10 + 8", a: 18 }, { q: "10 + 9", a: 19 }, { q: "10 + 10", a: 20 }, { q: "12 + 8", a: 20 }
+      ],
+      minus: [
+        { q: "2 − 1", a: 1 }, { q: "3 − 1", a: 2 }, { q: "3 − 2", a: 1 }, { q: "4 − 1", a: 3 }, { q: "4 − 2", a: 2 },
+        { q: "5 − 1", a: 4 }, { q: "5 − 2", a: 3 }, { q: "5 − 3", a: 2 }, { q: "6 − 1", a: 5 }, { q: "6 − 2", a: 4 },
+        { q: "6 − 3", a: 3 }, { q: "6 − 4", a: 2 }, { q: "7 − 2", a: 5 }, { q: "7 − 3", a: 4 }, { q: "7 − 4", a: 3 },
+        { q: "8 − 2", a: 6 }, { q: "8 − 3", a: 5 }, { q: "8 − 4", a: 4 }, { q: "8 − 5", a: 3 }, { q: "9 − 2", a: 7 },
+        { q: "9 − 3", a: 6 }, { q: "9 − 4", a: 5 }, { q: "9 − 5", a: 4 }, { q: "10 − 1", a: 9 }, { q: "10 − 2", a: 8 },
+        { q: "10 − 3", a: 7 }, { q: "10 − 4", a: 6 }, { q: "10 − 5", a: 5 }, { q: "10 − 6", a: 4 }, { q: "10 − 7", a: 3 },
+        { q: "10 − 8", a: 2 }, { q: "11 − 2", a: 9 }, { q: "11 − 3", a: 8 }, { q: "11 − 5", a: 6 }, { q: "12 − 2", a: 10 },
+        { q: "12 − 4", a: 8 }, { q: "12 − 6", a: 6 }, { q: "13 − 3", a: 10 }, { q: "13 − 5", a: 8 }, { q: "14 − 4", a: 10 },
+        { q: "14 − 7", a: 7 }, { q: "15 − 5", a: 10 }, { q: "15 − 6", a: 9 }, { q: "16 − 6", a: 10 }, { q: "16 − 8", a: 8 },
+        { q: "17 − 7", a: 10 }, { q: "18 − 8", a: 10 }, { q: "18 − 9", a: 9 }, { q: "20 − 5", a: 15 }, { q: "20 − 10", a: 10 }
+      ],
+      gange: [
+        { q: "1 × 2", a: 2 }, { q: "1 × 5", a: 5 }, { q: "1 × 8", a: 8 }, { q: "1 × 10", a: 10 }, { q: "2 × 1", a: 2 },
+        { q: "2 × 2", a: 4 }, { q: "2 × 3", a: 6 }, { q: "2 × 4", a: 8 }, { q: "2 × 5", a: 10 }, { q: "2 × 6", a: 12 },
+        { q: "2 × 7", a: 14 }, { q: "2 × 8", a: 16 }, { q: "2 × 9", a: 18 }, { q: "2 × 10", a: 20 }, { q: "3 × 1", a: 3 },
+        { q: "3 × 2", a: 6 }, { q: "3 × 3", a: 9 }, { q: "3 × 4", a: 12 }, { q: "3 × 5", a: 15 }, { q: "3 × 6", a: 18 },
+        { q: "3 × 7", a: 21 }, { q: "3 × 8", a: 24 }, { q: "3 × 9", a: 27 }, { q: "3 × 10", a: 30 }, { q: "4 × 2", a: 8 },
+        { q: "4 × 3", a: 12 }, { q: "4 × 4", a: 16 }, { q: "4 × 5", a: 20 }, { q: "4 × 6", a: 24 }, { q: "4 × 10", a: 40 },
+        { q: "5 × 1", a: 5 }, { q: "5 × 2", a: 10 }, { q: "5 × 3", a: 15 }, { q: "5 × 4", a: 20 }, { q: "5 × 5", a: 25 },
+        { q: "5 × 6", a: 30 }, { q: "5 × 7", a: 35 }, { q: "5 × 8", a: 40 }, { q: "5 × 9", a: 45 }, { q: "5 × 10", a: 50 },
+        { q: "10 × 1", a: 10 }, { q: "10 × 2", a: 20 }, { q: "10 × 3", a: 30 }, { q: "10 × 4", a: 40 }, { q: "10 × 5", a: 50 },
+        { q: "10 × 6", a: 60 }, { q: "10 × 7", a: 70 }, { q: "10 × 8", a: 80 }, { q: "10 × 9", a: 90 }, { q: "10 × 10", a: 100 }
+      ],
+      dividere: [
+        { q: "2 ÷ 2", a: 1 }, { q: "4 ÷ 2", a: 2 }, { q: "6 ÷ 2", a: 3 }, { q: "8 ÷ 2", a: 4 }, { q: "10 ÷ 2", a: 5 },
+        { q: "12 ÷ 2", a: 6 }, { q: "14 ÷ 2", a: 7 }, { q: "16 ÷ 2", a: 8 }, { q: "18 ÷ 2", a: 9 }, { q: "20 ÷ 2", a: 10 },
+        { q: "3 ÷ 3", a: 1 }, { q: "6 ÷ 3", a: 2 }, { q: "9 ÷ 3", a: 3 }, { q: "12 ÷ 3", a: 4 }, { q: "15 ÷ 3", a: 5 },
+        { q: "18 ÷ 3", a: 6 }, { q: "21 ÷ 3", a: 7 }, { q: "24 ÷ 3", a: 8 }, { q: "27 ÷ 3", a: 9 }, { q: "30 ÷ 3", a: 10 },
+        { q: "4 ÷ 4", a: 1 }, { q: "8 ÷ 4", a: 2 }, { q: "12 ÷ 4", a: 3 }, { q: "16 ÷ 4", a: 4 }, { q: "20 ÷ 4", a: 5 },
+        { q: "24 ÷ 4", a: 6 }, { q: "28 ÷ 4", a: 7 }, { q: "32 ÷ 4", a: 8 }, { q: "36 ÷ 4", a: 9 }, { q: "40 ÷ 4", a: 10 },
+        { q: "5 ÷ 5", a: 1 }, { q: "10 ÷ 5", a: 2 }, { q: "15 ÷ 5", a: 3 }, { q: "20 ÷ 5", a: 4 }, { q: "25 ÷ 5", a: 5 },
+        { q: "30 ÷ 5", a: 6 }, { q: "35 ÷ 5", a: 7 }, { q: "40 ÷ 5", a: 8 }, { q: "45 ÷ 5", a: 9 }, { q: "50 ÷ 5", a: 10 },
+        { q: "10 ÷ 10", a: 1 }, { q: "20 ÷ 10", a: 2 }, { q: "30 ÷ 10", a: 3 }, { q: "40 ÷ 10", a: 4 }, { q: "50 ÷ 10", a: 5 },
+        { q: "60 ÷ 10", a: 6 }, { q: "70 ÷ 10", a: 7 }, { q: "80 ÷ 10", a: 8 }, { q: "90 ÷ 10", a: 9 }, { q: "100 ÷ 10", a: 10 }
+      ]
+    };
+
+    const MODE_META = {
+      plus: { label: "Plus (+)", colorClass: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200" },
+      minus: { label: "Minus (−)", colorClass: "bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-200" },
+      gange: { label: "Gange (×)", colorClass: "bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200" },
+      dividere: { label: "Dividere (÷)", colorClass: "bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-200" },
+      blandet: { label: "Blandet (+ − × ÷)", colorClass: "bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200" }
+    };
+
+    /* ============================================================================
+       2. SPIL-TILSTAND (STATE) & INDSTILLINGER
+       ============================================================================ */
+    const state = {
+      mode: 'plus',
+      roundQuestions: [],
+      currentIndex: 0,
+      goals: 0,
+      shotHistory: [], // 'goal' | 'miss' | null
+      currentChoices: [],
+      correctChoiceIndex: 0,
+      isAnimating: false,
+      sfxEnabled: true,
+      ttsEnabled: true
+    };
+
+    /* ============================================================================
+       3. LYDEFFEKTER (WEB AUDIO API) & DANSK OPLÆSNING (WEB SPEECH API)
+       ============================================================================ */
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playKickSound() {
+      if (!state.sfxEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(160, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(48, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.45, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.16);
+      } catch (e) { /* Ignorer lydfejl */ }
+    }
+
+    function playGoalSound() {
+      if (!state.sfxEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6 fanfare
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          const start = ctx.currentTime + idx * 0.09;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.28, start);
+          gain.gain.exponentialRampToValueAtTime(0.01, start + 0.32);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.34);
+        });
+      } catch (e) {}
+    }
+
+    function playSaveSound() {
+      if (!state.sfxEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(240, ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(135, ctx.currentTime + 0.28);
+        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.31);
+      } catch (e) {}
+    }
+
+    function stopSpeech() {
+      try {
+        if (typeof window.stopTale === 'function') {
+          window.stopTale();
+        } else if (typeof window.stopOplaesning === 'function') {
+          window.stopOplaesning();
+        } else if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {}
+    }
+
+    function speakText(text, force = false) {
+      if (!force && !state.ttsEnabled) return;
+      try {
+        if (typeof window.laesHoejt === 'function') {
+          window.laesHoejt(text);
+        } else if (typeof window.tal === 'function') {
+          window.tal(text);
+        } else if (typeof window.speak === 'function') {
+          window.speak(text);
+        } else if (typeof window.sig === 'function') {
+          window.sig(text);
+        } else if ('speechSynthesis' in window) {
+          // Hvis tale-fix.js blot patcher standard speechSynthesis i baggrunden
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'da-DK';
+          window.speechSynthesis.speak(utterance);
+        }
+      } catch (e) {}
+    }
+
+    function formatQuestionForSpeech(qStr) {
+      return qStr
+        .replace('+', 'plus')
+        .replace('−', 'minus')
+        .replace('-', 'minus')
+        .replace('×', 'gange')
+        .replace('÷', 'divideret med') + ' er lig med hvad?';
+    }
+
+    function speakCurrentQuestion() {
+      const current = state.roundQuestions[state.currentIndex];
+      if (!current) return;
+      speakText(formatQuestionForSpeech(current.q), true);
+    }
+
+    /* ============================================================================
+       4. HJÆLPEFUNKTIONER: FISHER-YATES SHUFFLE & SVARMULIGHEDER
+       ============================================================================ */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateChoices(correctAnswer) {
+      const wrongSet = new Set();
+      const offsets = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 10];
+
+      let safety = 0;
+      while (wrongSet.size < 3 && safety < 100) {
+        safety++;
+        const offset = offsets[Math.floor(Math.random() * offsets.length)];
+        const candidate = correctAnswer + offset;
+        if (candidate >= 0 && candidate !== correctAnswer) {
+          wrongSet.add(candidate);
+        }
+      }
+
+      // Fallback hvis der stadig mangler svarmuligheder
+      let fallbackVal = 1;
+      while (wrongSet.size < 3) {
+        if (fallbackVal !== correctAnswer) wrongSet.add(fallbackVal);
+        fallbackVal++;
+      }
+
+      const combined = shuffleArray([correctAnswer, ...Array.from(wrongSet)]);
+      return {
+        choices: combined,
+        correctIndex: combined.indexOf(correctAnswer)
+      };
+    }
+
+    /* ============================================================================
+       5. SPIL-FLOW & ANIMATIONER
+       ============================================================================ */
+    function startGame(mode) {
+      getAudioContext();
+      state.mode = mode;
+      state.currentIndex = 0;
+      state.goals = 0;
+      state.shotHistory = Array(10).fill(null);
+      state.isAnimating = false;
+
+      let pool = [];
+      if (mode === 'blandet') {
+        pool = [
+          ...QUESTION_BANK.plus,
+          ...QUESTION_BANK.minus,
+          ...QUESTION_BANK.gange,
+          ...QUESTION_BANK.dividere
+        ];
+      } else {
+        pool = QUESTION_BANK[mode];
+      }
+
+      state.roundQuestions = shuffleArray(pool).slice(0, 10);
+
+      // Opdater UI-visning
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('end-screen').classList.add('hidden');
+      const gameScreen = document.getElementById('game-screen');
+      gameScreen.classList.remove('hidden');
+      gameScreen.classList.add('flex');
+
+      const homeBtn = document.getElementById('home-btn');
+      homeBtn.classList.remove('hidden');
+      homeBtn.classList.add('inline-flex');
+
+      const badge = document.getElementById('mode-badge');
+      badge.textContent = MODE_META[mode].label;
+      badge.className = `px-3 py-1 rounded-xl font-extrabold text-sm ${MODE_META[mode].colorClass}`;
+
+      renderScoreboard();
+      loadCurrentShot();
+    }
+
+    function replaySameMode() {
+      startGame(state.mode);
+    }
+
+    function returnToMenu() {
+      stopSpeech();
+      stopConfetti();
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('flex');
+      document.getElementById('end-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+      const homeBtn = document.getElementById('home-btn');
+      homeBtn.classList.add('hidden');
+      homeBtn.classList.remove('inline-flex');
+    }
+
+    function renderScoreboard() {
+      document.getElementById('shot-number').textContent = Math.min(state.currentIndex + 1, 10);
+      document.getElementById('goals-count').textContent = state.goals;
+
+      const dotsContainer = document.getElementById('shot-dots');
+      dotsContainer.innerHTML = '';
+
+      state.shotHistory.forEach((status, idx) => {
+        const dot = document.createElement('span');
+        let classes = 'w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-xs font-extrabold transition-all ';
+        if (status === 'goal') {
+          classes += 'bg-emerald-500 text-white shadow-sm scale-105';
+          dot.textContent = '⚽';
+        } else if (status === 'miss') {
+          classes += 'bg-rose-500 text-white shadow-sm';
+          dot.textContent = '🧤';
+        } else if (idx === state.currentIndex) {
+          classes += 'bg-amber-300 text-slate-900 ring-2 ring-amber-500 scale-110';
+          dot.textContent = idx + 1;
+        } else {
+          classes += 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300';
+          dot.textContent = idx + 1;
+        }
+        dot.className = classes;
+        dotsContainer.appendChild(dot);
+      });
+    }
+
+    function resetPitchVisuals() {
+      const ball = document.getElementById('soccer-ball');
+      ball.classList.remove('rebound');
+      ball.style.left = '50%';
+      ball.style.top = '84%';
+      ball.style.transform = 'translate(-50%, -50%) scale(1) rotate(0deg)';
+
+      const keeper = document.getElementById('goalkeeper');
+      keeper.className = 'goalkeeper-wrapper goalkeeper-idle';
+      document.getElementById('keeper-mouth').setAttribute('d', 'M62,39 Q70,46 78,39');
+
+      const net = document.getElementById('goal-net');
+      net.classList.remove('net-shake');
+
+      const toast = document.getElementById('result-toast');
+      toast.classList.remove('visible');
+
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`target-${i}`);
+        btn.disabled = false;
+        btn.classList.remove('correct-highlight', 'wrong-highlight');
+      }
+    }
+
+    function loadCurrentShot() {
+      resetPitchVisuals();
+      renderScoreboard();
+
+      const item = state.roundQuestions[state.currentIndex];
+      document.getElementById('question-display').textContent = `${item.q} = ?`;
+
+      const { choices, correctIndex } = generateChoices(item.a);
+      state.currentChoices = choices;
+      state.correctChoiceIndex = correctIndex;
+
+      choices.forEach((val, idx) => {
+        const btn = document.getElementById(`target-${idx}`);
+        btn.textContent = val;
+      });
+
+      state.isAnimating = false;
+
+      // Læs regnestykket højt automatisk hvis slået til
+      setTimeout(() => {
+        if (!state.isAnimating && state.ttsEnabled) {
+          speakText(formatQuestionForSpeech(item.q));
+        }
+      }, 250);
+    }
+
+    function handleShot(chosenIndex) {
+      if (state.isAnimating) return;
+      state.isAnimating = true;
+
+      // Deaktiver alle 4 cirkler mens bolden flyver
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`target-${i}`).disabled = true;
+      }
+
+      const isCorrect = chosenIndex === state.correctChoiceIndex;
+      const chosenBtn = document.getElementById(`target-${chosenIndex}`);
+      const correctBtn = document.getElementById(`target-${state.correctChoiceIndex}`);
+      const stadium = document.getElementById('stadium');
+      const ball = document.getElementById('soccer-ball');
+      const keeper = document.getElementById('goalkeeper');
+
+      // Beregn mål-koordinat i procent i forhold til stadion-boksen
+      const stadiumRect = stadium.getBoundingClientRect();
+      const targetRect = chosenBtn.getBoundingClientRect();
+      const targetXPercent = ((targetRect.left + targetRect.width / 2 - stadiumRect.left) / stadiumRect.width) * 100;
+      const targetYPercent = ((targetRect.top + targetRect.height / 2 - stadiumRect.top) / stadiumRect.height) * 100;
+
+      const corners = ['tl', 'tr', 'bl', 'br'];
+      const chosenCorner = corners[chosenIndex];
+
+      playKickSound();
+
+      // Stop målmandens hoppe-animation før spring
+      keeper.classList.remove('goalkeeper-idle');
+
+      if (isCorrect) {
+        // RIGTIGT SVAR: Bolden flyver ind i hjørnet, målmanden kaster sig til den MODSATTE side
+        const oppositeMap = { tl: 'br', tr: 'bl', bl: 'tr', br: 'tl' };
+        const diveSide = oppositeMap[chosenCorner];
+
+        keeper.classList.add(`dive-${diveSide}`);
+        ball.style.left = `${targetXPercent}%`;
+        ball.style.top = `${targetYPercent}%`;
+        ball.style.transform = 'translate(-50%, -50%) scale(0.56) rotate(420deg)';
+
+        setTimeout(() => {
+          chosenBtn.classList.add('correct-highlight');
+          document.getElementById('goal-net').classList.add('net-shake');
+          document.getElementById('keeper-mouth').setAttribute('d', 'M63,43 Q70,36 77,43'); // Overrasket målmand
+
+          state.goals++;
+          state.shotHistory[state.currentIndex] = 'goal';
+          renderScoreboard();
+          playGoalSound();
+          launchConfetti(35);
+
+          showResultToast('MÅÅÅL! Fuldtræffer! ⚽🎉', 'bg-emerald-500 text-white');
+          speakText('Mål! Flot klaret!');
+        }, 460);
+
+        setTimeout(() => {
+          advanceToNextShot();
+        }, 2150);
+
+      } else {
+        // FORKERT SVAR: Målmanden kaster sig mod DEN SAMME cirkel og redder bolden!
+        keeper.classList.add(`dive-${chosenCorner}`);
+        ball.style.left = `${targetXPercent}%`;
+        ball.style.top = `${targetYPercent}%`;
+        ball.style.transform = 'translate(-50%, -50%) scale(0.58) rotate(360deg)';
+
+        setTimeout(() => {
+          chosenBtn.classList.add('wrong-highlight');
+          correctBtn.classList.add('correct-highlight');
+          playSaveSound();
+
+          state.shotHistory[state.currentIndex] = 'miss';
+          renderScoreboard();
+
+          // Bolden preller af målmandens handsker ud mod græsset
+          ball.classList.add('rebound');
+          const bounceX = chosenCorner.includes('l') ? targetXPercent - 12 : targetXPercent + 12;
+          ball.style.left = `${Math.max(8, Math.min(92, bounceX))}%`;
+          ball.style.top = '64%';
+          ball.style.transform = 'translate(-50%, -50%) scale(0.75) rotate(620deg)';
+
+          const correctVal = state.roundQuestions[state.currentIndex].a;
+          showResultToast(`Reddet! Svaret var ${correctVal} 🧤`, 'bg-rose-500 text-white');
+          speakText(`Åh nej, målmanden reddede den. Det rigtige svar var ${correctVal}.`);
+        }, 460);
+
+        setTimeout(() => {
+          advanceToNextShot();
+        }, 2650);
+      }
+    }
+
+    function showResultToast(text, colorClasses) {
+      const toast = document.getElementById('result-toast');
+      const box = document.getElementById('result-toast-box');
+      box.textContent = text;
+      box.className = `px-5 sm:px-7 py-2.5 sm:py-3 rounded-3xl font-display font-bold text-xl sm:text-3xl shadow-2xl border-4 border-white text-center ${colorClasses}`;
+      toast.classList.add('visible');
+    }
+
+    function advanceToNextShot() {
+      state.currentIndex++;
+      if (state.currentIndex < 10) {
+        loadCurrentShot();
+      } else {
+        showEndScreen();
+      }
+    }
+
+    function showEndScreen() {
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('flex');
+      document.getElementById('end-screen').classList.remove('hidden');
+
+      document.getElementById('final-score').textContent = state.goals;
+
+      const trophyEl = document.getElementById('trophy-emoji');
+      const titleEl = document.getElementById('end-title');
+      const msgEl = document.getElementById('end-message');
+
+      let title = '';
+      let msg = '';
+      let trophy = '🏆';
+
+      if (state.goals === 10) {
+        trophy = '🏆';
+        title = '10 ud af 10 – Verdensmester!';
+        msg = 'Utroligt! Du scorede på samtlige straffespark! Du er en ægte matematik-stjerne!';
+        launchConfetti(110);
+      } else if (state.goals >= 7) {
+        trophy = '🥇';
+        title = 'Kæmpe Fuldtræffer!';
+        msg = `Flot spillet! Du fik bolden i nettet ${state.goals} gange ud af 10!`;
+        launchConfetti(70);
+      } else if (state.goals >= 4) {
+        trophy = '🥈';
+        title = 'Godt kæmpet på banen!';
+        msg = `Du scorede ${state.goals} mål ud af 10. Prøv igen og se om du kan slå din rekord!`;
+        launchConfetti(30);
+      } else {
+        trophy = '⚽';
+        title = 'God træning!';
+        msg = `Du scorede ${state.goals} mål ud af 10. Målmanden var hurtig i dag – tag en runde mere!`;
+      }
+
+      trophyEl.textContent = trophy;
+      titleEl.textContent = title;
+      msgEl.textContent = msg;
+
+      // Render opsummerings-prikker
+      const endDots = document.getElementById('end-dots');
+      endDots.innerHTML = '';
+      state.shotHistory.forEach((status, i) => {
+        const badge = document.createElement('span');
+        badge.className = status === 'goal'
+          ? 'w-9 h-9 rounded-full bg-emerald-500 text-white font-bold flex items-center justify-center shadow'
+          : 'w-9 h-9 rounded-full bg-rose-500 text-white font-bold flex items-center justify-center shadow';
+        badge.textContent = status === 'goal' ? '⚽' : '🧤';
+        badge.title = `Skud ${i + 1}: ${status === 'goal' ? 'Mål' : 'Reddet'}`;
+        endDots.appendChild(badge);
+      });
+
+      playGoalSound();
+      speakText(`${title} Du scorede ${state.goals} mål ud af 10.`);
+    }
+
+    /* ============================================================================
+       6. TEMA-SKIFT (LIGHT/DARK), LYD & OPLÆSNING TOGGLES
+       ============================================================================ */
+    function toggleTheme() {
+      const htmlEl = document.documentElement;
+      const isDark = htmlEl.classList.toggle('dark');
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('theme-label').textContent = isDark ? 'Lyst tema' : 'Mørkt tema';
+    }
+
+    function toggleSfx() {
+      state.sfxEnabled = !state.sfxEnabled;
+      document.getElementById('sfx-icon').textContent = state.sfxEnabled ? '🔊' : '🔇';
+      if (state.sfxEnabled) playKickSound();
+    }
+
+    function toggleTts() {
+      state.ttsEnabled = !state.ttsEnabled;
+      document.getElementById('tts-icon').textContent = state.ttsEnabled ? '🗣️' : '🤐';
+      if (!state.ttsEnabled) {
+        stopSpeech();
+      } else {
+        speakText('Oplæsning slået til', true);
+      }
+    }
+
+    // Automatisk tilpasning til systemets tema ved opstart
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.classList.add('dark');
+      document.getElementById('theme-icon').textContent = '☀️';
+      document.getElementById('theme-label').textContent = 'Lyst tema';
+    }
+
+    /* ============================================================================
+       7. KONFETTI-PARTIKLER VED MÅL & SEJR
+       ============================================================================ */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfettiCanvas);
+    resizeConfettiCanvas();
+
+    function launchConfetti(count = 50) {
+      const colors = ['#22c55e', '#facc15', '#38bdf8', '#f43f5e', '#a855f7', '#fb923c'];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 120,
+          w: 8 + Math.random() * 8,
+          h: 6 + Math.random() * 6,
+          vx: (Math.random() - 0.5) * 5,
+          vy: 3 + Math.random() * 5,
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 10,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+      if (!confettiAnimId) {
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.rot * Math.PI) / 180);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        confettiCtx.restore();
+      });
+
+      confettiParticles = confettiParticles.filter((p) => p.y < confettiCanvas.height + 30);
+
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+      }
+    }
+
+    function stopConfetti() {
+      confettiParticles = [];
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+  </script>
+</body>
+</html>
