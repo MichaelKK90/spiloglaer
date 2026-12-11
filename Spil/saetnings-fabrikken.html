@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sætnings-fabrikken – Spil og Lær</title>
+  <style>
+    :root {
+      --bg: #eef4fb;
+      --surface: #ffffff;
+      --panel: #f8fafc;
+      --conveyor: #e2e8f0;
+      --conveyor-stripe: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #cbd5e1;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      --x-color: #2563eb;
+      --x-bg: rgba(37, 99, 235, 0.1);
+      --o-color: #e11d48;
+      --o-bg: rgba(225, 29, 72, 0.1);
+      --tri-color: #059669;
+      --tri-bg: rgba(5, 150, 105, 0.1);
+      --gold: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    [data-theme="dark"] {
+      --bg: #080e1c;
+      --surface: #131c31;
+      --panel: #0f172a;
+      --conveyor: #1e293b;
+      --conveyor-stripe: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --border: #2a3954;
+      --shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      --x-color: #60a5fa;
+      --x-bg: rgba(96, 165, 250, 0.15);
+      --o-color: #fb7185;
+      --o-bg: rgba(251, 113, 133, 0.15);
+      --tri-color: #34d399;
+      --tri-bg: rgba(52, 211, 153, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.08), transparent 35%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s, color 0.25s;
+      overflow-x: hidden;
+    }
+
+    /* Topbar */
+    header {
+      background-color: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-container {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .back-btn {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--bg);
+      border: 2px solid var(--border);
+      padding: 0.42rem 0.85rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .back-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+    }
+
+    .game-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tool-btn {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      color: var(--text);
+      padding: 0.42rem 0.8rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+
+    .tool-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+    }
+
+    .icon-only {
+      width: 40px;
+      height: 40px;
+      justify-content: center;
+      padding: 0;
+      font-size: 1.15rem;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1020px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .card-shell {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* =====================================================================
+       VELKOMSTSKÆRM
+       ===================================================================== */
+    .welcome-screen {
+      padding: 2rem 1.75rem;
+      text-align: center;
+    }
+
+    .factory-badge {
+      display: inline-block;
+      background: var(--x-bg);
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .welcome-screen h1 {
+      font-size: 2.2rem;
+      font-weight: 900;
+      margin-bottom: 0.6rem;
+    }
+
+    .welcome-screen .subtitle {
+      color: var(--text-muted);
+      font-size: 1.08rem;
+      max-width: 650px;
+      margin: 0 auto 1.6rem;
+      line-height: 1.5;
+    }
+
+    /* Snydeseddel-boks */
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+      max-width: 820px;
+      margin: 0 auto 1.8rem;
+      text-align: left;
+    }
+
+    .cheat-box {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 1rem;
+      position: relative;
+    }
+
+    .cheat-box.x-box { border-top: 5px solid var(--x-color); }
+    .cheat-box.o-box { border-top: 5px solid var(--o-color); }
+    .cheat-box.tri-box { border-top: 5px solid var(--tri-color); }
+
+    .cheat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.45rem;
+    }
+
+    .cheat-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .symbol-pill {
+      font-weight: 900;
+      font-size: 1.1rem;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .x-pill { background: var(--x-bg); color: var(--x-color); }
+    .o-pill { background: var(--o-bg); color: var(--o-color); }
+    .tri-pill { background: var(--tri-bg); color: var(--tri-color); }
+
+    .cheat-box p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.42;
+    }
+
+    .cheat-example {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Level-vælger */
+    .level-section-title {
+      font-weight: 800;
+      font-size: 1.1rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .level-btn {
+      background: var(--panel);
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      padding: 1.15rem 1rem;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .level-btn:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.15);
+    }
+
+    .level-tag {
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+
+    .level-name {
+      font-size: 1.18rem;
+      font-weight: 800;
+    }
+
+    .level-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.38;
+    }
+
+    /* =====================================================================
+       SPIL-SKÆRM (ORD-FABRIKKEN)
+       ===================================================================== */
+    .game-screen {
+      display: none;
+      flex-direction: column;
+    }
+
+    /* Status & Progress bar */
+    .hud-bar {
+      background: var(--panel);
+      border-bottom: 2px solid var(--border);
+      padding: 0.9rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .level-indicator {
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+    }
+
+    .stats-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .stat-chip {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .stat-chip.streak-hot {
+      border-color: var(--gold);
+      background: rgba(245, 158, 11, 0.15);
+      animation: pulseStreak 0.5s ease;
+    }
+
+    @keyframes pulseStreak {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Fabrikshal & Skabelon-slots */
+    .assembly-zone {
+      padding: 1.6rem 1.4rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .instruction-banner {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .slots-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      width: 100%;
+    }
+
+    .slot-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .slot-box {
+      width: 100%;
+      min-height: 92px;
+      background: var(--panel);
+      border: 3px dashed var(--border);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.65rem;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .slot-box:hover {
+      border-color: var(--primary);
+    }
+
+    .slot-box.selected-slot {
+      border-style: solid;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18);
+    }
+
+    .slot-box.filled {
+      border-style: solid;
+      background: var(--surface);
+      box-shadow: 0 5px 0 var(--border);
+    }
+
+    .slot-box.filled[data-role="x"] { border-color: var(--x-color); }
+    .slot-box.filled[data-role="o"] { border-color: var(--o-color); }
+    .slot-box.filled[data-role="tri"] { border-color: var(--tri-color); }
+
+    .slot-box.correct-slot {
+      border-color: var(--success) !important;
+      background: rgba(16, 185, 129, 0.14) !important;
+      box-shadow: 0 5px 0 var(--success) !important;
+    }
+
+    .slot-box.wrong-slot {
+      border-color: var(--danger) !important;
+      background: rgba(239, 68, 68, 0.14) !important;
+      box-shadow: 0 5px 0 var(--danger) !important;
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .slot-placeholder {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    .placed-word-text {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .remove-hint {
+      position: absolute;
+      top: 6px;
+      right: 9px;
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: var(--text-muted);
+      opacity: 0.65;
+    }
+
+    /* Grammatisk label & symbol under hvert slot */
+    .slot-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+      text-align: center;
+    }
+
+    .role-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .role-symbol {
+      font-size: 1.25rem;
+      font-weight: 900;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Feedback-boks */
+    .feedback-panel {
+      display: none;
+      width: 100%;
+      border-radius: 16px;
+      padding: 1rem 1.2rem;
+      border: 2px solid var(--border);
+      animation: popIn 0.25s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feedback-panel.success {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background: rgba(16, 185, 129, 0.14);
+      border-color: var(--success);
+    }
+
+    .feedback-panel.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.12);
+      border-color: var(--danger);
+    }
+
+    .feedback-title {
+      font-weight: 900;
+      font-size: 1.05rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .feedback-text {
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    /* Handlingsknapper */
+    .action-bar {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 4px 0 #1e40af;
+      padding: 0.8rem 1.8rem;
+      border-radius: 14px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s, background-color 0.15s;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 4px 0 #047857;
+      padding: 0.8rem 1.8rem;
+      border-radius: 14px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--panel);
+      color: var(--text);
+      border: 2px solid var(--border);
+      padding: 0.75rem 1.2rem;
+      border-radius: 14px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       SAMLEBÅND / ORDBANK
+       ===================================================================== */
+    .conveyor-section {
+      background: var(--conveyor);
+      border-top: 3px solid var(--border);
+      padding: 1.25rem 1.4rem 1.5rem;
+      position: relative;
+    }
+
+    .conveyor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.9rem;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+      min-height: 64px;
+    }
+
+    .word-chip {
+      background: var(--surface);
+      color: var(--text);
+      border: 2.5px solid var(--border);
+      box-shadow: 0 4px 0 var(--border);
+      border-radius: 14px;
+      padding: 0.55rem 0.95rem;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      transition: transform 0.12s, border-color 0.15s, opacity 0.15s;
+      user-select: none;
+    }
+
+    .word-chip:hover:not(.used) {
+      transform: translateY(-3px);
+      border-color: var(--primary);
+    }
+
+    .word-chip.used {
+      opacity: 0.28;
+      pointer-events: none;
+      transform: scale(0.95);
+      box-shadow: none;
+    }
+
+    .chip-tts {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .chip-tts:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* =====================================================================
+       SLUTSKÆRM
+       ===================================================================== */
+    .end-screen {
+      display: none;
+      padding: 2.25rem 1.75rem;
+      text-align: center;
+    }
+
+    .end-emoji {
+      font-size: 3.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .end-screen h2 {
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 0.4rem;
+    }
+
+    .end-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      max-width: 620px;
+      margin: 1.5rem auto 1.8rem;
+    }
+
+    .end-stat-card {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 1rem;
+    }
+
+    .end-stat-val {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .end-stat-lbl {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Modal til Snydeseddel undervejs */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      max-width: 760px;
+      width: 100%;
+      padding: 1.6rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Konfetti */
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -12px;
+      z-index: 300;
+      pointer-events: none;
+      border-radius: 2px;
+      animation: fallConfetti linear forwards;
+    }
+
+    @keyframes fallConfetti {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0.85;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .cheat-grid, .level-grid, .slots-container, .end-stats {
+        grid-template-columns: 1fr;
+      }
+      .slot-box { min-height: 70px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <div class="brand-group">
+        <a href="../index.html" class="back-btn">← Tilbage</a>
+        <div class="game-title">⚙️ Sætnings-fabrikken</div>
+      </div>
+
+      <div class="header-controls">
+        <button class="tool-btn" onclick="openCheatModal()">📘 Snydeseddel</button>
+        <button class="tool-btn icon-only" id="soundToggleBtn" onclick="toggleSound()" title="Slå lyd/oplæsning til eller fra">🔊</button>
+        <button class="tool-btn icon-only" id="themeToggleBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="card-shell">
+
+      <!-- =================================================================
+           1) VELKOMSTSKÆRM & SNYDESEDDEL
+           ================================================================= -->
+      <section class="welcome-screen" id="welcomeScreen">
+        <span class="factory-badge">Dansk Grammatik • 6. Klasse</span>
+        <h1>Velkommen til Sætnings-fabrikken!</h1>
+        <p class="subtitle">
+          Samlebåndet kører på højtryk! Din opgave er at samle 10 skøre, men grammatisk helt rigtige sætninger ud fra de tre kerneled – og undgå de grammatiske fælder på båndet.
+        </p>
+
+        <div class="cheat-grid">
+          <div class="cheat-box x-box">
+            <div class="cheat-header">
+              <span class="cheat-title">Grundled</span>
+              <span class="symbol-pill x-pill">x</span>
+            </div>
+            <p>Den eller det, der <strong>udfører</strong> handlingen. Spørg: <em>"Hvem eller hvad + udsagnsled?"</em></p>
+            <div class="cheat-example">Eks.: <u>En sur agurk</u> spiste...</div>
+          </div>
+
+          <div class="cheat-box o-box">
+            <div class="cheat-header">
+              <span class="cheat-title">Udsagnsled</span>
+              <span class="symbol-pill o-pill">o</span>
+            </div>
+            <p>Selve <strong>handlingen</strong> (udsagnsordet). Du kan sætte <em>"jeg"</em> eller <em>"at"</em> foran.</p>
+            <div class="cheat-example">Eks.: ...<u>spiste</u> / <u>har bygget</u>...</div>
+          </div>
+
+          <div class="cheat-box tri-box">
+            <div class="cheat-header">
+              <span class="cheat-title">Genstandsled</span>
+              <span class="symbol-pill tri-pill">△</span>
+            </div>
+            <p>Den eller det, som handlingen <strong>går ud over</strong>. Spørg: <em>"Hvem eller hvad + x + o?"</em></p>
+            <div class="cheat-example">Eks.: ...spiste <u>min lektiebog</u>.</div>
+          </div>
+        </div>
+
+        <div class="level-section-title">Vælg dit fabriks-level for at starte:</div>
+        <div class="level-grid">
+          <button class="level-btn" onclick="startGame(1)">
+            <span class="level-tag">Level 1 • Start</span>
+            <span class="level-name">Korte sætninger</span>
+            <span class="level-desc">Enkle grundled, udsagnsled og genstandsled med hurtigt tempo.</span>
+          </button>
+
+          <button class="level-btn" onclick="startGame(2)">
+            <span class="level-tag">Level 2 • Udvidet</span>
+            <span class="level-name">Tillægsord & fælder</span>
+            <span class="level-desc">Længere led med tillægsord og drilske løse ord på båndet.</span>
+          </button>
+
+          <button class="level-btn" onclick="startGame(3)">
+            <span class="level-tag">Level 3 • Mester</span>
+            <span class="level-name">Sammensatte udsagnsled</span>
+            <span class="level-desc">Udsagnsled med to verber (f.eks. "har slugt") og svære fælder.</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           2) SELVE SPILLET
+           ================================================================= -->
+      <section class="game-screen" id="gameScreen">
+        <div class="hud-bar">
+          <div class="hud-top">
+            <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+              <button class="tool-btn" onclick="returnToMenu()">☰ Skift level</button>
+              <span class="level-indicator" id="hudLevelLabel">Level 1</span>
+              <span class="level-indicator" id="hudProgressText">Sætning 1 / 10</span>
+            </div>
+
+            <div class="stats-badges">
+              <span class="stat-chip" id="streakChip">🔥 Streak: <span id="hudStreak">0</span></span>
+              <span class="stat-chip">⭐ Point: <span id="hudScore">0</span></span>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressBar"></div>
+          </div>
+        </div>
+
+        <div class="assembly-zone">
+          <div class="instruction-banner" id="instructionText">
+            Klik på ord-brikkerne på samlebåndet for at placere dem i de rigtige led:
+          </div>
+
+          <!-- De 3 grammatiske slots -->
+          <div class="slots-container">
+            <div class="slot-wrapper">
+              <div class="slot-box" id="slot-x" data-role="x" onclick="handleSlotClick('x')">
+                <span class="slot-placeholder">Klik for at vælge</span>
+              </div>
+              <div class="slot-label">
+                <span class="role-symbol x-pill">x</span>
+                <span class="role-name">Grundled</span>
+              </div>
+            </div>
+
+            <div class="slot-wrapper">
+              <div class="slot-box" id="slot-o" data-role="o" onclick="handleSlotClick('o')">
+                <span class="slot-placeholder">Klik for at vælge</span>
+              </div>
+              <div class="slot-label">
+                <span class="role-symbol o-pill">o</span>
+                <span class="role-name">Udsagnsled</span>
+              </div>
+            </div>
+
+            <div class="slot-wrapper">
+              <div class="slot-box" id="slot-tri" data-role="tri" onclick="handleSlotClick('tri')">
+                <span class="slot-placeholder">Klik for at vælge</span>
+              </div>
+              <div class="slot-label">
+                <span class="role-symbol tri-pill">△</span>
+                <span class="role-name">Genstandsled</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feedback-område -->
+          <div class="feedback-panel" id="feedbackPanel">
+            <div>
+              <div class="feedback-title" id="feedbackTitle"></div>
+              <div class="feedback-text" id="feedbackText"></div>
+            </div>
+            <button class="tool-btn" id="readSentenceBtn" onclick="speakCurrentSentence()">🔊 Hør sætningen</button>
+          </div>
+
+          <!-- Knapper -->
+          <div class="action-bar">
+            <button class="btn-secondary" id="clearBtn" onclick="clearSlots()">↺ Ryd slots</button>
+            <button class="btn-primary" id="checkBtn" onclick="checkSentence()" disabled>Tjek sætning ✓</button>
+            <button class="btn-success" id="nextBtn" onclick="nextSentence()" style="display:none;">Næste sætning ▶</button>
+          </div>
+        </div>
+
+        <!-- Samlebånd / Ordbank -->
+        <div class="conveyor-section">
+          <div class="conveyor-header">
+            <span>🏭 Samlebånd (Ordbank – pas på fælderne!)</span>
+            <span>Klik på 🔊 for oplæsning</span>
+          </div>
+          <div class="word-bank" id="wordBank"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           3) SLUTSKÆRM
+           ================================================================= -->
+      <section class="end-screen" id="endScreen">
+        <div class="end-emoji" id="endEmoji">🏆</div>
+        <h2 id="endTitle">Fabriks-skift gennemført!</h2>
+        <p class="subtitle" id="endSubtitle">Stærkt arbejde på samlebåndet!</p>
+
+        <div class="end-stats">
+          <div class="end-stat-card">
+            <div class="end-stat-val" id="finalScore">0</div>
+            <div class="end-stat-lbl">Samlet score</div>
+          </div>
+          <div class="end-stat-card">
+            <div class="end-stat-val" id="finalBestStreak">0</div>
+            <div class="end-stat-lbl">Bedste streak 🔥</div>
+          </div>
+          <div class="end-stat-card">
+            <div class="end-stat-val" id="finalAccuracy">100%</div>
+            <div class="end-stat-lbl">Rigtige i 1. forsøg</div>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button class="btn-primary" onclick="startGame(currentLevel)">🔄 Spil samme level igen</button>
+          <button class="btn-secondary" onclick="returnToMenu()">Vælg et andet level</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Snydeseddel Pop-up -->
+  <div class="modal-backdrop" id="cheatModal" onclick="if(event.target===this) closeCheatModal()">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h2 style="font-size:1.4rem; font-weight:900;">📘 Snydeseddel: De 3 kerneled</h2>
+        <button class="tool-btn" onclick="closeCheatModal()">✕ Luk</button>
+      </div>
+      <div class="cheat-grid" style="margin-bottom:0;">
+        <div class="cheat-box x-box">
+          <div class="cheat-header">
+            <span class="cheat-title">Grundled</span>
+            <span class="symbol-pill x-pill">x</span>
+          </div>
+          <p>Den eller det, der <strong>gør</strong> noget. Find først udsagnsleddet (o), og spørg: <em>"Hvem eller hvad + o?"</em></p>
+          <div class="cheat-example">Hvem spiste? → <u>En sur agurk</u></div>
+        </div>
+
+        <div class="cheat-box o-box">
+          <div class="cheat-header">
+            <span class="cheat-title">Udsagnsled</span>
+            <span class="symbol-pill o-pill">o</span>
+          </div>
+          <p>Selve <strong>handlingen</strong>. Test om du kan sætte <em>"jeg"</em> eller <em>"at"</em> foran ordet. Kan bestå af 1 eller 2 udsagnsord.</p>
+          <div class="cheat-example">Jeg <u>spiste</u> / Jeg <u>har bygget</u></div>
+        </div>
+
+        <div class="cheat-box tri-box">
+          <div class="cheat-header">
+            <span class="cheat-title">Genstandsled</span>
+            <span class="symbol-pill tri-pill">△</span>
+          </div>
+          <p>Den eller det, som handlingen <strong>rammer</strong>. Spørg: <em>"Hvem eller hvad + x + o?"</em></p>
+          <div class="cheat-example">Hvad spiste agurken? → <u>min lektiebog</u></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // SÆTNINGSDATABASE (36 SÆTNINGER – 12 PR. LEVEL)
+    // Understøtter både nutid og datid i Level 1 og 2 uden falske fejl
+    // =========================================================================
+    const SENTENCE_BANK = {
+      1: [
+        { x: "En sur agurk", o: ["spiste", "spiser"], tri: "min lektiebog", distractors: ["hurtigt", "lilla", "under"] },
+        { x: "Katten", o: ["fanger", "fangede"], tri: "rumvæsenet", distractors: ["blød", "under", "pludselig"] },
+        { x: "Min tandbørste", o: ["dansede", "danser"], tri: "ballet", distractors: ["vildt", "blå", "altid"] },
+        { x: "En træt hamster", o: ["kører", "kørte"], tri: "en racerbil", distractors: ["stærkt", "lille", "hurtig"] },
+        { x: "Skoleinspektøren", o: ["gemte", "gemmer"], tri: "kagefadet", distractors: ["hemmeligt", "sød", "bagved"] },
+        { x: "En flyvende sofa", o: ["ramte", "rammer"], tri: "månen", distractors: ["højt", "blød", "straks"] },
+        { x: "Bedstemor", o: ["bygger", "byggede"], tri: "en tidsmaskine", distractors: ["hurtigt", "gammel", "klog"] },
+        { x: "En fræk due", o: ["stjal", "stjæler"], tri: "madpakken", distractors: ["frækt", "grå", "nemt"] },
+        { x: "Min lillebror", o: ["kyssede", "kysser"], tri: "en regnorm", distractors: ["pludselig", "klam", "forsigtigt"] },
+        { x: "En kæmpe ost", o: ["rullede", "ruller"], tri: "fodbolden", distractors: ["rund", "lugtende", "langsomt"] },
+        { x: "Klovnen", o: ["tabte", "taber"], tri: "guldfisken", distractors: ["klodset", "våd", "straks"] },
+        { x: "En sulten sok", o: ["slugte", "sluger"], tri: "fjernbetjeningen", distractors: ["hullet", "straks", "grøn"] }
+      ],
+      2: [
+        { x: "Den grønne alien", o: ["slugte", "sluger"], tri: "tre kolde hotdogs", distractors: ["grønne", "kolde", "hurtigt", "under"] },
+        { x: "En meget forvirret pingvin", o: ["bestilte", "bestiller"], tri: "en gigantisk pizza", distractors: ["forvirret", "gigantisk", "gerne", "kold"] },
+        { x: "Min skøre matematiklærer", o: ["opfandt", "opfinder"], tri: "usynligt tyggegummi", distractors: ["skøre", "usynligt", "altid", "klog"] },
+        { x: "Den lille guldfisk", o: ["besejrede", "besejrer"], tri: "en farlig haj", distractors: ["farlig", "modigt", "lille", "vild"] },
+        { x: "Tre dansende skeletter", o: ["spillede", "spiller"], tri: "høj rockmusik", distractors: ["dansende", "højt", "uhyggelige", "glade"] },
+        { x: "En lilla flodhest", o: ["knuste", "knuser"], tri: "den gamle skateboard-rampe", distractors: ["lilla", "gamle", "nemt", "tung"] },
+        { x: "Den søvnige drage", o: ["ristede", "rister"], tri: "to hundrede skumfiduser", distractors: ["søvnige", "søde", "langsomt", "varm"] },
+        { x: "Vores nye støvsuger", o: ["angreb", "angriber"], tri: "naboens vilde puddelhund", distractors: ["vilde", "pludselig", "larmende", "hurtig"] },
+        { x: "Den modige gulerod", o: ["reddede", "redder"], tri: "hele frugtskålen", distractors: ["modige", "sprød", "straks", "orange"] },
+        { x: "Et usynligt spøgelse", o: ["tegnede", "tegner"], tri: "sjove overskæg", distractors: ["usynligt", "sjove", "hemmelig", "stille"] },
+        { x: "Den stærke myre", o: ["løftede", "løfter"], tri: "en hel skolebus", distractors: ["stærke", "gul", "nemt", "lille"] },
+        { x: "Min talende rygsæk", o: ["glemte", "glemmer"], tri: "alle mine penalhuse", distractors: ["talende", "tunge", "igen", "blå"] }
+      ],
+      3: [
+        { x: "Den trætte robot", o: ["har bygget"], tri: "en kæmpe pizza", distractors: ["bygget", "har", "trætte", "kæmpe", "hurtigt"] },
+        { x: "En rasende vandmelon", o: ["skal knuse"], tri: "det gamle fjernsyn", distractors: ["knuse", "skal", "rasende", "gamle", "snart"] },
+        { x: "Min hemmelige tvilling", o: ["kan løfte"], tri: "fire tunge elefanter", distractors: ["løfte", "kan", "hemmelige", "tunge", "nemt"] },
+        { x: "Den klodsede troldmand", o: ["har forvandlet"], tri: "rektors nye bil", distractors: ["forvandlet", "har", "klodsede", "nye", "pludselig"] },
+        { x: "To sultne pirater", o: ["vil finde"], tri: "den forsvundne slikskål", distractors: ["finde", "vil", "sultne", "forsvundne", "straks"] },
+        { x: "En genert kaktus", o: ["har krammet"], tri: "en stor ballon", distractors: ["krammet", "har", "genert", "stor", "forsigtigt"] },
+        { x: "Den flyvende blæksprutte", o: ["skal male"], tri: "hele gymnastiksalen", distractors: ["male", "skal", "flyvende", "blå", "snart"] },
+        { x: "Vores skøre nabo", o: ["har købt"], tri: "en tam krokodille", distractors: ["købt", "har", "skøre", "tam", "billigt"] },
+        { x: "Den lynhurtige snegl", o: ["har vundet"], tri: "det store cykelløb", distractors: ["vundet", "har", "lynhurtige", "store", "overlegent"] },
+        { x: "Et drilsk egern", o: ["vil gemme"], tri: "alle klassens computere", distractors: ["gemme", "vil", "drilsk", "dyre", "godt"] },
+        { x: "Den syngende brødrister", o: ["kan lave"], tri: "brændte pandekager", distractors: ["lave", "kan", "syngende", "brændte", "højt"] },
+        { x: "En modig bananflue", o: ["har skræmt"], tri: "den gigantiske kæmpe", distractors: ["skræmt", "har", "modig", "gigantiske", "voldsomt"] }
+      ]
+    };
+
+    const ROLE_META = {
+      x: {
+        name: "Grundled (x)",
+        tip: "Grundleddet (x) er den eller det, der udfører handlingen. Spørg: 'Hvem eller hvad + udsagnsled?'"
+      },
+      o: {
+        name: "Udsagnsled (o)",
+        tip: "Udsagnsleddet (o) er selve handlingen – det ord (eller de to ord), du kan sætte 'jeg' eller 'at' foran."
+      },
+      tri: {
+        name: "Genstandsled (△)",
+        tip: "Genstandsleddet (△) er den eller det, som handlingen går ud over. Spørg: 'Hvem eller hvad + grundled + udsagnsled?'"
+      }
+    };
+
+    // =========================================================================
+    // SPILTILSTAND
+    // =========================================================================
+    let currentLevel = 1;
+    let roundQueue = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let firstTryCount = 0;
+    let attemptedCurrent = false;
+    let roundLocked = false;
+    let selectedSlot = null; // 'x', 'o', eller 'tri'
+    let placedChips = { x: null, o: null, tri: null };
+    let currentChips = [];
+    let soundEnabled = true;
+    let availableVoices = [];
+
+    function loadVoices() {
+      if ('speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // START & NAVIGATION
+    // =========================================================================
+    function startGame(level) {
+      currentLevel = level;
+      roundQueue = shuffle(SENTENCE_BANK[level]).slice(0, 10);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      firstTryCount = 0;
+
+      document.getElementById('welcomeScreen').style.display = 'none';
+      document.getElementById('endScreen').style.display = 'none';
+      document.getElementById('gameScreen').style.display = 'flex';
+
+      const levelNames = {
+        1: "Level 1: Korte sætninger",
+        2: "Level 2: Tillægsord",
+        3: "Level 3: Sammensatte udsagnsled"
+      };
+      document.getElementById('hudLevelLabel').textContent = levelNames[level];
+
+      updateHud();
+      loadRound();
+    }
+
+    function returnToMenu() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('gameScreen').style.display = 'none';
+      document.getElementById('endScreen').style.display = 'none';
+      document.getElementById('welcomeScreen').style.display = 'block';
+    }
+
+    function updateHud() {
+      document.getElementById('hudProgressText').textContent = `Sætning ${Math.min(currentIndex + 1, 10)} / 10`;
+      document.getElementById('progressBar').style.width = `${((currentIndex + 1) / 10) * 100}%`;
+      document.getElementById('hudScore').textContent = score;
+      document.getElementById('hudStreak').textContent = streak;
+
+      const streakChip = document.getElementById('streakChip');
+      if (streak >= 3) {
+        streakChip.classList.add('streak-hot');
+      } else {
+        streakChip.classList.remove('streak-hot');
+      }
+    }
+
+    // =========================================================================
+    // OPBYG RUNDE & INTERAKTION
+    // =========================================================================
+    function loadRound() {
+      attemptedCurrent = false;
+      roundLocked = false;
+      selectedSlot = null;
+      placedChips = { x: null, o: null, tri: null };
+
+      const item = roundQueue[currentIndex];
+      const chosenVerb = Array.isArray(item.o)
+        ? item.o[Math.floor(Math.random() * item.o.length)]
+        : item.o;
+
+      const rawChips = [
+        { id: 'c-x', text: item.x, role: 'x' },
+        { id: 'c-o', text: chosenVerb, role: 'o' },
+        { id: 'c-tri', text: item.tri, role: 'tri' },
+        ...item.distractors.map((d, idx) => ({ id: `c-dist-${idx}`, text: d, role: 'distractor' }))
+      ];
+
+      currentChips = shuffle(rawChips);
+
+      const panel = document.getElementById('feedbackPanel');
+      panel.className = 'feedback-panel';
+      panel.style.display = 'none';
+
+      document.getElementById('checkBtn').style.display = 'inline-block';
+      document.getElementById('checkBtn').disabled = true;
+      document.getElementById('clearBtn').style.display = 'inline-block';
+      document.getElementById('nextBtn').style.display = 'none';
+
+      renderSlots();
+      renderWordBank();
+      updateHud();
+    }
+
+    function renderSlots() {
+      ['x', 'o', 'tri'].forEach(role => {
+        const box = document.getElementById(`slot-${role}`);
+        const chip = placedChips[role];
+
+        box.classList.remove('filled', 'selected-slot', 'correct-slot', 'wrong-slot');
+        if (selectedSlot === role && !roundLocked) {
+          box.classList.add('selected-slot');
+        }
+
+        if (chip) {
+          box.classList.add('filled');
+          box.innerHTML = `
+            <span class="remove-hint">✕</span>
+            <span class="placed-word-text">${chip.text}</span>
+          `;
+        } else {
+          box.innerHTML = `<span class="slot-placeholder">${selectedSlot === role ? 'Vælg et ord nedenfor...' : 'Tom plads'}</span>`;
+        }
+      });
+
+      const allFilled = placedChips.x && placedChips.o && placedChips.tri;
+      document.getElementById('checkBtn').disabled = !allFilled;
+    }
+
+    function renderWordBank() {
+      const bank = document.getElementById('wordBank');
+      bank.innerHTML = '';
+
+      const usedIds = new Set(
+        Object.values(placedChips).filter(Boolean).map(c => c.id)
+      );
+
+      currentChips.forEach(chip => {
+        const el = document.createElement('div');
+        el.className = 'word-chip' + (usedIds.has(chip.id) ? ' used' : '');
+
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = chip.text;
+
+        const ttsBtn = document.createElement('button');
+        ttsBtn.type = 'button';
+        ttsBtn.className = 'chip-tts';
+        ttsBtn.title = 'Læs ordet højt';
+        ttsBtn.textContent = '🔊';
+        ttsBtn.onclick = (e) => {
+          e.stopPropagation();
+          speakDanish(chip.text);
+        };
+
+        el.appendChild(labelSpan);
+        el.appendChild(ttsBtn);
+        el.onclick = () => handleChipClick(chip);
+
+        bank.appendChild(el);
+      });
+    }
+
+    function handleChipClick(chip) {
+      if (roundLocked) return;
+
+      let targetRole = selectedSlot;
+      if (!targetRole || placedChips[targetRole]) {
+        targetRole = ['x', 'o', 'tri'].find(r => !placedChips[r]);
+      }
+      if (!targetRole) return;
+
+      placedChips[targetRole] = chip;
+      selectedSlot = null;
+      playClickSound(480);
+
+      const panel = document.getElementById('feedbackPanel');
+      if (panel.classList.contains('error')) {
+        panel.style.display = 'none';
+      }
+
+      renderSlots();
+      renderWordBank();
+    }
+
+    function handleSlotClick(role) {
+      if (roundLocked) return;
+
+      if (placedChips[role]) {
+        placedChips[role] = null;
+        selectedSlot = role;
+        playClickSound(320);
+        const panel = document.getElementById('feedbackPanel');
+        if (panel.classList.contains('error')) {
+          panel.style.display = 'none';
+        }
+        renderSlots();
+        renderWordBank();
+      } else {
+        selectedSlot = (selectedSlot === role) ? null : role;
+        renderSlots();
+      }
+    }
+
+    function clearSlots() {
+      if (roundLocked) return;
+      placedChips = { x: null, o: null, tri: null };
+      selectedSlot = null;
+      document.getElementById('feedbackPanel').style.display = 'none';
+      renderSlots();
+      renderWordBank();
+    }
+
+    // =========================================================================
+    // TJEK SÆTNING & PÆDAGOGISK FEEDBACK
+    // =========================================================================
+    function checkSentence() {
+      if (roundLocked) return;
+      const item = roundQueue[currentIndex];
+      const validVerbs = Array.isArray(item.o) ? item.o : [item.o];
+
+      const isXCorrect = placedChips.x && placedChips.x.text === item.x;
+      const isOCorrect = placedChips.o && validVerbs.includes(placedChips.o.text);
+      const isTriCorrect = placedChips.tri && placedChips.tri.text === item.tri;
+
+      const slotResults = { x: isXCorrect, o: isOCorrect, tri: isTriCorrect };
+
+      ['x', 'o', 'tri'].forEach(role => {
+        const box = document.getElementById(`slot-${role}`);
+        box.classList.remove('correct-slot', 'wrong-slot', 'selected-slot');
+        box.classList.add(slotResults[role] ? 'correct-slot' : 'wrong-slot');
+      });
+
+      const panel = document.getElementById('feedbackPanel');
+      const titleEl = document.getElementById('feedbackTitle');
+      const textEl = document.getElementById('feedbackText');
+      const readBtn = document.getElementById('readSentenceBtn');
+
+      if (isXCorrect && isOCorrect && isTriCorrect) {
+        roundLocked = true;
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+        if (!attemptedCurrent) firstTryCount++;
+
+        const bonus = streak >= 3 ? 50 : 0;
+        const earned = 100 + bonus;
+        score += earned;
+        updateHud();
+
+        const fullSentence = `${placedChips.x.text} ${placedChips.o.text} ${placedChips.tri.text}.`;
+        panel.className = 'feedback-panel success';
+        panel.style.display = 'flex';
+        readBtn.style.display = 'inline-flex';
+        titleEl.textContent = bonus > 0
+          ? `🎉 Spot on! +${earned} point (inkl. +${bonus} streak-bonus!)`
+          : `🎉 Fuldstændig rigtigt! +${earned} point`;
+        textEl.textContent = `Sætning samlet: "${fullSentence}"`;
+
+        document.getElementById('checkBtn').style.display = 'none';
+        document.getElementById('clearBtn').style.display = 'none';
+        document.getElementById('nextBtn').style.display = 'inline-block';
+
+        playSuccessFanfare();
+        if (streak === 3 || streak === 5 || streak === 10) {
+          launchConfetti();
+        }
+        speakDanish(fullSentence);
+      } else {
+        attemptedCurrent = true;
+        streak = 0;
+        updateHud();
+        playErrorSound();
+
+        const wrongRoles = ['x', 'o', 'tri'].filter(r => !slotResults[r]);
+        const firstWrong = wrongRoles[0];
+        const hasDistractor = wrongRoles.some(r => placedChips[r].role === 'distractor');
+
+        panel.className = 'feedback-panel error';
+        panel.style.display = 'block';
+        readBtn.style.display = 'none';
+
+        titleEl.textContent = `Hov! ${wrongRoles.length === 1 ? 'Ét led driller' : `${wrongRoles.length} led driller`} – prøv igen:`;
+        textEl.textContent = hasDistractor
+          ? `Du har fået fat i en grammatisk fælde fra samlebåndet! ${ROLE_META[firstWrong].tip}`
+          : ROLE_META[firstWrong].tip;
+      }
+    }
+
+    function nextSentence() {
+      currentIndex++;
+      if (currentIndex >= 10) {
+        showEndScreen();
+      } else {
+        loadRound();
+      }
+    }
+
+    function showEndScreen() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('gameScreen').style.display = 'none';
+      document.getElementById('endScreen').style.display = 'block';
+
+      const pct = Math.round((firstTryCount / 10) * 100);
+      document.getElementById('finalScore').textContent = score;
+      document.getElementById('finalBestStreak').textContent = bestStreak;
+      document.getElementById('finalAccuracy').textContent = `${pct}%`;
+
+      if (pct >= 80) {
+        document.getElementById('endEmoji').textContent = '🏆';
+        document.getElementById('endTitle').textContent = 'Mester i Sætnings-fabrikken!';
+        document.getElementById('endSubtitle').textContent = 'Du har fuldstændig styr på Grundled (x), Udsagnsled (o) og Genstandsled (△)!';
+        launchConfetti();
+      } else if (pct >= 50) {
+        document.getElementById('endEmoji').textContent = '⚙️';
+        document.getElementById('endTitle').textContent = 'Godt kæmpet på fabrikken!';
+        document.getElementById('endSubtitle').textContent = 'Du er godt på vej – tag en runde mere og slå din egen rekord!';
+      } else {
+        document.getElementById('endEmoji').textContent = '🔧';
+        document.getElementById('endTitle').textContent = 'Fint træningsskift!';
+        document.getElementById('endSubtitle').textContent = 'Brug Snydesedlen undervejs og prøv igen – så sidder kerneleddene lige i skabet!';
+      }
+    }
+
+    // =========================================================================
+    // ROBUST OPLÆSNING (TEXT-TO-SPEECH) & LYDEFFEKTER
+    // =========================================================================
+    let activeUtterance = null;
+    function speakDanish(text) {
+      if (!soundEnabled || !('speechSynthesis' in window)) return;
+      const synth = window.speechSynthesis;
+
+      if (synth.paused) synth.resume();
+      synth.cancel();
+
+      setTimeout(() => {
+        if (synth.paused) synth.resume();
+        activeUtterance = new SpeechSynthesisUtterance(text);
+        activeUtterance.lang = 'da-DK';
+        activeUtterance.rate = 0.94;
+
+        if (availableVoices.length === 0) availableVoices = synth.getVoices();
+        const dkVoice = availableVoices.find(v => v.lang.toLowerCase().includes('da'));
+        if (dkVoice) activeUtterance.voice = dkVoice;
+
+        activeUtterance.onend = () => { activeUtterance = null; };
+        activeUtterance.onerror = () => { synth.cancel(); activeUtterance = null; };
+
+        synth.speak(activeUtterance);
+      }, 45);
+    }
+
+    function speakCurrentSentence() {
+      if (placedChips.x && placedChips.o && placedChips.tri) {
+        speakDanish(`${placedChips.x.text} ${placedChips.o.text} ${placedChips.tri.text}.`);
+      }
+    }
+
+    let sharedAudioCtx = null;
+    function getAudioCtx() {
+      if (!sharedAudioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) sharedAudioCtx = new AC();
+      }
+      if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      return sharedAudioCtx;
+    }
+
+    function playClickSound(freq) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.1);
+      } catch (e) {}
+    }
+
+    function playSuccessFanfare() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.11, ctx.currentTime + i * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.07 + 0.25);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.07);
+          osc.stop(ctx.currentTime + i * 0.07 + 0.27);
+        });
+      } catch (e) {}
+    }
+
+    function playErrorSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(210, ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(150, ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.22);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // KONFETTI, MODAL & TEMA
+    // =========================================================================
+    function launchConfetti() {
+      const colors = ['#2563eb', '#10b981', '#f59e0b', '#e11d48', '#8b5cf6'];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${1.4 + Math.random() * 1.4}s`;
+        piece.style.animationDelay = `${Math.random() * 0.25}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3200);
+      }
+    }
+
+    function openCheatModal() {
+      document.getElementById('cheatModal').style.display = 'flex';
+    }
+
+    function closeCheatModal() {
+      document.getElementById('cheatModal').style.display = 'none';
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+      if (!soundEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const btn = document.getElementById('themeToggleBtn');
+      const isDark = html.getAttribute('data-theme') === 'dark';
+
+      if (isDark) {
+        html.removeAttribute('data-theme');
+        btn.textContent = '🌙';
+        localStorage.setItem('theme', 'light');
+      } else {
+        html.setAttribute('data-theme', 'dark');
+        btn.textContent = '☀️';
+        localStorage.setItem('theme', 'dark');
+      }
+    }
+
+    (function initTheme() {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeToggleBtn').textContent = '☀️';
+      }
+    })();
+  </script>
+</body>
+</html>
