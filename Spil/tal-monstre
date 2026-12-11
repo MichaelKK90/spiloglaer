@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tal-monstre – Spil og Lær</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@600;700&family=Segoe+UI:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #eef4fb;
+      --surface: #ffffff;
+      --panel: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --gold: #facc15;
+      --success: #10b981;
+      --danger: #ef4444;
+      --border: #cbd5e1;
+      --shadow-card: 0 14px 30px rgba(15, 23, 42, 0.1);
+      --arena-bg: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 54%, #bbf7d0 55%, #4ade80 100%);
+    }
+
+    [data-theme="dark"] {
+      --bg: #070d19;
+      --surface: #131c31;
+      --panel: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --gold: #fde047;
+      --success: #10b981;
+      --danger: #f87171;
+      --border: #28354f;
+      --shadow-card: 0 18px 36px rgba(0, 0, 0, 0.5);
+      --arena-bg: linear-gradient(180deg, #091326 0%, #172554 54%, #064e3b 55%, #065f46 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    header {
+      background-color: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 0.75rem 1.4rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .nav-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      padding: 0.42rem 0.95rem;
+      border-radius: 12px;
+      transition: transform 0.15s;
+    }
+    .back-btn:hover { transform: translateY(-1px); border-color: var(--primary); }
+
+    .game-logo {
+      font-family: 'Bangers', 'Fredoka', cursive, sans-serif;
+      font-size: 1.95rem;
+      letter-spacing: 0.05em;
+      background: linear-gradient(180deg, #fef08a 10%, #f59e0b 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 0 #0f172a);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .folder-btn {
+      background: linear-gradient(180deg, #fde047, #eab308);
+      color: #0f172a;
+      border: 2px solid #854d0e;
+      box-shadow: 0 3px 0 #854d0e;
+      padding: 0.44rem 0.95rem;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: transform 0.12s;
+    }
+    .folder-btn:hover { transform: translateY(-2px); }
+
+    .icon-btn {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.15rem;
+    }
+
+    main {
+      max-width: 1020px;
+      width: 100%;
+      margin: 1.3rem auto;
+      padding: 0 1.2rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .shell {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-card);
+      border-radius: 24px;
+      overflow: hidden;
+    }
+
+    /* =====================================================================
+       KAMP-ARENA
+       ===================================================================== */
+    .top-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.8rem 1.3rem;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .pill-tag {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .boss-alert-pill {
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      color: #ffffff;
+      border-color: #7f1d1d;
+      animation: pulseBoss 1.2s infinite;
+    }
+
+    @keyframes pulseBoss {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .battle-arena {
+      position: relative;
+      min-height: 315px;
+      padding: 1.35rem;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      align-items: center;
+      gap: 1rem;
+      background: var(--arena-bg);
+      overflow: hidden;
+    }
+
+    .battle-arena.boss-arena {
+      background: linear-gradient(180deg, #2e1065 0%, #581c87 54%, #450a0a 55%, #7f1d1d 100%);
+    }
+
+    .arena-grid-floor {
+      position: absolute;
+      left: -15%;
+      right: -15%;
+      bottom: 0;
+      height: 46%;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.2) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(255,255,255,0.2) 2px, transparent 2px);
+      background-size: 46px 24px;
+      transform: perspective(260px) rotateX(55deg);
+      transform-origin: bottom center;
+      pointer-events: none;
+    }
+
+    .monster-hud {
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(8px);
+      color: #0f172a;
+      border: 2.5px solid #1e293b;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.18), 0 4px 0 #1e293b;
+      border-radius: 18px;
+      padding: 1rem 1.2rem;
+      position: relative;
+      z-index: 3;
+    }
+
+    [data-theme="dark"] .monster-hud {
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      border-color: #475569;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45), 0 4px 0 #020617;
+    }
+
+    .monster-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .monster-name {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    .element-badge {
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      padding: 0.22rem 0.7rem;
+      border-radius: 999px;
+      border: 1.5px solid rgba(0,0,0,0.25);
+      color: #0f172a;
+    }
+
+    .target-banner {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 0.6rem 0.9rem;
+      margin: 0.6rem 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .target-number-big {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .rule-callout {
+      background: linear-gradient(180deg, #fef08a, #facc15);
+      color: #0f172a;
+      border: 2px solid #854d0e;
+      box-shadow: 0 3px 0 #854d0e;
+      border-radius: 12px;
+      padding: 0.55rem 0.8rem;
+      font-weight: 800;
+      font-size: 0.9rem;
+      line-height: 1.38;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .mini-tts-btn {
+      background: #ffffff;
+      border: 1.5px solid #854d0e;
+      border-radius: 8px;
+      padding: 0.25rem 0.5rem;
+      cursor: pointer;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    /* Monster-scene */
+    .monster-stage {
+      position: relative;
+      height: 255px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .podium-shadow {
+      position: absolute;
+      bottom: 12px;
+      width: 210px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0.15) 60%, transparent 75%);
+      border: 3px solid rgba(255, 255, 255, 0.55);
+    }
+
+    .monster-sprite {
+      width: 225px;
+      height: 225px;
+      z-index: 3;
+      filter: drop-shadow(0 16px 18px rgba(15, 23, 42, 0.36));
+      animation: hoverMonster 2.7s ease-in-out infinite;
+      transition: transform 0.45s ease, opacity 0.45s ease;
+    }
+
+    @keyframes hoverMonster {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.02); }
+    }
+
+    .monster-sprite.fleeing {
+      animation: none;
+      transform: translateX(260px) rotate(25deg) scale(0.4);
+      opacity: 0;
+    }
+
+    .monster-sprite.captured {
+      animation: none;
+      transform: scale(0.05) rotate(540deg);
+      opacity: 0;
+    }
+
+    /* Fangekapsel */
+    .capture-orb {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      z-index: 5;
+      display: none;
+      filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.45));
+    }
+
+    .capture-orb.throw {
+      display: block;
+      animation: throwOrb 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes throwOrb {
+      0% { transform: translate(-180px, 110px) scale(0.5) rotate(0deg); }
+      55% { transform: translate(0px, -45px) scale(1.15) rotate(360deg); }
+      100% { transform: translate(0px, 25px) scale(1) rotate(540deg); }
+    }
+
+    .capture-orb.wobble {
+      display: block;
+      transform: translate(0px, 25px);
+      animation: wobbleOrb 1.2s ease-in-out forwards;
+    }
+
+    @keyframes wobbleOrb {
+      0%, 100% { transform: translate(0px, 25px) rotate(0deg); }
+      20% { transform: translate(-9px, 25px) rotate(-22deg); }
+      40% { transform: translate(9px, 25px) rotate(22deg); }
+      60% { transform: translate(-6px, 25px) rotate(-16deg); }
+      80% { transform: translate(6px, 25px) rotate(16deg); }
+    }
+
+    /* =====================================================================
+       TERNINGER & REGNEBYGGER
+       ===================================================================== */
+    .controls-deck {
+      background: var(--surface);
+      border-top: 2px solid var(--border);
+      padding: 1.25rem 1.4rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .dice-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+      width: 100%;
+    }
+
+    .dice-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .die-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      color: #0f172a;
+      border: 3px solid #1e293b;
+      box-shadow: 0 5px 0 #1e293b;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.12s, opacity 0.15s, box-shadow 0.12s;
+      user-select: none;
+    }
+
+    .die-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      background: linear-gradient(180deg, #fef08a, #facc15);
+    }
+
+    .die-btn:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #1e293b;
+    }
+
+    .die-btn.rolling {
+      animation: spinDie 0.38s ease;
+    }
+
+    @keyframes spinDie {
+      0% { transform: rotate(0deg) scale(0.85); }
+      50% { transform: rotate(180deg) scale(1.1); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    /* Regnestykke-display */
+    .equation-display-wrap {
+      width: 100%;
+      max-width: 680px;
+      background: var(--panel);
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      padding: 0.75rem 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      min-height: 64px;
+    }
+
+    .equation-tokens {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      flex-grow: 1;
+    }
+
+    .eq-placeholder {
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .token-pill {
+      padding: 0.2rem 0.6rem;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+    }
+
+    .token-pill.die-tok {
+      background: #fef9c3;
+      color: #0f172a;
+      border-color: #ca8a04;
+    }
+
+    .live-preview {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      padding-left: 0.5rem;
+      border-left: 2px solid var(--border);
+    }
+
+    /* Operator-knapper */
+    .operators-row {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .op-btn {
+      min-width: 54px;
+      height: 48px;
+      padding: 0 0.85rem;
+      border-radius: 14px;
+      background: var(--bg);
+      color: var(--text);
+      border: 2px solid var(--border);
+      box-shadow: 0 3px 0 var(--border);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .op-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .op-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .op-btn.boss-only {
+      background: rgba(139, 92, 246, 0.14);
+      border-color: #8b5cf6;
+      color: #7c3aed;
+    }
+    [data-theme="dark"] .op-btn.boss-only { color: #c4b5fd; }
+
+    /* Handlingsknapper */
+    .action-buttons {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 0.25rem;
+    }
+
+    .btn-throw {
+      background: linear-gradient(180deg, #10b981, #059669);
+      color: #ffffff;
+      border: 2px solid #047857;
+      box-shadow: 0 4px 0 #047857;
+      padding: 0.78rem 1.65rem;
+      border-radius: 14px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .btn-throw:hover:not(:disabled) { transform: translateY(-2px); }
+    .btn-throw:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+    .btn-reroll {
+      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+      color: #ffffff;
+      border: 2px solid #1e3a8a;
+      box-shadow: 0 4px 0 #1e3a8a;
+      padding: 0.78rem 1.35rem;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .btn-reroll:hover:not(:disabled) { transform: translateY(-2px); }
+    .btn-reroll:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+    .btn-roll-main {
+      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+      color: #ffffff;
+      border: 2px solid #1e3a8a;
+      box-shadow: 0 4px 0 #1e3a8a;
+      padding: 0.85rem 2rem;
+      border-radius: 16px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Feedback-besked */
+    .feedback-box {
+      display: none;
+      width: 100%;
+      max-width: 680px;
+      padding: 0.85rem 1.1rem;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      text-align: center;
+      border: 2px solid var(--border);
+    }
+
+    .feedback-box.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.15);
+      border-color: var(--success);
+      color: var(--text);
+    }
+
+    .feedback-box.fail {
+      display: block;
+      background: rgba(239, 68, 68, 0.14);
+      border-color: var(--danger);
+      color: var(--text);
+    }
+
+    /* =====================================================================
+       SAMLINGSMAPPE (MONSTER-BOG)
+       ===================================================================== */
+    .folder-view {
+      display: none;
+      flex-direction: column;
+    }
+
+    .folder-header {
+      padding: 1.15rem 1.4rem;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .legend-strip {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .folder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 1rem;
+      padding: 1.35rem;
+      background: var(--panel);
+    }
+
+    .monster-card {
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      padding: 1rem 0.8rem;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.06);
+    }
+
+    .monster-card.caught {
+      border-color: var(--success);
+    }
+
+    .monster-card.seen {
+      border-style: dashed;
+      border-color: #f59e0b;
+    }
+
+    .monster-card.seen svg {
+      filter: brightness(0) opacity(0.32);
+    }
+
+    .monster-card.unseen {
+      opacity: 0.65;
+    }
+
+    .monster-card.unseen svg {
+      filter: brightness(0) opacity(0.14);
+    }
+
+    .card-num {
+      position: absolute;
+      top: 9px;
+      left: 11px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      display: inline-block;
+      margin-top: 0.35rem;
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+    }
+    .st-caught { background: rgba(16, 185, 129, 0.18); color: #059669; }
+    .st-seen { background: rgba(245, 158, 11, 0.2); color: #b45309; }
+    .st-unseen { background: var(--bg); color: var(--text-muted); }
+
+    /* =====================================================================
+       SEJRSSKÆRM (BOSSEN FANGES)
+       ===================================================================== */
+    .victory-screen {
+      display: none;
+      padding: 2.4rem 1.5rem;
+      text-align: center;
+    }
+
+    .victory-screen h1 {
+      font-family: 'Bangers', cursive, sans-serif;
+      font-size: 2.6rem;
+      letter-spacing: 0.04em;
+      background: linear-gradient(180deg, #fef08a, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 0 #0f172a);
+      margin-bottom: 0.5rem;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -12px;
+      z-index: 300;
+      pointer-events: none;
+      border-radius: 2px;
+      animation: fallConfetti linear forwards;
+    }
+
+    @keyframes fallConfetti {
+      to { transform: translateY(105vh) rotate(720deg); opacity: 0.85; }
+    }
+
+    @media (max-width: 740px) {
+      .battle-arena { grid-template-columns: 1fr; }
+      .monster-stage { height: 215px; }
+      .die-btn { width: 54px; height: 54px; font-size: 1.55rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="../index.html" class="back-btn">← Tilbage</a>
+      <div class="game-logo">⚡ TAL-MONSTRE</div>
+      <div class="header-actions">
+        <button class="folder-btn" onclick="toggleFolderView()">
+          📁 Samlingsmappe (<span id="caughtCounterPill">0/11</span>)
+        </button>
+        <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="Lyd til/fra">🔊</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1) KAMP- OG FANGSTSKÆRM -->
+    <section class="shell" id="battleView">
+      <div class="top-status-bar">
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
+          <span class="pill-tag" id="progressStatus">🎯 Fanget: 0 af 10 monstre</span>
+          <span class="pill-tag boss-alert-pill" id="bossModePill" style="display:none;">👑 BOSS-KAMP!</span>
+        </div>
+        <div style="display:flex; gap:0.6rem;">
+          <span class="pill-tag">🎲 Kast: <span id="rollsCountStat">0</span></span>
+        </div>
+      </div>
+
+      <div class="battle-arena" id="battleArena">
+        <div class="arena-grid-floor"></div>
+
+        <div class="monster-hud">
+          <div class="monster-header">
+            <span class="monster-name" id="monsterName">#01 Flamling</span>
+            <span class="element-badge" id="monsterElement">Ild</span>
+          </div>
+
+          <div class="target-banner">
+            <span style="font-weight:800; font-size:0.95rem;">Tal på maven:</span>
+            <span class="target-number-big" id="bellyTargetNumber">24</span>
+          </div>
+
+          <div class="rule-callout">
+            <span id="ruleInstructionText">
+              Slå med de 4 terninger og brug <strong>mindst 3</strong> med <strong>+, − eller ·</strong> for at ramme tallet!
+            </span>
+            <button class="mini-tts-btn" onclick="speakRule()" title="Læs reglen højt">🔊</button>
+          </div>
+        </div>
+
+        <div class="monster-stage">
+          <div class="podium-shadow"></div>
+          <div class="monster-sprite" id="monsterSprite"></div>
+
+          <!-- 3D Fangekugle -->
+          <svg class="capture-orb" id="captureOrb" viewBox="0 0 100 100">
+            <defs>
+              <radialGradient id="orbTop" cx="35%" cy="28%" r="68%">
+                <stop offset="0%" stop-color="#fca5a5"/>
+                <stop offset="40%" stop-color="#ef4444"/>
+                <stop offset="100%" stop-color="#7f1d1d"/>
+              </radialGradient>
+              <radialGradient id="orbBot" cx="38%" cy="35%" r="70%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="70%" stop-color="#e2e8f0"/>
+                <stop offset="100%" stop-color="#94a3b8"/>
+              </radialGradient>
+            </defs>
+            <circle cx="50" cy="50" r="45" fill="url(#orbBot)" stroke="#1e293b" stroke-width="5"/>
+            <path d="M 5 50 A 45 45 0 0 1 95 50 Z" fill="url(#orbTop)" stroke="#1e293b" stroke-width="5"/>
+            <rect x="5" y="45" width="90" height="10" fill="#1e293b"/>
+            <circle cx="50" cy="50" r="16" fill="#e2e8f0" stroke="#1e293b" stroke-width="5"/>
+            <circle cx="50" cy="50" r="8" fill="#38bdf8"/>
+            <ellipse cx="34" cy="24" rx="11" ry="6" transform="rotate(-28 34 24)" fill="#ffffff" opacity="0.65"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="controls-deck">
+        <!-- Trin 1: Slå terninger -->
+        <div id="rollPromptArea" style="text-align:center;">
+          <button class="btn-roll-main" id="rollDiceBtn" onclick="rollDice()">🎲 Slå med 4 terninger</button>
+        </div>
+
+        <!-- Trin 2: Terninger & Regnestykke -->
+        <div id="builderArea" style="display:none; width:100%; flex-direction:column; align-items:center; gap:0.9rem;">
+          <div class="dice-section">
+            <div style="font-size:0.85rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">
+              Klik på terningerne for at sætte dem i dit regnestykke (<span id="diceRequirementLabel">mindst 3 terninger</span>):
+            </div>
+            <div class="dice-row" id="diceRow"></div>
+          </div>
+
+          <div class="equation-display-wrap">
+            <div class="equation-tokens" id="equationTokens">
+              <span class="eq-placeholder">Klik på en terning for at starte...</span>
+            </div>
+            <div class="live-preview" id="liveResultPreview">= ?</div>
+          </div>
+
+          <div class="operators-row" id="operatorsRow">
+            <button class="op-btn" onclick="addOperator('+')">+</button>
+            <button class="op-btn" onclick="addOperator('-')">−</button>
+            <button class="op-btn" onclick="addOperator('*')">·</button>
+            <button class="op-btn boss-only" id="opDivBtn" onclick="addOperator('/')" style="display:none;">÷</button>
+            <button class="op-btn boss-only" id="opOpenParenBtn" onclick="addParen('(')" style="display:none;">(</button>
+            <button class="op-btn boss-only" id="opCloseParenBtn" onclick="addParen(')')" style="display:none;">)</button>
+            <button class="op-btn" onclick="undoLastToken()" title="Fortryd sidste">⌫</button>
+            <button class="op-btn" onclick="clearEquation()" title="Ryd regnestykke">↺</button>
+          </div>
+
+          <div class="feedback-box" id="feedbackBox"></div>
+
+          <div class="action-buttons">
+            <button class="btn-throw" id="throwOrbBtn" onclick="attemptCapture()" disabled>🔴 Kast fangekugle!</button>
+            <button class="btn-reroll" id="rerollBtn" onclick="rollDice()">🎲 Slå igen med terningerne</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2) SAMLINGSMAPPE -->
+    <section class="shell folder-view" id="folderView">
+      <div class="folder-header">
+        <div>
+          <h2 style="font-family:'Fredoka',sans-serif; font-size:1.55rem;">📁 Din Samlingsmappe</h2>
+          <div class="legend-strip" style="margin-top:0.35rem;">
+            <span style="color:#059669;">● Fanget (<span id="statCaughtCount">0</span>)</span>
+            <span style="color:#b45309;">● Mødt (<span id="statSeenCount">0</span>)</span>
+            <span style="color:var(--text-muted);">● Mangler at møde (<span id="statUnseenCount">11</span>)</span>
+          </div>
+        </div>
+        <button class="folder-btn" onclick="toggleFolderView()">⚔️ Tilbage til jagten</button>
+      </div>
+      <div class="folder-grid" id="folderGrid"></div>
+    </section>
+
+    <!-- 3) SEJRSSKÆRM -->
+    <section class="shell victory-screen" id="victoryScreen">
+      <div style="font-size:4rem; margin-bottom:0.5rem;">🏆👑</div>
+      <h1>TILLYKKE! DU HAR FANGET ALLE MONSTRENE!</h1>
+      <p style="font-size:1.1rem; color:var(--text-muted); max-width:560px; margin:0.5rem auto 1.5rem;">
+        Du har fanget alle 10 vilde tal-monstre og besejret selveste <strong>Giga-Zaur</strong> med 6 terninger og 3-cifret hovedregning!
+      </p>
+      <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+        <button class="folder-btn" onclick="toggleFolderView()">📁 Se din fulde Samlingsmappe</button>
+        <button class="btn-roll-main" onclick="resetEntireGame()">🔄 Start et nyt spil</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 10 MONSTRE + 1 BOSS-MONSTER (MED MAVE-DISPLAY TIL TALLET)
+    // =========================================================================
+    function make3DDefs(id, light, mid, dark) {
+      return `
+        <defs>
+          <radialGradient id="mgrad-${id}" cx="35%" cy="28%" r="70%">
+            <stop offset="0%" stop-color="${light}"/>
+            <stop offset="48%" stop-color="${mid}"/>
+            <stop offset="92%" stop-color="${dark}"/>
+            <stop offset="100%" stop-color="#0f172a" stop-opacity="0.8"/>
+          </radialGradient>
+        </defs>
+      `;
+    }
+
+    function renderMonsterSVG(monster, bellyText) {
+      const id = monster.id;
+      const d = make3DDefs(id, monster.light, monster.mid, monster.dark);
+      const bellyPlate = `
+        <ellipse cx="80" cy="108" rx="30" ry="22" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+        <text x="80" y="115" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700"
+              font-size="${String(bellyText).length >= 3 ? '17' : '21'}" fill="#0f172a">${bellyText}</text>
+      `;
+
+      const shapes = {
+        1: `<polygon points="46,56 32,16 70,44" fill="url(#mgrad-1)" stroke="#1e293b" stroke-width="2.5"/>
+            <polygon points="114,56 128,16 90,44" fill="url(#mgrad-1)" stroke="#1e293b" stroke-width="2.5"/>
+            <circle cx="80" cy="92" r="48" fill="url(#mgrad-1)" stroke="#1e293b" stroke-width="2.5"/>`,
+        2: `<path d="M80 14 Q98 38 80 46 Q62 38 80 14 Z" fill="url(#mgrad-2)" stroke="#1e293b" stroke-width="2.5"/>
+            <circle cx="80" cy="92" r="48" fill="url(#mgrad-2)" stroke="#1e293b" stroke-width="2.5"/>`,
+        3: `<path d="M80 44 C80 12, 126 12, 122 36 C118 50, 88 47, 80 44 Z" fill="url(#mgrad-3)" stroke="#1e293b" stroke-width="2.5"/>
+            <rect x="34" y="46" width="92" height="92" rx="44" fill="url(#mgrad-3)" stroke="#1e293b" stroke-width="2.5"/>`,
+        4: `<polygon points="44,54 22,14 68,44" fill="url(#mgrad-4)" stroke="#1e293b" stroke-width="2.5"/>
+            <polygon points="116,54 138,14 92,44" fill="url(#mgrad-4)" stroke="#1e293b" stroke-width="2.5"/>
+            <circle cx="80" cy="92" r="48" fill="url(#mgrad-4)" stroke="#1e293b" stroke-width="2.5"/>`,
+        5: `<polygon points="48,38 112,38 136,84 118,138 42,138 24,84" fill="url(#mgrad-5)" stroke="#1e293b" stroke-width="2.5"/>`,
+        6: `<path d="M36 86 Q6 56 22 38 Q50 52 56 78" fill="url(#mgrad-6)" stroke="#1e293b" stroke-width="2.5"/>
+            <path d="M124 86 Q154 56 138 38 Q110 52 104 78" fill="url(#mgrad-6)" stroke="#1e293b" stroke-width="2.5"/>
+            <circle cx="80" cy="92" r="46" fill="url(#mgrad-6)" stroke="#1e293b" stroke-width="2.5"/>`,
+        7: `<polygon points="80,10 96,46 64,46" fill="#22d3ee" stroke="#1e293b" stroke-width="2.5"/>
+            <circle cx="80" cy="94" r="47" fill="url(#mgrad-7)" stroke="#1e293b" stroke-width="2.5"/>`,
+        8: `<path d="M34 134 L34 80 A46 46 0 0 1 126 80 L126 134 L108 120 L90 136 L70 120 L52 136 Z" fill="url(#mgrad-8)" stroke="#1e293b" stroke-width="2.5"/>`,
+        9: `<ellipse cx="80" cy="94" rx="52" ry="44" fill="url(#mgrad-9)" stroke="#1e293b" stroke-width="2.5"/>
+            <circle cx="58" cy="48" r="14" fill="#f43f5e" stroke="#1e293b" stroke-width="2"/>
+            <circle cx="102" cy="48" r="14" fill="#facc15" stroke="#1e293b" stroke-width="2"/>`,
+        10: `<polygon points="44,54 28,16 70,44" fill="url(#mgrad-10)" stroke="#1e293b" stroke-width="2.5"/>
+             <polygon points="116,54 132,16 90,44" fill="url(#mgrad-10)" stroke="#1e293b" stroke-width="2.5"/>
+             <circle cx="80" cy="92" r="48" fill="url(#mgrad-10)" stroke="#1e293b" stroke-width="2.5"/>`,
+        11: `<polygon points="32,74 6,36 46,56" fill="#facc15" stroke="#1e293b" stroke-width="2.5"/>
+             <polygon points="128,74 154,36 114,56" fill="#facc15" stroke="#1e293b" stroke-width="2.5"/>
+             <polygon points="55,34 66,10 76,32" fill="#fde047" stroke="#1e293b" stroke-width="2"/>
+             <polygon points="84,32 94,10 105,34" fill="#fde047" stroke="#1e293b" stroke-width="2"/>
+             <polygon points="80,24 126,64 114,138 46,138 34,64" fill="url(#mgrad-11)" stroke="#1e293b" stroke-width="3"/>`
+      };
+
+      const eyes = id === 11
+        ? `<circle cx="64" cy="68" r="10" fill="#fef08a"/><circle cx="64" cy="68" r="5" fill="#dc2626"/>
+           <circle cx="96" cy="68" r="10" fill="#fef08a"/><circle cx="96" cy="68" r="5" fill="#dc2626"/>`
+        : `<circle cx="64" cy="68" r="8.5" fill="#0f172a"/><circle cx="67" cy="65" r="3" fill="#ffffff"/>
+           <circle cx="96" cy="68" r="8.5" fill="#0f172a"/><circle cx="99" cy="65" r="3" fill="#ffffff"/>`;
+
+      return `<svg viewBox="0 0 160 155">${d}${shapes[id]}${eyes}${bellyPlate}</svg>`;
+    }
+
+    const MONSTERS = [
+      { id: 1, name: "Flamling", element: "Ild", badgeColor: "#fca5a5", light: "#fed7aa", mid: "#f97316", dark: "#9a3412", isBoss: false },
+      { id: 2, name: "Plaskus", element: "Vand", badgeColor: "#7dd3fc", light: "#bae6fd", mid: "#0ea5e9", dark: "#075985", isBoss: false },
+      { id: 3, name: "Bladpus", element: "Skov", badgeColor: "#86efac", light: "#bbf7d0", mid: "#22c55e", dark: "#14532d", isBoss: false },
+      { id: 4, name: "Zappik", element: "Lyn", badgeColor: "#fef08a", light: "#fef9c3", mid: "#facc15", dark: "#a16207", isBoss: false },
+      { id: 5, name: "Klipper", element: "Jord", badgeColor: "#d6d3d1", light: "#f5f5f4", mid: "#a8a29e", dark: "#44403c", isBoss: false },
+      { id: 6, name: "Skyvinge", element: "Luft", badgeColor: "#e0e7ff", light: "#eef2ff", mid: "#818cf8", dark: "#312e81", isBoss: false },
+      { id: 7, name: "Krystallo", element: "Krystal", badgeColor: "#f5d0fe", light: "#fae8ff", mid: "#d946ef", dark: "#701a75", isBoss: false },
+      { id: 8, name: "Skyggesnus", element: "Skygge", badgeColor: "#cbd5e1", light: "#c7d2fe", mid: "#4f46e5", dark: "#1e1b4b", isBoss: false },
+      { id: 9, name: "Bærbulder", element: "Skov", badgeColor: "#bbf7d0", light: "#dcfce7", mid: "#16a34a", dark: "#14532d", isBoss: false },
+      { id: 10, name: "Månekat", element: "Måne", badgeColor: "#ddd6fe", light: "#ede9fe", mid: "#7c3aed", dark: "#3b0764", isBoss: false },
+      { id: 11, name: "BOSS: Giga-Zaur", element: "Mester-Boss", badgeColor: "#fde047", light: "#fca5a5", mid: "#dc2626", dark: "#450a0a", isBoss: true }
+    ];
+
+    // =========================================================================
+    // SPILTILSTAND
+    // =========================================================================
+    let monsterStatus = {};
+    MONSTERS.forEach(m => monsterStatus[m.id] = 'unseen');
+
+    let activeMonster = null;
+    let targetNumber = 0;
+    let diceValues = [];
+    let tokens = [];
+    let totalRolls = 0;
+    let soundEnabled = true;
+    let isBusy = false;
+    let availableVoices = [];
+
+    function loadVoices() {
+      if ('speechSynthesis' in window) availableVoices = window.speechSynthesis.getVoices();
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    // =========================================================================
+    // SPAWN MONSTER & MÅLTAL
+    // =========================================================================
+    function spawnNextMonster() {
+      isBusy = false;
+      tokens = [];
+      diceValues = [];
+
+      const regularMonsters = MONSTERS.filter(m => !m.isBoss);
+      const uncaughtRegular = regularMonsters.filter(m => monsterStatus[m.id] !== 'caught');
+
+      if (uncaughtRegular.length > 0) {
+        activeMonster = uncaughtRegular[Math.floor(Math.random() * uncaughtRegular.length)];
+        // Lavere tal mellem 5 og 40 for de 10 almindelige monstre
+        targetNumber = Math.floor(Math.random() * 36) + 5;
+      } else {
+        activeMonster = MONSTERS.find(m => m.isBoss);
+        // 3-cifret tal (100 - 999) for bossen
+        targetNumber = Math.floor(Math.random() * 900) + 100;
+      }
+
+      if (monsterStatus[activeMonster.id] === 'unseen') {
+        monsterStatus[activeMonster.id] = 'seen';
+      }
+
+      updateHeaderAndArena();
+    }
+
+    function updateHeaderAndArena() {
+      const regularCaught = MONSTERS.filter(m => !m.isBoss && monsterStatus[m.id] === 'caught').length;
+      const totalCaught = MONSTERS.filter(m => monsterStatus[m.id] === 'caught').length;
+
+      document.getElementById('caughtCounterPill').textContent = `${totalCaught}/11`;
+      document.getElementById('rollsCountStat').textContent = totalRolls;
+
+      const arena = document.getElementById('battleArena');
+      const bossPill = document.getElementById('bossModePill');
+
+      if (activeMonster.isBoss) {
+        arena.classList.add('boss-arena');
+        bossPill.style.display = 'inline-flex';
+        document.getElementById('progressStatus').textContent = `👑 Alle 10 monstre fanget! Fang Bossen!`;
+        document.getElementById('rollDiceBtn').textContent = `🎲 Slå med 6 terninger`;
+        document.getElementById('diceRequirementLabel').textContent = `mindst 3 af de 6 terninger`;
+        document.getElementById('ruleInstructionText').innerHTML =
+          `BOSS-KAMP! Slå med <strong>6 terninger</strong> og brug <strong>mindst 3</strong> med <strong>+, −, ·, ÷</strong> og <strong>( )</strong> for at ramme det 3-cifrede tal!`;
+        document.getElementById('opDivBtn').style.display = 'inline-block';
+        document.getElementById('opOpenParenBtn').style.display = 'inline-block';
+        document.getElementById('opCloseParenBtn').style.display = 'inline-block';
+      } else {
+        arena.classList.remove('boss-arena');
+        bossPill.style.display = 'none';
+        document.getElementById('progressStatus').textContent = `🎯 Fanget: ${regularCaught} af 10 monstre`;
+        document.getElementById('rollDiceBtn').textContent = `🎲 Slå med 4 terninger`;
+        document.getElementById('diceRequirementLabel').textContent = `mindst 3 af de 4 terninger`;
+        document.getElementById('ruleInstructionText').innerHTML =
+          `Slå med <strong>4 terninger</strong> og brug <strong>mindst 3</strong> med <strong>+, − eller ·</strong> for at ramme tallet på maven!`;
+        document.getElementById('opDivBtn').style.display = 'none';
+        document.getElementById('opOpenParenBtn').style.display = 'none';
+        document.getElementById('opCloseParenBtn').style.display = 'none';
+      }
+
+      const numLabel = activeMonster.isBoss ? 'BOSS' : `#${String(activeMonster.id).padStart(2, '0')}`;
+      document.getElementById('monsterName').textContent = `${numLabel} ${activeMonster.name}`;
+      const elBadge = document.getElementById('monsterElement');
+      elBadge.textContent = activeMonster.element;
+      elBadge.style.backgroundColor = activeMonster.badgeColor;
+
+      document.getElementById('bellyTargetNumber').textContent = targetNumber;
+
+      const sprite = document.getElementById('monsterSprite');
+      sprite.className = 'monster-sprite';
+      sprite.innerHTML = renderMonsterSVG(activeMonster, targetNumber);
+
+      const orb = document.getElementById('captureOrb');
+      orb.className = 'capture-orb';
+
+      document.getElementById('rollPromptArea').style.display = 'block';
+      document.getElementById('builderArea').style.display = 'none';
+      document.getElementById('feedbackBox').style.display = 'none';
+    }
+
+    // =========================================================================
+    // TERNINGEKAST & REGNEBYGGER
+    // =========================================================================
+    function rollDice() {
+      if (isBusy) return;
+      totalRolls++;
+      document.getElementById('rollsCountStat').textContent = totalRolls;
+
+      const numDice = activeMonster.isBoss ? 6 : 4;
+      diceValues = Array.from({ length: numDice }, () => Math.floor(Math.random() * 6) + 1);
+      tokens = [];
+
+      document.getElementById('rollPromptArea').style.display = 'none';
+      document.getElementById('builderArea').style.display = 'flex';
+      document.getElementById('feedbackBox').style.display = 'none';
+
+      playDiceSound();
+      renderDiceRow(true);
+      renderEquation();
+    }
+
+    function renderDiceRow(animate = false) {
+      const row = document.getElementById('diceRow');
+      row.innerHTML = '';
+
+      const usedDieIndices = new Set(
+        tokens.filter(t => t.type === 'die').map(t => t.dieIndex)
+      );
+
+      diceValues.forEach((val, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'die-btn' + (animate ? ' rolling' : '');
+        btn.textContent = val;
+        btn.disabled = usedDieIndices.has(idx) || isBusy;
+        btn.onclick = () => addDieToken(idx);
+        row.appendChild(btn);
+      });
+    }
+
+    function addDieToken(dieIndex) {
+      if (isBusy) return;
+      const last = tokens[tokens.length - 1];
+      if (last && (last.type === 'die' || last.value === ')')) return;
+
+      tokens.push({
+        type: 'die',
+        value: diceValues[dieIndex],
+        dieIndex: dieIndex,
+        display: String(diceValues[dieIndex])
+      });
+
+      playClickSound(520);
+      renderDiceRow(false);
+      renderEquation();
+    }
+
+    function addOperator(op) {
+      if (isBusy) return;
+      const last = tokens[tokens.length - 1];
+      if (!last || (last.type !== 'die' && last.value !== ')')) return;
+
+      const displayMap = { '+': '+', '-': '−', '*': '·', '/': '÷' };
+      tokens.push({
+        type: 'op',
+        value: op,
+        display: displayMap[op] || op
+      });
+
+      playClickSound(400);
+      renderEquation();
+    }
+
+    function addParen(paren) {
+      if (isBusy || !activeMonster.isBoss) return;
+      const last = tokens[tokens.length - 1];
+
+      if (paren === '(') {
+        if (last && (last.type === 'die' || last.value === ')')) return;
+        tokens.push({ type: 'paren', value: '(', display: '(' });
+      } else {
+        const openCount = tokens.filter(t => t.value === '(').length;
+        const closeCount = tokens.filter(t => t.value === ')').length;
+        if (openCount <= closeCount) return;
+        if (!last || (last.type !== 'die' && last.value !== ')')) return;
+        tokens.push({ type: 'paren', value: ')', display: ')' });
+      }
+
+      playClickSound(440);
+      renderEquation();
+    }
+
+    function undoLastToken() {
+      if (isBusy || tokens.length === 0) return;
+      tokens.pop();
+      renderDiceRow(false);
+      renderEquation();
+    }
+
+    function clearEquation() {
+      if (isBusy) return;
+      tokens = [];
+      document.getElementById('feedbackBox').style.display = 'none';
+      renderDiceRow(false);
+      renderEquation();
+    }
+
+    function evaluateTokens(tokList) {
+      if (tokList.length === 0) return null;
+      const last = tokList[tokList.length - 1];
+      if (last.type === 'op' || last.value === '(') return null;
+
+      const openCount = tokList.filter(t => t.value === '(').length;
+      const closeCount = tokList.filter(t => t.value === ')').length;
+      if (openCount !== closeCount) return null;
+
+      const output = [];
+      const ops = [];
+      const prec = { '+': 1, '-': 1, '*': 2, '/': 2 };
+
+      for (const t of tokList) {
+        if (t.type === 'die') {
+          output.push(t.value);
+        } else if (t.value === '(') {
+          ops.push('(');
+        } else if (t.value === ')') {
+          while (ops.length && ops[ops.length - 1] !== '(') {
+            output.push(ops.pop());
+          }
+          ops.pop();
+        } else if (t.type === 'op') {
+          while (ops.length && ops[ops.length - 1] !== '(' && prec[ops[ops.length - 1]] >= prec[t.value]) {
+            output.push(ops.pop());
+          }
+          ops.push(t.value);
+        }
+      }
+      while (ops.length) output.push(ops.pop());
+
+      const stack = [];
+      for (const item of output) {
+        if (typeof item === 'number') {
+          stack.push(item);
+        } else {
+          const b = stack.pop();
+          const a = stack.pop();
+          if (item === '+') stack.push(a + b);
+          else if (item === '-') stack.push(a - b);
+          else if (item === '*') stack.push(a * b);
+          else if (item === '/') {
+            if (b === 0) return null;
+            stack.push(a / b);
+          }
+        }
+      }
+
+      const res = stack[0];
+      if (typeof res !== 'number' || !Number.isFinite(res)) return null;
+      return Math.round(res * 10000) / 10000;
+    }
+
+    function renderEquation() {
+      const container = document.getElementById('equationTokens');
+      const preview = document.getElementById('liveResultPreview');
+      const throwBtn = document.getElementById('throwOrbBtn');
+
+      if (tokens.length === 0) {
+        container.innerHTML = `<span class="eq-placeholder">Klik på en terning for at starte...</span>`;
+        preview.textContent = '= ?';
+        throwBtn.disabled = true;
+        return;
+      }
+
+      container.innerHTML = tokens.map(t =>
+        `<span class="token-pill ${t.type === 'die' ? 'die-tok' : ''}">${t.display}</span>`
+      ).join('');
+
+      const diceUsedCount = tokens.filter(t => t.type === 'die').length;
+      const result = evaluateTokens(tokens);
+
+      if (result !== null) {
+        preview.textContent = `= ${result}`;
+        preview.style.color = (result === targetNumber && diceUsedCount >= 3) ? 'var(--success)' : 'var(--text)';
+      } else {
+        preview.textContent = '= ?';
+        preview.style.color = 'var(--text-muted)';
+      }
+
+      throwBtn.disabled = !(diceUsedCount >= 3 && result !== null) || isBusy;
+    }
+
+    // =========================================================================
+    // KAST FANGEKUGLE ELLER LAD MONSTERET LØBE VÆK VED FORKERT KAST
+    // =========================================================================
+    function attemptCapture() {
+      if (isBusy) return;
+      const diceUsedCount = tokens.filter(t => t.type === 'die').length;
+      const result = evaluateTokens(tokens);
+      if (diceUsedCount < 3 || result === null) return;
+
+      isBusy = true;
+      renderDiceRow(false);
+      document.getElementById('throwOrbBtn').disabled = true;
+      document.getElementById('rerollBtn').disabled = true;
+
+      const fb = document.getElementById('feedbackBox');
+
+      if (result === targetNumber) {
+        fb.className = 'feedback-box success';
+        fb.textContent = `🎯 Spot on! ${result} = ${targetNumber}! Du kaster fangekuglen...`;
+        speakDanish(`Spot on! Du ramte ${targetNumber} og fanger ${activeMonster.name}!`);
+
+        playThrowSound();
+        const orb = document.getElementById('captureOrb');
+        orb.className = 'capture-orb throw';
+
+        setTimeout(() => {
+          document.getElementById('monsterSprite').classList.add('captured');
+          orb.className = 'capture-orb wobble';
+        }, 420);
+
+        setTimeout(() => {
+          playSuccessFanfare();
+          monsterStatus[activeMonster.id] = 'caught';
+          fb.textContent = `✨ KLIK! ${activeMonster.name} blev fanget og lagt i din Samlingsmappe!`;
+
+          setTimeout(() => {
+            if (activeMonster.isBoss) {
+              showVictoryScreen();
+            } else {
+              document.getElementById('rerollBtn').disabled = false;
+              spawnNextMonster();
+            }
+          }, 1450);
+        }, 1650);
+
+      } else {
+        letMonsterFlee(`❌ Øv! Dit regnestykke gav ${result}, men der stod ${targetNumber} på maven. ${activeMonster.name} løber væk!`);
+      }
+    }
+
+    function letMonsterFlee(message) {
+      isBusy = true;
+      document.getElementById('throwOrbBtn').disabled = true;
+      document.getElementById('rerollBtn').disabled = true;
+
+      const fb = document.getElementById('feedbackBox');
+      fb.className = 'feedback-box fail';
+      fb.textContent = message;
+
+      playFleeSound();
+      document.getElementById('monsterSprite').classList.add('fleeing');
+
+      setTimeout(() => {
+        document.getElementById('rerollBtn').disabled = false;
+        spawnNextMonster();
+      }, 1650);
+    }
+
+    // =========================================================================
+    // SAMLINGSMAPPE & SEJRSSKÆRM
+    // =========================================================================
+    function toggleFolderView() {
+      const battleView = document.getElementById('battleView');
+      const folderView = document.getElementById('folderView');
+      const victoryView = document.getElementById('victoryScreen');
+
+      if (folderView.style.display === 'flex') {
+        folderView.style.display = 'none';
+        const allCaught = MONSTERS.every(m => monsterStatus[m.id] === 'caught');
+        if (allCaught) victoryView.style.display = 'block';
+        else battleView.style.display = 'block';
+      } else {
+        renderFolderGrid();
+        battleView.style.display = 'none';
+        victoryView.style.display = 'none';
+        folderView.style.display = 'flex';
+      }
+    }
+
+    function renderFolderGrid() {
+      const grid = document.getElementById('folderGrid');
+      grid.innerHTML = '';
+
+      let caughtCount = 0;
+      let seenCount = 0;
+      let unseenCount = 0;
+
+      MONSTERS.forEach(m => {
+        const st = monsterStatus[m.id];
+        if (st === 'caught') caughtCount++;
+        else if (st === 'seen') seenCount++;
+        else unseenCount++;
+
+        const card = document.createElement('div');
+        card.className = `monster-card ${st}`;
+
+        const numStr = m.isBoss ? 'BOSS' : `#${String(m.id).padStart(2, '0')}`;
+        const displayTitle = st === 'unseen' ? '???' : m.name;
+        const bellyLabel = st === 'caught' ? '✓' : '?';
+
+        let badgeHtml = '';
+        if (st === 'caught') badgeHtml = `<span class="status-badge st-caught">✓ Fanget</span>`;
+        else if (st === 'seen') badgeHtml = `<span class="status-badge st-seen">👀 Mødt</span>`;
+        else badgeHtml = `<span class="status-badge st-unseen">❓ Mangler at møde</span>`;
+
+        card.innerHTML = `
+          <span class="card-num">${numStr}</span>
+          <div style="width:110px; height:106px; margin:0.5rem auto 0.2rem;">
+            ${renderMonsterSVG(m, bellyLabel)}
+          </div>
+          <div style="font-family:'Fredoka',sans-serif; font-size:1.1rem; font-weight:700;">
+            ${displayTitle}
+          </div>
+          <div style="font-size:0.8rem; color:var(--text-muted); font-weight:700;">
+            ${st === 'unseen' ? 'Ukendt type' : m.element}
+          </div>
+          ${badgeHtml}
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('statCaughtCount').textContent = caughtCount;
+      document.getElementById('statSeenCount').textContent = seenCount;
+      document.getElementById('statUnseenCount').textContent = unseenCount;
+    }
+
+    function showVictoryScreen() {
+      document.getElementById('battleView').style.display = 'none';
+      document.getElementById('victoryScreen').style.display = 'block';
+      launchConfetti();
+      speakDanish("Tillykke! Du har fanget alle ti monstre og besejret bossen!");
+    }
+
+    function resetEntireGame() {
+      MONSTERS.forEach(m => monsterStatus[m.id] = 'unseen');
+      totalRolls = 0;
+      document.getElementById('victoryScreen').style.display = 'none';
+      document.getElementById('battleView').style.display = 'block';
+      spawnNextMonster();
+    }
+
+    // =========================================================================
+    // LYD, OPLÆSNING, KONFETTI & TEMA
+    // =========================================================================
+    let activeUtterance = null;
+    function speakDanish(text) {
+      if (!soundEnabled || !('speechSynthesis' in window)) return;
+      const synth = window.speechSynthesis;
+      if (synth.paused) synth.resume();
+      synth.cancel();
+      setTimeout(() => {
+        activeUtterance = new SpeechSynthesisUtterance(text);
+        activeUtterance.lang = 'da-DK';
+        activeUtterance.rate = 0.95;
+        if (availableVoices.length === 0) availableVoices = synth.getVoices();
+        const dk = availableVoices.find(v => v.lang.toLowerCase().includes('da'));
+        if (dk) activeUtterance.voice = dk;
+        synth.speak(activeUtterance);
+      }, 40);
+    }
+
+    function speakRule() {
+      speakDanish(document.getElementById('ruleInstructionText').textContent);
+    }
+
+    let sharedCtx = null;
+    function getCtx() {
+      if (!sharedCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) sharedCtx = new AC();
+      }
+      if (sharedCtx && sharedCtx.state === 'suspended') sharedCtx.resume().catch(() => {});
+      return sharedCtx;
+    }
+
+    function playClickSound(freq) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.09);
+      } catch (e) {}
+    }
+
+    function playDiceSound() {
+      if (!soundEnabled) return;
+      [260, 340, 420].forEach((f, i) => setTimeout(() => playClickSound(f), i * 55));
+    }
+
+    function playThrowSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(300, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(750, ctx.currentTime + 0.25);
+        gain.gain.setValueAtTime(0.11, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.26);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.28);
+      } catch (e) {}
+    }
+
+    function playSuccessFanfare() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'triangle'; osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.3);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.08); osc.stop(ctx.currentTime + i * 0.08 + 0.32);
+        });
+      } catch (e) {}
+    }
+
+    function playFleeSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(340, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 0.32);
+        gain.gain.setValueAtTime(0.09, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.34);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      const colors = ['#facc15', '#3b82f6', '#10b981', '#ef4444', '#a855f7'];
+      for (let i = 0; i < 65; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.style.left = `${Math.random() * 100}vw`;
+        p.style.backgroundColor = colors[i % colors.length];
+        p.style.animationDuration = `${1.5 + Math.random() * 1.5}s`;
+        p.style.animationDelay = `${Math.random() * 0.3}s`;
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 3300);
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement, btn = document.getElementById('themeBtn');
+      if (html.getAttribute('data-theme') === 'dark') {
+        html.removeAttribute('data-theme'); btn.textContent = '🌙'; localStorage.setItem('theme', 'light');
+      } else {
+        html.setAttribute('data-theme', 'dark'); btn.textContent = '☀️'; localStorage.setItem('theme', 'dark');
+      }
+    }
+
+    (function init() {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeBtn').textContent = '☀️';
+      }
+      spawnNextMonster();
+    })();
+  </script>
+</body>
+</html>
