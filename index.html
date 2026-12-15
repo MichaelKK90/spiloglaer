@@ -814,7 +814,7 @@
       }
 
       grid.innerHTML = filtered.map(game => {
-        const groupLabel = game.group === 'smaa' ? : ;
+        const groupLabel = game.group === 'smaa' ?'' : '';
         const groupClass = game.group === 'smaa' ? 'badge-small' : 'badge-big';
         const buttonHtml = game.ready
           ? `<a href="${game.url}" class="play-btn">Spil nu ▶</a>`
