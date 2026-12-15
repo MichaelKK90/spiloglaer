@@ -599,8 +599,8 @@
       </div>
       <div class="help-item">
         <h3>Hvad betyder "For de små" og "For de store"?</h3>
-        <p><strong>For de små (0.–3. klasse):</strong> Fokus på bogstaver, lyd, simple ord, tal og genkendelse med oplæsningsstøtte.<br>
-        <strong>For de store (4.–7. klasse):</strong> Lidt sværere udfordringer inden for stavning, regning, engelsk og hovedbrud.</p>
+        <p><strong>For de små :</strong> Fokus på bogstaver, lyd, simple ord, tal og genkendelse med oplæsningsstøtte.<br>
+        <strong>For de store :</strong> Lidt sværere udfordringer inden for stavning, regning, engelsk og hovedbrud.</p>
       </div>
       <div class="help-item">
         <h3>Virker spillene på iPad og mobil?</h3>
@@ -732,7 +732,15 @@
         group: "smaa",
         url: "Spil/memory-game.html",
         ready: true
-      }
+      },{
+        title: "Molekyle-match",
+        description: "Match kemiske formler som NaCl og H₂O med det rigtige navn og atom-model!",
+        icon: "⚛️",
+        subject: "Natur/Teknik",
+        group: "store",
+        url: "Spil/molekyle-mesteren.html",
+        ready: true
+      },
     ];
 
     let currentSection = 'hjem';
@@ -765,10 +773,10 @@
         heroTitle.textContent = 'Velkommen til Spil og Lær';
         heroSubtitle.textContent = 'Gratis læringsspil uden login – klik og spil med det samme!';
       } else if (section === 'smaa') {
-        heroTitle.textContent = 'For de små (0.–3. klasse)';
+        heroTitle.textContent = 'For de små';
         heroSubtitle.textContent = 'Sjove spil med fokus på bogstaver, lyd, ord og tal.';
       } else if (section === 'store') {
-        heroTitle.textContent = 'For de store (4.–7. klasse)';
+        heroTitle.textContent = 'For de store';
         heroSubtitle.textContent = 'Udfordrende opgaver i stavning, matematik og sprog.';
       }
 
