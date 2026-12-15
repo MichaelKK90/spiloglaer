@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ord-slangen – Spil og Lær</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Segoe+UI:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #eef7f0;
+      --surface: #ffffff;
+      --panel: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --accent: #3b82f6;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border: #cbd5e1;
+      --board-bg: #dcfce7;
+      --board-grid: rgba(16, 185, 129, 0.14);
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #070e17;
+      --surface: #131e2e;
+      --panel: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --accent: #60a5fa;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --border: #26354d;
+      --board-bg: #0c1f1c;
+      --board-grid: rgba(52, 211, 153, 0.1);
+      --shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    header {
+      background-color: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 0.65rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      padding: 0.4rem 0.9rem;
+      border-radius: 12px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .back-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+    }
+
+    .game-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .icon-btn {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.15rem;
+    }
+
+    main {
+      max-width: 820px;
+      width: 100%;
+      margin: 0.9rem auto;
+      padding: 0 1rem 2rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    /* HUD */
+    .hud-bar {
+      width: 100%;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 0.65rem 1rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .stats-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 0.15rem;
+      gap: 0.15rem;
+    }
+
+    .speed-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Mål-ord kortet over banen */
+    .word-banner {
+      width: 100%;
+      background: var(--surface);
+      border: 3px solid var(--primary);
+      border-radius: 22px;
+      padding: 0.85rem 1.2rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .prompt-label {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .letter-slots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .letter-box {
+      font-family: 'Fredoka', sans-serif;
+      width: 48px;
+      height: 54px;
+      border-radius: 14px;
+      border: 2.5px solid var(--border);
+      background: var(--panel);
+      color: var(--text-muted);
+      font-size: 1.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .letter-box.done {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #ffffff;
+      transform: scale(1.04);
+      box-shadow: 0 4px 0 var(--primary-dark);
+    }
+
+    .letter-box.current {
+      border-color: var(--warning);
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--text);
+      transform: scale(1.1);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+
+    /* Spilleplade */
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      aspect-ratio: 1 / 1;
+      border-radius: 24px;
+      border: 4px solid var(--primary-dark);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      background: var(--board-bg);
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Overlay på banen (Start / Mistet liv / Sejr) */
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      color: #ffffff;
+      z-index: 20;
+    }
+
+    .board-overlay h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .board-overlay p {
+      font-size: 1.02rem;
+      font-weight: 600;
+      max-width: 340px;
+      margin-bottom: 1.2rem;
+      color: #e2e8f0;
+    }
+
+    .big-play-btn {
+      background: linear-gradient(180deg, #10b981, #059669);
+      color: #ffffff;
+      border: 2px solid #047857;
+      box-shadow: 0 5px 0 #047857;
+      padding: 0.85rem 2.1rem;
+      border-radius: 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .big-play-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Stort ord-banner når et ord er klaret */
+    .word-celebration {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      background: var(--surface);
+      color: var(--text);
+      border: 4px solid var(--primary);
+      border-radius: 22px;
+      padding: 0.9rem 1.8rem;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2.2rem;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      opacity: 0;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 15;
+    }
+
+    .word-celebration.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Touch D-pad til iPad og mobil */
+    .dpad-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 64px);
+      grid-template-rows: repeat(2, 58px);
+      gap: 0.45rem;
+      margin-top: 0.2rem;
+    }
+
+    .dpad-btn {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: 0 4px 0 var(--border);
+      border-radius: 16px;
+      font-size: 1.55rem;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .dpad-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--border);
+      border-color: var(--primary);
+    }
+
+    .hint-footer {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="../index.html" class="back-btn">← Tilbage</a>
+      <div class="game-title">🐍 Ord-slangen</div>
+      <div class="header-actions">
+        <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="Lyd og oplæsning til/fra">🔊</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hud-bar">
+      <div class="stats-group">
+        <span class="stat-pill">📖 Ord: <span id="wordsCount">0 / 120</span></span>
+        <span class="stat-pill">❤️ Liv: <span id="livesDisplay">❤️❤️❤️</span></span>
+      </div>
+
+      <div class="speed-group" aria-label="Vælg hastighed">
+        <button class="speed-btn active" data-speed="230" onclick="setSpeed(230, this)">🐢 Langsom</button>
+        <button class="speed-btn" data-speed="165" onclick="setSpeed(165, this)">🚶 Mellem</button>
+        <button class="speed-btn" data-speed="115" onclick="setSpeed(115, this)">🐇 Hurtig</button>
+      </div>
+    </section>
+
+    <!-- Målordet over banen -->
+    <section class="word-banner">
+      <span class="prompt-label">Stav ordet:</span>
+      <div class="letter-slots" id="letterSlots"></div>
+    </section>
+
+    <!-- Spillepladen -->
+    <div class="canvas-wrapper" id="canvasWrapper">
+      <canvas id="gameCanvas" width="520" height="520"></canvas>
+      <div class="word-celebration" id="wordCelebration">🔊 OG!</div>
+
+      <div class="board-overlay" id="boardOverlay">
+        <div style="font-size:3.2rem; margin-bottom:0.3rem;">🐍🍎</div>
+        <h2 id="overlayTitle">Klar til Ord-slangen?</h2>
+        <p id="overlayDesc">Styr slangen hen til bogstaverne i den rigtige rækkefølge for at stave ordet!</p>
+        <button class="big-play-btn" id="overlayBtn" onclick="startGame()">▶ Start spillet</button>
+      </div>
+    </div>
+
+    <!-- Retningsknapper til tablet/mobil -->
+    <div class="dpad-controls" aria-label="Styreknapper">
+      <div></div>
+      <button type="button" class="dpad-btn" onclick="queueDirection(0, -1)" aria-label="Op">⬆️</button>
+      <div></div>
+      <button type="button" class="dpad-btn" onclick="queueDirection(-1, 0)" aria-label="Venstre">⬅️</button>
+      <button type="button" class="dpad-btn" onclick="queueDirection(0, 1)" aria-label="Ned">⬇️</button>
+      <button type="button" class="dpad-btn" onclick="queueDirection(1, 0)" aria-label="Højre">➡️</button>
+    </div>
+
+    <p class="hint-footer">Brug piletasterne på tastaturet, swipe på skærmen eller tryk på pilene herover.</p>
+  </main>
+
+  <script>
+    // =========================================================================
+    // DE 120 MEST BRUGTE ORD PÅ DANSK
+    // =========================================================================
+    const TOP_120_DANISH_WORDS = [
+      "og", "i", "at", "det", "den", "til", "er", "som", "på", "de",
+      "med", "han", "af", "for", "ikke", "der", "var", "mig", "sig", "men",
+      "et", "har", "om", "vi", "min", "havde", "ham", "hun", "nu", "over",
+      "da", "fra", "du", "ud", "sin", "dem", "os", "op", "man", "hans",
+      "hvor", "eller", "hvad", "skal", "selv", "her", "alle", "vil", "blev", "kunne",
+      "ind", "når", "være", "dog", "noget", "ville", "jo", "deres", "efter", "ned",
+      "skulle", "denne", "end", "dette", "mit", "også", "under", "have", "dig", "anden",
+      "hende", "mine", "alt", "meget", "sit", "sine", "vor", "mod", "disse", "hvis",
+      "din", "nogle", "hos", "blive", "mange", "ad", "bliver", "hendes", "været", "thi",
+      "jer", "sådan", "en", "så", "kan", "ved", "må", "få", "se", "gå",
+      "kom", "tog", "gik", "sagde", "stor", "lille", "god", "ny", "hel", "hele",
+      "dag", "år", "tid", "vej", "hus", "mor", "far", "barn", "børn", "hjem"
+    ];
+
+    // =========================================================================
+    // SPILVARIABLER
+    // =========================================================================
+    const GRID_SIZE = 13;
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const CELL_PX = canvas.width / GRID_SIZE;
+
+    let wordQueue = [];
+    let currentWord = "OG";
+    let letterIndex = 0;
+    let wordsSolved = 0;
+    let lives = 3;
+
+    let snake = [];
+    let dir = { x: 1, y: 0 };
+    let nextDir = { x: 1, y: 0 };
+    let boardLetters = [];
+
+    let stepMs = 230;
+    let gameLoopId = null;
+    let resumeDelayId = null;
+    let isRunning = false;
+    let soundEnabled = true;
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // DANSK OPLÆSNING (ROLIG OG TYDELIG HASTIGHED)
+    // =========================================================================
+    function speakDanish(text) {
+      if (!soundEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text.toLowerCase());
+        utter.lang = 'da-DK';
+        utter.rate = 0.72; // Langsommere og ekstra tydelig udtale til de små
+        utter.pitch = 1.02;
+        const voices = window.speechSynthesis.getVoices();
+        const daVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('da'));
+        if (daVoice) utter.voice = daVoice;
+        setTimeout(() => {
+          window.speechSynthesis.speak(utter);
+        }, 120);
+      } catch (e) {}
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    // =========================================================================
+    // START & NULSTIL
+    // =========================================================================
+    function setSpeed(ms, btnEl) {
+      stepMs = ms;
+      document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      if (isRunning) {
+        clearInterval(gameLoopId);
+        gameLoopId = setInterval(tick, stepMs);
+      }
+    }
+
+    function startLoopWithGracePeriod() {
+      clearInterval(gameLoopId);
+      clearTimeout(resumeDelayId);
+      isRunning = false;
+      draw();
+      // Giv spilleren et kort øjeblik til at orientere sig, før slangen begynder at bevæge sig
+      resumeDelayId = setTimeout(() => {
+        isRunning = true;
+        gameLoopId = setInterval(tick, stepMs);
+      }, 360);
+    }
+
+    function startGame() {
+      document.getElementById('boardOverlay').style.display = 'none';
+      const shortFirst = TOP_120_DANISH_WORDS.filter(w => w.length === 2).slice(0, 6);
+      const rest = shuffle(TOP_120_DANISH_WORDS.filter(w => !shortFirst.includes(w)));
+      wordQueue = [...shortFirst, ...rest];
+
+      wordsSolved = 0;
+      lives = 3;
+      updateHud();
+      resetSnakePosition();
+      loadNextWord();
+      startLoopWithGracePeriod();
+    }
+
+    function resumeAfterLifeLost() {
+      document.getElementById('boardOverlay').style.display = 'none';
+      resetSnakePosition();
+      letterIndex = 0;
+      renderLetterSlots();
+      spawnLettersForWord();
+      startLoopWithGracePeriod();
+    }
+
+    function resetSnakePosition() {
+      const startY = Math.floor(GRID_SIZE / 2); // Midt på banen lodret (y = 6)
+      const headX = 4; // God plads (8 felter) frem til højre kant
+      const currentLen = Math.max(3, Math.min(5, 3 + Math.floor(wordsSolved / 8)));
+      snake = [];
+      for (let i = 0; i < currentLen; i++) {
+        snake.push({ x: headX - i, y: startY });
+      }
+      dir = { x: 1, y: 0 };
+      nextDir = { x: 1, y: 0 };
+    }
+
+    function loadNextWord() {
+      if (wordQueue.length === 0) {
+        isRunning = false;
+        clearInterval(gameLoopId);
+        clearTimeout(resumeDelayId);
+        playWinFanfare();
+        const ov = document.getElementById('boardOverlay');
+        document.getElementById('overlayTitle').textContent = '🎉 Fantastisk!';
+        document.getElementById('overlayDesc').textContent = 'Du har stavet alle 120 af de mest brugte danske ord!';
+        const btn = document.getElementById('overlayBtn');
+        btn.textContent = '🔄 Spil igen';
+        btn.onclick = startGame;
+        ov.style.display = 'flex';
+        return;
+      }
+
+      currentWord = wordQueue.shift().toUpperCase();
+      letterIndex = 0;
+      renderLetterSlots();
+      spawnLettersForWord();
+    }
+
+    function renderLetterSlots() {
+      const container = document.getElementById('letterSlots');
+      container.innerHTML = currentWord.split('').map((ch, idx) => {
+        let cls = 'letter-box';
+        if (idx < letterIndex) cls += ' done';
+        else if (idx === letterIndex) cls += ' current';
+        return `<div class="${cls}">${ch}</div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // PLACER BOGSTAVER PÅ BANEN (MED SIKKERHEDSZONE FORAN SLANGEN)
+    // =========================================================================
+    function isCellOccupied(x, y) {
+      if (snake.some(seg => seg.x === x && seg.y === y)) return true;
+      if (boardLetters.some(item => item.x === x && item.y === y)) return true;
+      return false;
+    }
+
+    function isInSafeStartZone(x, y) {
+      const head = snake[0];
+      // Hold hele rækken foran slangens hoved fri for bogstaver, så man aldrig rammer et ved genstart
+      if (y === head.y && x >= head.x) return true;
+      // Hold også en radius på 3 felter omkring hovedet helt fri
+      const distHead = Math.abs(x - head.x) + Math.abs(y - head.y);
+      return distHead <= 3;
+    }
+
+    function getFreeCell() {
+      for (let tries = 0; tries < 250; tries++) {
+        const x = Math.floor(Math.random() * GRID_SIZE);
+        const y = Math.floor(Math.random() * GRID_SIZE);
+        if (!isInSafeStartZone(x, y) && !isCellOccupied(x, y)) {
+          return { x, y };
+        }
+      }
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          if (!isInSafeStartZone(x, y) && !isCellOccupied(x, y)) return { x, y };
+        }
+      }
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          if (!isCellOccupied(x, y)) return { x, y };
+        }
+      }
+      return { x: 0, y: 0 };
+    }
+
+    function spawnLettersForWord() {
+      boardLetters = [];
+      const neededChars = currentWord.slice(letterIndex).split('');
+      const alphabet = "ABCDEFGHIJKLMNOPRSTUVYÆØÅ";
+
+      neededChars.forEach((ch, idx) => {
+        const pos = getFreeCell();
+        boardLetters.push({
+          x: pos.x,
+          y: pos.y,
+          char: ch,
+          isNextTarget: idx === 0
+        });
+      });
+
+      const targetChar = neededChars[0];
+      for (let d = 0; d < 2; d++) {
+        let distractor = alphabet[Math.floor(Math.random() * alphabet.length)];
+        if (distractor === targetChar) distractor = targetChar === 'A' ? 'O' : 'A';
+        const pos = getFreeCell();
+        boardLetters.push({
+          x: pos.x,
+          y: pos.y,
+          char: distractor,
+          isNextTarget: false
+        });
+      }
+    }
+
+    // =========================================================================
+    // SPIL-LOOP (TICK)
+    // =========================================================================
+    function queueDirection(dx, dy) {
+      if (dx === -dir.x && dy === -dir.y) return;
+      nextDir = { x: dx, y: dy };
+    }
+
+    function tick() {
+      if (!isRunning) return;
+      dir = nextDir;
+
+      const newHead = {
+        x: snake[0].x + dir.x,
+        y: snake[0].y + dir.y
+      };
+
+      // Tjek væg-kollision
+      if (newHead.x < 0 || newHead.x >= GRID_SIZE || newHead.y < 0 || newHead.y >= GRID_SIZE) {
+        handleMistake("Av! Slangen ramte kanten.");
+        return;
+      }
+
+      // Tjek om slangen rammer sin egen krop
+      if (snake.slice(0, -1).some(seg => seg.x === newHead.x && seg.y === newHead.y)) {
+        handleMistake("Av! Slangen bed sig selv i halen.");
+        return;
+      }
+
+      snake.unshift(newHead);
+
+      // Tjek om slangen spiser et bogstav
+      const hitIdx = boardLetters.findIndex(b => b.x === newHead.x && b.y === newHead.y);
+      if (hitIdx !== -1) {
+        const eaten = boardLetters[hitIdx];
+        const expectedChar = currentWord[letterIndex];
+
+        if (eaten.char === expectedChar) {
+          boardLetters.splice(hitIdx, 1);
+          letterIndex++;
+          renderLetterSlots();
+          updateNextTargetHighlight();
+
+          if (letterIndex >= currentWord.length) {
+            // HELE ORDET ER STAVET!
+            wordsSolved++;
+            updateHud();
+            playWordCompleteSound();
+
+            const completedWord = currentWord;
+            showWordCelebration(completedWord);
+            speakDanish(completedWord);
+
+            loadNextWord();
+          } else {
+            playEatLetterSound(letterIndex);
+            snake.pop();
+          }
+        } else {
+          snake.pop();
+          handleMistake(`Ups! Du spiste "${eaten.char}", men næste bogstav var "${expectedChar}".`);
+          return;
+        }
+      } else {
+        snake.pop();
+      }
+
+      draw();
+    }
+
+    function updateNextTargetHighlight() {
+      const nextChar = currentWord[letterIndex];
+      let highlightedOne = false;
+      boardLetters.forEach(b => {
+        if (!highlightedOne && b.char === nextChar) {
+          b.isNextTarget = true;
+          highlightedOne = true;
+        } else {
+          b.isNextTarget = false;
+        }
+      });
+    }
+
+    function showWordCelebration(word) {
+      const el = document.getElementById('wordCelebration');
+      el.textContent = `🔊 ${word}!`;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 1400);
+    }
+
+    function handleMistake(reasonText) {
+      isRunning = false;
+      clearInterval(gameLoopId);
+      clearTimeout(resumeDelayId);
+      playErrorSound();
+      lives--;
+      updateHud();
+
+      const ov = document.getElementById('boardOverlay');
+      const title = document.getElementById('overlayTitle');
+      const desc = document.getElementById('overlayDesc');
+      const btn = document.getElementById('overlayBtn');
+
+      if (lives <= 0) {
+        title.textContent = 'Spillet er slut!';
+        desc.textContent = `${reasonText} Du nåede at stave ${wordsSolved} ord!`;
+        btn.textContent = '🔄 Prøv igen';
+        btn.onclick = startGame;
+      } else {
+        title.textContent = 'Prøv ordet igen!';
+        desc.textContent = `${reasonText} Du har ${lives} liv tilbage.`;
+        btn.textContent = '▶ Fortsæt';
+        btn.onclick = resumeAfterLifeLost;
+      }
+      ov.style.display = 'flex';
+    }
+
+    function updateHud() {
+      document.getElementById('wordsCount').textContent = `${wordsSolved} / ${TOP_120_DANISH_WORDS.length}`;
+      document.getElementById('livesDisplay').textContent = lives > 0 ? '❤️'.repeat(lives) : '💔';
+    }
+
+    // =========================================================================
+    // TEGN BANEN, SLANGEN & BOGSTAVERNE (CANVAS)
+    // =========================================================================
+    function draw() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          const even = (x + y) % 2 === 0;
+          if (isDark) {
+            ctx.fillStyle = even ? '#0d231f' : '#112c27';
+          } else {
+            ctx.fillStyle = even ? '#dcfce7' : '#d1fae5';
+          }
+          ctx.fillRect(x * CELL_PX, y * CELL_PX, CELL_PX, CELL_PX);
+        }
+      }
+
+      boardLetters.forEach(item => {
+        const cx = item.x * CELL_PX + CELL_PX / 2;
+        const cy = item.y * CELL_PX + CELL_PX / 2;
+        const r = CELL_PX * 0.41;
+
+        if (item.isNextTarget) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.35)';
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = item.isNextTarget ? '#fef08a' : (isDark ? '#1e293b' : '#ffffff');
+        ctx.fill();
+        ctx.lineWidth = item.isNextTarget ? 3 : 2;
+        ctx.strokeStyle = item.isNextTarget ? '#f59e0b' : '#64748b';
+        ctx.stroke();
+
+        ctx.fillStyle = item.isNextTarget ? '#0f172a' : (isDark ? '#f8fafc' : '#0f172a');
+        ctx.font = `700 ${Math.floor(CELL_PX * 0.56)}px 'Fredoka', sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.char, cx, cy + 1.5);
+      });
+
+      for (let i = snake.length - 1; i >= 0; i--) {
+        const seg = snake[i];
+        const isHead = i === 0;
+        const pad = isHead ? 2 : 4;
+        const x = seg.x * CELL_PX + pad;
+        const y = seg.y * CELL_PX + pad;
+        const size = CELL_PX - pad * 2;
+
+        ctx.fillStyle = isHead ? '#059669' : (i % 2 === 0 ? '#10b981' : '#34d399');
+        roundRect(ctx, x, y, size, size, isHead ? 12 : 9);
+        ctx.fill();
+
+        if (isHead) {
+          drawSnakeEyes(seg.x * CELL_PX, seg.y * CELL_PX);
+        }
+      }
+    }
+
+    function drawSnakeEyes(px, py) {
+      const cx = px + CELL_PX / 2;
+      const cy = py + CELL_PX / 2;
+      const offset = CELL_PX * 0.19;
+      const forward = CELL_PX * 0.14;
+
+      const e1x = cx + dir.x * forward - dir.y * offset;
+      const e1y = cy + dir.y * forward + dir.x * offset;
+      const e2x = cx + dir.x * forward + dir.y * offset;
+      const e2y = cy + dir.y * forward - dir.x * offset;
+
+      [[e1x, e1y], [e2x, e2y]].forEach(([ex, ey]) => {
+        ctx.beginPath();
+        ctx.arc(ex, ey, 4.3, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(ex + dir.x * 1.4, ey + dir.y * 1.4, 2.1, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+      });
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // =========================================================================
+    // TASTATUR & TOUCH-SWIPE
+    // =========================================================================
+    window.addEventListener('keydown', e => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+        e.preventDefault();
+      }
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') queueDirection(0, -1);
+      else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') queueDirection(0, 1);
+      else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') queueDirection(-1, 0);
+      else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') queueDirection(1, 0);
+    });
+
+    let touchStartX = 0, touchStartY = 0;
+    const wrapper = document.getElementById('canvasWrapper');
+    wrapper.addEventListener('touchstart', e => {
+      if (e.touches.length > 0) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    wrapper.addEventListener('touchmove', e => {
+      if (!touchStartX && !touchStartY) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
+
+      if (Math.abs(dx) > Math.abs(dy)) {
+        queueDirection(dx > 0 ? 1 : -1, 0);
+      } else {
+        queueDirection(0, dy > 0 ? 1 : -1);
+      }
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    // =========================================================================
+    // LYDEFFEKTER & TEMA
+    // =========================================================================
+    let sharedCtx = null;
+    function getCtx() {
+      if (!sharedCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) sharedCtx = new AC();
+      }
+      if (sharedCtx && sharedCtx.state === 'suspended') sharedCtx.resume().catch(() => {});
+      return sharedCtx;
+    }
+
+    function playEatLetterSound(step) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 420 + step * 75;
+        gain.gain.setValueAtTime(0.09, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.12);
+      } catch (e) {}
+    }
+
+    function playWordCompleteSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        [523.25, 659.25, 783.99].forEach((f, i) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'triangle'; osc.frequency.value = f;
+          gain.gain.setValueAtTime(0.11, ctx.currentTime + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.06 + 0.2);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.06); osc.stop(ctx.currentTime + i * 0.06 + 0.22);
+        });
+      } catch (e) {}
+    }
+
+    function playErrorSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sawtooth'; osc.frequency.value = 175;
+        gain.gain.setValueAtTime(0.09, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.27);
+      } catch (e) {}
+    }
+
+    function playWinFanfare() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'triangle'; osc.frequency.value = f;
+          gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.09 + 0.32);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.09); osc.stop(ctx.currentTime + i * 0.09 + 0.34);
+        });
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement, btn = document.getElementById('themeBtn');
+      if (html.getAttribute('data-theme') === 'dark') {
+        html.removeAttribute('data-theme'); btn.textContent = '🌙'; localStorage.setItem('theme', 'light');
+      } else {
+        html.setAttribute('data-theme', 'dark'); btn.textContent = '☀️'; localStorage.setItem('theme', 'dark');
+      }
+      draw();
+    }
+
+    (function init() {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeBtn').textContent = '☀️';
+      }
+      resetSnakePosition();
+      renderLetterSlots();
+      draw();
+    })();
+  </script>
+</body>
+</html>
