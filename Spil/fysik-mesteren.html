@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Molekyle-match – Spil og Lær</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@700;800&family=Segoe+UI:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #eef4fb;
+      --surface: #ffffff;
+      --panel: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #8b5cf6;
+      --success: #10b981;
+      --danger: #ef4444;
+      --border: #cbd5e1;
+      --shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #070d19;
+      --surface: #131c31;
+      --panel: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --accent: #a78bfa;
+      --success: #10b981;
+      --danger: #f87171;
+      --border: #28354f;
+      --shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    header {
+      background-color: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 0.75rem 1.4rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-container {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      padding: 0.42rem 0.95rem;
+      border-radius: 12px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .back-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+    }
+
+    .game-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .icon-btn {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.15rem;
+    }
+
+    main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 1.25rem auto;
+      padding: 0 1.2rem 2.5rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    /* Top HUD */
+    .hud-bar {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 0.85rem 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .stats-group {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      padding: 0.38rem 0.92rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .restart-small-btn {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 0.4rem 0.95rem;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+
+    .restart-small-btn:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    /* Grundstof-farvenøgle */
+    .atom-legend {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 0.65rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.65rem 1rem;
+      font-size: 0.83rem;
+      font-weight: 800;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+    }
+
+    .atom-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid #1e293b;
+      display: inline-block;
+    }
+
+    /* =====================================================================
+       SAML TREKLØVERET (1 OPGAVE AD GANGEN)
+       ===================================================================== */
+    .builder-shell {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .trio-slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 760px) {
+      .trio-slots {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slot-card {
+      background: var(--panel);
+      border: 2.5px dashed var(--border);
+      border-radius: 20px;
+      padding: 1.1rem;
+      min-height: 185px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      transition: all 0.2s;
+    }
+
+    .slot-card.given {
+      border-style: solid;
+      border-color: var(--primary);
+      background: rgba(37, 99, 235, 0.06);
+    }
+
+    .slot-card.filled {
+      border-style: solid;
+      border-color: var(--accent);
+      background: rgba(139, 92, 246, 0.07);
+    }
+
+    .slot-card.correct {
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .slot-card.wrong {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .slot-label {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .slot-badge-given {
+      position: absolute;
+      top: 9px;
+      right: 12px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .formula-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .formula-text sub {
+      font-size: 0.65em;
+    }
+
+    .chem-name-text {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    .choices-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+    }
+
+    @media (max-width: 760px) {
+      .choices-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .choice-column {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .choice-column h3 {
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+
+    .choice-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 2px solid var(--border);
+      box-shadow: 0 3px 0 var(--border);
+      border-radius: 14px;
+      padding: 0.75rem 0.6rem;
+      min-height: 76px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .choice-btn.selected {
+      border-color: var(--accent);
+      background: rgba(139, 92, 246, 0.14);
+      box-shadow: 0 3px 0 var(--accent);
+    }
+
+    .action-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .check-btn {
+      background: linear-gradient(180deg, #10b981, #059669);
+      color: #ffffff;
+      border: 2px solid #047857;
+      box-shadow: 0 4px 0 #047857;
+      padding: 0.85rem 2.2rem;
+      border-radius: 14px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .check-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .check-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .feedback-banner {
+      display: none;
+      width: 100%;
+      max-width: 720px;
+      padding: 0.9rem 1.2rem;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      line-height: 1.45;
+      text-align: center;
+      border: 2px solid var(--border);
+    }
+
+    .feedback-banner.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.14);
+      border-color: var(--danger);
+    }
+
+    /* =====================================================================
+       POPUP-BOKSE (STOF-INFO VED RIGTIGT SVAR + SEJRSBOKS)
+       ===================================================================== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(4px);
+      z-index: 250;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .info-modal {
+      background: var(--surface);
+      border: 3px solid var(--success);
+      border-radius: 26px;
+      padding: 1.85rem 1.75rem;
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.38);
+      animation: popModal 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popModal {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-correct-pill {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--success);
+      border: 1.5px solid var(--success);
+      font-weight: 900;
+      font-size: 0.85rem;
+      padding: 0.25rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 0.65rem;
+    }
+
+    .modal-substance-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.35rem;
+    }
+
+    .modal-substance-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+    }
+
+    .modal-formula-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 800;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      padding: 0.2rem 0.7rem;
+      border-radius: 10px;
+      color: var(--primary);
+    }
+
+    .modal-model-preview {
+      margin: 0.6rem auto 0.9rem;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 0.55rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-explanation-box {
+      background: var(--panel);
+      border-left: 5px solid var(--primary);
+      border-radius: 14px;
+      padding: 1rem 1.15rem;
+      text-align: left;
+      font-size: 1.02rem;
+      line-height: 1.55;
+      color: var(--text);
+      margin-bottom: 1.35rem;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -12px;
+      z-index: 300;
+      pointer-events: none;
+      border-radius: 2px;
+      animation: fallConfetti linear forwards;
+    }
+
+    @keyframes fallConfetti {
+      to { transform: translateY(105vh) rotate(720deg); opacity: 0.85; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="../index.html" class="back-btn">← Tilbage</a>
+      <div class="game-title">⚛️ Molekyle-match</div>
+      <div class="header-actions">
+        <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="Lyd til/fra">🔊</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hud-bar">
+      <div class="stats-group">
+        <span class="stat-pill">🧪 Samlet: <span id="scoreDisplay">0 / 25</span></span>
+        <span class="stat-pill">🔥 Streak: <span id="streakDisplay">0</span></span>
+      </div>
+      <button class="restart-small-btn" onclick="restartGame()">🔄 Start forfra</button>
+    </section>
+
+    <!-- Farvenøgle for atomer -->
+    <section class="atom-legend" aria-label="Farvekoder for atomer">
+      <span class="legend-item"><span class="atom-dot" style="background:#ffffff;"></span> H (Hydrogen)</span>
+      <span class="legend-item"><span class="atom-dot" style="background:#334155;"></span> C (Carbon)</span>
+      <span class="legend-item"><span class="atom-dot" style="background:#ef4444;"></span> O (Oxygen)</span>
+      <span class="legend-item"><span class="atom-dot" style="background:#2563eb;"></span> N (Nitrogen)</span>
+      <span class="legend-item"><span class="atom-dot" style="background:#22c55e;"></span> Cl (Klor)</span>
+      <span class="legend-item"><span class="atom-dot" style="background:#9333ea;"></span> Na (Natrium)</span>
+      <span class="legend-item"><span class="atom-dot" style="background:#db2777;"></span> K (Kalium)</span>
+      <span class="legend-item"><span class="atom-dot" style="background:#eab308;"></span> S (Svovl)</span>
+      <span class="legend-item"><span class="atom-dot" style="background:#06b6d4;"></span> Ca (Kalcium)</span>
+      <span class="legend-item"><span class="atom-dot" style="background:#14b8a6;"></span> Mg (Magnesium)</span>
+      <span class="legend-item"><span class="atom-dot" style="background:#c2410c;"></span> Fe (Jern)</span>
+    </section>
+
+    <!-- SAML TREKLØVERET -->
+    <section class="builder-shell" id="quizView">
+      <div class="trio-slots" id="trioSlots"></div>
+      <div class="choices-section" id="choicesSection"></div>
+
+      <div class="action-row">
+        <div class="feedback-banner" id="feedbackBanner"></div>
+        <button class="check-btn" id="verifyBtn" onclick="verifyTrio()" disabled>✔ Tjek molekyle-match</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Vidensboks ved rigtigt svar -->
+  <div class="modal-overlay" id="factOverlay">
+    <div class="info-modal">
+      <div class="modal-correct-pill">✅ Rigtigt matchet!</div>
+      <div class="modal-substance-header">
+        <h2 class="modal-substance-title" id="factTitle">Natriumklorid</h2>
+        <span class="modal-formula-badge" id="factFormula">NaCl</span>
+      </div>
+      <div class="modal-model-preview" id="factSvg"></div>
+      <div class="modal-explanation-box" id="factText"></div>
+      <button class="check-btn" id="nextSubstanceBtn" style="width:100%;" onclick="closeFactAndContinue()">
+        Næste stof ➔
+      </button>
+    </div>
+  </div>
+
+  <!-- Sejrsboks -->
+  <div class="modal-overlay" id="winOverlay">
+    <div class="info-modal">
+      <div style="font-size:3.6rem;">⚛️🏆🎉</div>
+      <h2 style="font-family:'Fredoka',sans-serif; font-size:2rem; margin:0.4rem 0;">Mester i Kemi!</h2>
+      <p style="color:var(--text-muted); font-weight:700; margin-bottom:1.25rem;">
+        Du har matchet alle 25 kemiske formler, navne og atom-modeller!
+      </p>
+      <button class="check-btn" style="width:100%;" onclick="restartGame()">🔄 Spil en runde mere</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 3D-SKYGGER & ATOM-MODELLER (CPK-FARVER)
+    // =========================================================================
+    const ATOM_DEFS = `
+      <defs>
+        <radialGradient id="a-H" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/></radialGradient>
+        <radialGradient id="a-C" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#64748b"/><stop offset="55%" stop-color="#1e293b"/><stop offset="100%" stop-color="#020617"/></radialGradient>
+        <radialGradient id="a-O" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fca5a5"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></radialGradient>
+        <radialGradient id="a-N" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#93c5fd"/><stop offset="50%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/></radialGradient>
+        <radialGradient id="a-Cl" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#86efac"/><stop offset="50%" stop-color="#22c55e"/><stop offset="100%" stop-color="#14532d"/></radialGradient>
+        <radialGradient id="a-Na" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#d8b4fe"/><stop offset="50%" stop-color="#9333ea"/><stop offset="100%" stop-color="#4c1d95"/></radialGradient>
+        <radialGradient id="a-K" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#f9a8d4"/><stop offset="50%" stop-color="#db2777"/><stop offset="100%" stop-color="#831843"/></radialGradient>
+        <radialGradient id="a-S" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#854d0e"/></radialGradient>
+        <radialGradient id="a-Ca" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#a5f3fc"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#164e63"/></radialGradient>
+        <radialGradient id="a-Mg" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#99f6e4"/><stop offset="50%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#115e59"/></radialGradient>
+        <radialGradient id="a-Fe" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fdba74"/><stop offset="50%" stop-color="#c2410c"/><stop offset="100%" stop-color="#431407"/></radialGradient>
+      </defs>
+    `;
+
+    function atomSphere(cx, cy, r, type, label) {
+      const darkText = (type === 'H' || type === 'S' || type === 'Ca' || type === 'Mg');
+      return `
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#a-${type})" stroke="#0f172a" stroke-width="2.2"/>
+        <text x="${cx}" y="${cy + 4.2}" text-anchor="middle" font-family="'JetBrains Mono', monospace"
+              font-weight="800" font-size="${r >= 20 ? 13 : r >= 13 ? 10.5 : 8.5}" fill="${darkText ? '#0f172a' : '#ffffff'}">${label}</text>
+      `;
+    }
+
+    function bond(x1, y1, x2, y2, order = 1) {
+      if (order === 1) {
+        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>`;
+      }
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = (-dy / len), ny = (dx / len);
+      if (order === 2) {
+        return `
+          <line x1="${x1 + nx * 4.2}" y1="${y1 + ny * 4.2}" x2="${x2 + nx * 4.2}" y2="${y2 + ny * 4.2}" stroke="#64748b" stroke-width="4.2" stroke-linecap="round"/>
+          <line x1="${x1 - nx * 4.2}" y1="${y1 - ny * 4.2}" x2="${x2 - nx * 4.2}" y2="${y2 - ny * 4.2}" stroke="#64748b" stroke-width="4.2" stroke-linecap="round"/>
+        `;
+      }
+      return `
+        <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#64748b" stroke-width="3.2" stroke-linecap="round"/>
+        <line x1="${x1 + nx * 6.2}" y1="${y1 + ny * 6.2}" x2="${x2 + nx * 6.2}" y2="${y2 + ny * 6.2}" stroke="#64748b" stroke-width="3.2" stroke-linecap="round"/>
+        <line x1="${x1 - nx * 6.2}" y1="${y1 - ny * 6.2}" x2="${x2 - nx * 6.2}" y2="${y2 - ny * 6.2}" stroke="#64748b" stroke-width="3.2" stroke-linecap="round"/>
+      `;
+    }
+
+    // =========================================================================
+    // 25 KEMISKE FORBINDELSER MED LETFORSTÅELIGE FORKLARINGER
+    // =========================================================================
+    const MOLECULES = [
+      {
+        id: 'nacl',
+        formulaHtml: 'NaCl',
+        name: 'Natriumklorid',
+        fact: 'Natriumklorid er helt almindeligt køkkensalt. Det består af lige mange natrium- og klorid-ioner, der sidder låst sammen i et fast gitter som små krystaller.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(45, 32, 85, 32)}${bond(45, 66, 85, 66)}${bond(45, 32, 45, 66)}${bond(85, 32, 85, 66)}
+          ${atomSphere(45, 32, 16, 'Na', 'Na')}
+          ${atomSphere(85, 32, 20, 'Cl', 'Cl')}
+          ${atomSphere(45, 66, 20, 'Cl', 'Cl')}
+          ${atomSphere(85, 66, 16, 'Na', 'Na')}
+        </svg>`
+      },
+      {
+        id: 'h2o',
+        formulaHtml: 'H<sub>2</sub>O',
+        name: 'Vand',
+        fact: 'Vand er helt nødvendigt for alt liv på Jorden. Hvert vandmolekyle er formet som et lille V med ét oxygenatom i midten og to hydrogenatomer på siderne.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(75, 36, 42, 68)}${bond(75, 36, 108, 68)}
+          ${atomSphere(75, 36, 22, 'O', 'O')}
+          ${atomSphere(42, 68, 15, 'H', 'H')}
+          ${atomSphere(108, 68, 15, 'H', 'H')}
+        </svg>`
+      },
+      {
+        id: 'co2',
+        formulaHtml: 'CO<sub>2</sub>',
+        name: 'Kuldioxid',
+        fact: 'Kuldioxid er en usynlig gas, som vi udånder, og som planterne bruger til fotosyntese. Den giver også brus i sodavand og fungerer som drivhusgas i atmosfæren.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(30, 48, 75, 48, 2)}${bond(75, 48, 120, 48, 2)}
+          ${atomSphere(30, 48, 19, 'O', 'O')}
+          ${atomSphere(75, 48, 21, 'C', 'C')}
+          ${atomSphere(120, 48, 19, 'O', 'O')}
+        </svg>`
+      },
+      {
+        id: 'ch4',
+        formulaHtml: 'CH<sub>4</sub>',
+        name: 'Metan',
+        fact: 'Metan er en brændbar gas, som vi blandt andet kender som naturgas og biogas. Den dannes også i naturen – for eksempel i moser og i køers maver.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(75, 48, 75, 16)}${bond(75, 48, 42, 48)}${bond(75, 48, 108, 48)}${bond(75, 48, 75, 80)}
+          ${atomSphere(75, 48, 20, 'C', 'C')}
+          ${atomSphere(75, 16, 13, 'H', 'H')}
+          ${atomSphere(42, 48, 13, 'H', 'H')}
+          ${atomSphere(108, 48, 13, 'H', 'H')}
+          ${atomSphere(75, 80, 13, 'H', 'H')}
+        </svg>`
+      },
+      {
+        id: 'o2',
+        formulaHtml: 'O<sub>2</sub>',
+        name: 'Dioxygen (Ilt)',
+        fact: 'Dioxygen er den ilt i luften, som mennesker og dyr skal indånde for at overleve. Uden ilt kan et bål heller ikke brænde.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(52, 48, 98, 48, 2)}
+          ${atomSphere(52, 48, 22, 'O', 'O')}
+          ${atomSphere(98, 48, 22, 'O', 'O')}
+        </svg>`
+      },
+      {
+        id: 'nh3',
+        formulaHtml: 'NH<sub>3</sub>',
+        name: 'Ammoniak',
+        fact: 'Ammoniak er en gas med en meget skarp og stikkende lugt. Opløst i vand kender vi det som salmiakspiritus, og det bruges især til at lave kunstgødning.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(75, 34, 44, 68)}${bond(75, 34, 75, 74)}${bond(75, 34, 106, 68)}
+          ${atomSphere(75, 34, 21, 'N', 'N')}
+          ${atomSphere(44, 68, 13, 'H', 'H')}
+          ${atomSphere(75, 74, 13, 'H', 'H')}
+          ${atomSphere(106, 68, 13, 'H', 'H')}
+        </svg>`
+      },
+      {
+        id: 'hcl',
+        formulaHtml: 'HCl',
+        name: 'Saltsyre (Hydrogenklorid)',
+        fact: 'Saltsyre er en stærk syre. Du har faktisk en tynd udgave af den i din egen mavesæk, hvor den hjælper med at nedbryde maden og dræbe bakterier.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(50, 48, 92, 48)}
+          ${atomSphere(50, 48, 15, 'H', 'H')}
+          ${atomSphere(92, 48, 23, 'Cl', 'Cl')}
+        </svg>`
+      },
+      {
+        id: 'h2so4',
+        formulaHtml: 'H<sub>2</sub>SO<sub>4</sub>',
+        name: 'Svovlsyre',
+        fact: 'Svovlsyre er en meget stærk og ætsende syre. Den bruges blandt andet i bilbatterier og er et af de vigtigste kemikalier i industrien.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(75, 48, 75, 18, 2)}${bond(75, 48, 75, 78, 2)}${bond(75, 48, 44, 48)}${bond(75, 48, 106, 48)}
+          ${bond(44, 48, 22, 66)}${bond(106, 48, 128, 30)}
+          ${atomSphere(75, 48, 19, 'S', 'S')}
+          ${atomSphere(75, 18, 13, 'O', 'O')}
+          ${atomSphere(75, 78, 13, 'O', 'O')}
+          ${atomSphere(44, 48, 14, 'O', 'O')}
+          ${atomSphere(106, 48, 14, 'O', 'O')}
+          ${atomSphere(22, 66, 11, 'H', 'H')}
+          ${atomSphere(128, 30, 11, 'H', 'H')}
+        </svg>`
+      },
+      {
+        id: 'naoh',
+        formulaHtml: 'NaOH',
+        name: 'Natriumhydroxid',
+        fact: 'Natriumhydroxid kaldes også kaustisk soda. Det er en stærk base, som bruges i afløbsrens til at opløse fedt og hår, der stopper rørene.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(84, 48, 116, 48)}
+          ${atomSphere(42, 48, 19, 'Na', 'Na')}
+          ${atomSphere(84, 48, 18, 'O', 'O')}
+          ${atomSphere(116, 48, 13, 'H', 'H')}
+        </svg>`
+      },
+      {
+        id: 'caco3',
+        formulaHtml: 'CaCO<sub>3</sub>',
+        name: 'Kalciumkarbonat',
+        fact: 'Kalciumkarbonat er det samme som kalk. Det er det hårde stof i tavlekridt, æggeskaller, muslingeskaller og de hvide klinter ved Møns Klint.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(94, 48, 94, 18, 2)}${bond(94, 48, 68, 70)}${bond(94, 48, 120, 70)}
+          ${atomSphere(36, 48, 20, 'Ca', 'Ca')}
+          ${atomSphere(94, 48, 17, 'C', 'C')}
+          ${atomSphere(94, 18, 13, 'O', 'O')}
+          ${atomSphere(68, 70, 13, 'O', 'O')}
+          ${atomSphere(120, 70, 13, 'O', 'O')}
+        </svg>`
+      },
+      {
+        id: 'fe2o3',
+        formulaHtml: 'Fe<sub>2</sub>O<sub>3</sub>',
+        name: 'Jern(III)oxid (Rust)',
+        fact: 'Når en jernlåge eller cykelkæde udsættes for vand og ilt i lang tid, går jernet i forbindelse med ilten og bliver til rødbrun rust.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(52, 48, 26, 48, 2)}${bond(52, 48, 75, 48)}${bond(75, 48, 98, 48)}${bond(98, 48, 124, 48, 2)}
+          ${atomSphere(26, 48, 14, 'O', 'O')}
+          ${atomSphere(52, 48, 19, 'Fe', 'Fe')}
+          ${atomSphere(75, 48, 14, 'O', 'O')}
+          ${atomSphere(98, 48, 19, 'Fe', 'Fe')}
+          ${atomSphere(124, 48, 14, 'O', 'O')}
+        </svg>`
+      },
+      {
+        id: 'c6h12o6',
+        formulaHtml: 'C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>',
+        name: 'Glukose (Druesukker)',
+        fact: 'Glukose er druesukker – kroppens og hjernens hurtigste brændstof. Grønne planter danner glukose ud fra vand, kuldioxid og sollys.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(56, 26, 94, 26)}${bond(94, 26, 114, 48)}${bond(114, 48, 94, 72)}${bond(94, 72, 56, 72)}${bond(56, 72, 36, 48)}${bond(36, 48, 56, 26)}
+          ${bond(36, 48, 16, 36)}${bond(16, 36, 16, 58)}
+          ${bond(56, 26, 46, 10)}${bond(94, 26, 106, 12)}${bond(94, 72, 106, 86)}${bond(56, 72, 46, 86)}
+          ${atomSphere(56, 26, 11, 'C', 'C')}
+          ${atomSphere(94, 26, 11, 'C', 'C')}
+          ${atomSphere(114, 48, 11, 'O', 'O')}
+          ${atomSphere(94, 72, 11, 'C', 'C')}
+          ${atomSphere(56, 72, 11, 'C', 'C')}
+          ${atomSphere(36, 48, 11, 'C', 'C')}
+          ${atomSphere(16, 36, 10, 'C', 'C')}
+          ${atomSphere(16, 58, 9, 'O', 'O')}
+          ${atomSphere(46, 10, 9, 'O', 'O')}
+          ${atomSphere(106, 12, 9, 'O', 'O')}
+          ${atomSphere(106, 86, 9, 'O', 'O')}
+          ${atomSphere(46, 86, 9, 'O', 'O')}
+        </svg>`
+      },
+      {
+        id: 'n2',
+        formulaHtml: 'N<sub>2</sub>',
+        name: 'Dinitrogen (Kvælstof)',
+        fact: 'Hele 78 % af den luft, du trækker ned i lungerne lige nu, er dinitrogen. De to atomer sidder ekstremt godt fast sammen med en trippelbinding.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(52, 48, 98, 48, 3)}
+          ${atomSphere(52, 48, 22, 'N', 'N')}
+          ${atomSphere(98, 48, 22, 'N', 'N')}
+        </svg>`
+      },
+      {
+        id: 'h2',
+        formulaHtml: 'H<sub>2</sub>',
+        name: 'Dihydrogen (Brint)',
+        fact: 'Dihydrogen (brint) er det letteste stof i hele universet. Det kan bruges som grønt brændstof i brintbiler, hvor udstødningen blot er rent vanddamp.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(56, 48, 94, 48)}
+          ${atomSphere(56, 48, 19, 'H', 'H')}
+          ${atomSphere(94, 48, 19, 'H', 'H')}
+        </svg>`
+      },
+      {
+        id: 'cl2',
+        formulaHtml: 'Cl<sub>2</sub>',
+        name: 'Diklor (Klor)',
+        fact: 'Diklor er en gulgrøn og giftig gas med en skarp lugt. Små mængder klorforbindelser bruges til at holde vandet i svømmehaller frit for bakterier.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(52, 48, 98, 48)}
+          ${atomSphere(52, 48, 22, 'Cl', 'Cl')}
+          ${atomSphere(98, 48, 22, 'Cl', 'Cl')}
+        </svg>`
+      },
+      {
+        id: 'co',
+        formulaHtml: 'CO',
+        name: 'Kulilte (Carbonmonoxid)',
+        fact: 'Kulilte er en meget farlig, usynlig og lugtfri gas, der opstår, når noget brænder med for lidt ilt – for eksempel i en defekt brændeovn.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(52, 48, 98, 48, 3)}
+          ${atomSphere(52, 48, 21, 'C', 'C')}
+          ${atomSphere(98, 48, 20, 'O', 'O')}
+        </svg>`
+      },
+      {
+        id: 'so2',
+        formulaHtml: 'SO<sub>2</sub>',
+        name: 'Svovldioxid',
+        fact: 'Svovldioxid er en stikkende gas, som bl.a. kommer ud af vulkaner og ved afbrænding af kul og olie. Når den blandes med regnvand, giver den syreregn.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(75, 34, 40, 68, 2)}${bond(75, 34, 110, 68, 2)}
+          ${atomSphere(75, 34, 21, 'S', 'S')}
+          ${atomSphere(40, 68, 17, 'O', 'O')}
+          ${atomSphere(110, 68, 17, 'O', 'O')}
+        </svg>`
+      },
+      {
+        id: 'no2',
+        formulaHtml: 'NO<sub>2</sub>',
+        name: 'Nitrogendioxid',
+        fact: 'Nitrogendioxid er en rødbrun gas, der især dannes i varme bilmotorer og kraftværker. Den er med til at give smog og luftforurening i store byer.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(75, 34, 40, 68, 2)}${bond(75, 34, 110, 68)}
+          ${atomSphere(75, 34, 21, 'N', 'N')}
+          ${atomSphere(40, 68, 17, 'O', 'O')}
+          ${atomSphere(110, 68, 17, 'O', 'O')}
+        </svg>`
+      },
+      {
+        id: 'h2o2',
+        formulaHtml: 'H<sub>2</sub>O<sub>2</sub>',
+        name: 'Brintoverilte (Hydrogenperoxid)',
+        fact: 'Brintoverilte minder om vand, men har et ekstra oxygenatom. Det bruser op, når det rammer bakterier, og bruges til at rense sår eller blege hår.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(56, 48, 94, 48)}${bond(56, 48, 34, 24)}${bond(94, 48, 116, 72)}
+          ${atomSphere(56, 48, 19, 'O', 'O')}
+          ${atomSphere(94, 48, 19, 'O', 'O')}
+          ${atomSphere(34, 24, 13, 'H', 'H')}
+          ${atomSphere(116, 72, 13, 'H', 'H')}
+        </svg>`
+      },
+      {
+        id: 'c2h5oh',
+        formulaHtml: 'C<sub>2</sub>H<sub>5</sub>OH',
+        name: 'Ethanol (Almindelig alkohol)',
+        fact: 'Ethanol er den alkohol, der findes i håndsprit, øl og vin. Den bruges også som biobrændstof og opløsningsmiddel i laboratoriet.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(42, 48, 76, 48)}${bond(76, 48, 108, 48)}${bond(108, 48, 132, 34)}
+          ${bond(42, 48, 42, 20)}${bond(42, 48, 42, 76)}${bond(42, 48, 18, 48)}
+          ${bond(76, 48, 76, 20)}${bond(76, 48, 76, 76)}
+          ${atomSphere(42, 48, 16, 'C', 'C')}
+          ${atomSphere(76, 48, 16, 'C', 'C')}
+          ${atomSphere(108, 48, 15, 'O', 'O')}
+          ${atomSphere(132, 34, 10, 'H', 'H')}
+          ${atomSphere(42, 20, 10, 'H', 'H')}
+          ${atomSphere(42, 76, 10, 'H', 'H')}
+          ${atomSphere(18, 48, 10, 'H', 'H')}
+          ${atomSphere(76, 20, 10, 'H', 'H')}
+          ${atomSphere(76, 76, 10, 'H', 'H')}
+        </svg>`
+      },
+      {
+        id: 'ch3cooh',
+        formulaHtml: 'CH<sub>3</sub>COOH',
+        name: 'Eddikesyre',
+        fact: 'Eddikesyre er det stof, der giver almindelig husholdningseddike sin sure smag og lugt. Den er god til at fjerne kalk i elkedlen.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(44, 48, 84, 48)}${bond(84, 48, 84, 18, 2)}${bond(84, 48, 114, 66)}${bond(114, 66, 136, 52)}
+          ${bond(44, 48, 44, 20)}${bond(44, 48, 44, 76)}${bond(44, 48, 18, 48)}
+          ${atomSphere(44, 48, 16, 'C', 'C')}
+          ${atomSphere(84, 48, 16, 'C', 'C')}
+          ${atomSphere(84, 18, 13, 'O', 'O')}
+          ${atomSphere(114, 66, 14, 'O', 'O')}
+          ${atomSphere(136, 52, 10, 'H', 'H')}
+          ${atomSphere(44, 20, 10, 'H', 'H')}
+          ${atomSphere(44, 76, 10, 'H', 'H')}
+          ${atomSphere(18, 48, 10, 'H', 'H')}
+        </svg>`
+      },
+      {
+        id: 'c3h8',
+        formulaHtml: 'C<sub>3</sub>H<sub>8</sub>',
+        name: 'Propan',
+        fact: 'Propan er den brændbare gas, der er inde i gule gasflasker til gasgrillen eller ukrudtsbrænderen. Den består af en lille kæde på tre carbonatomer.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(40, 54, 75, 40)}${bond(75, 40, 110, 54)}
+          ${bond(40, 54, 18, 66)}${bond(40, 54, 34, 28)}${bond(40, 54, 46, 80)}
+          ${bond(75, 40, 66, 16)}${bond(75, 40, 84, 16)}
+          ${bond(110, 54, 132, 66)}${bond(110, 54, 116, 28)}${bond(110, 54, 104, 80)}
+          ${atomSphere(40, 54, 15, 'C', 'C')}
+          ${atomSphere(75, 40, 15, 'C', 'C')}
+          ${atomSphere(110, 54, 15, 'C', 'C')}
+          ${atomSphere(18, 66, 9, 'H', 'H')}${atomSphere(34, 28, 9, 'H', 'H')}${atomSphere(46, 80, 9, 'H', 'H')}
+          ${atomSphere(66, 16, 9, 'H', 'H')}${atomSphere(84, 16, 9, 'H', 'H')}
+          ${atomSphere(132, 66, 9, 'H', 'H')}${atomSphere(116, 28, 9, 'H', 'H')}${atomSphere(104, 80, 9, 'H', 'H')}
+        </svg>`
+      },
+      {
+        id: 'cao',
+        formulaHtml: 'CaO',
+        name: 'Kalciumoxid (Brændt kalk)',
+        fact: 'Kalciumoxid kaldes også brændt kalk. Det fremstilles ved at varme kalksten meget kraftigt op og bruges til at lave cement og mørtel til mursten.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(48, 32, 92, 32)}${bond(48, 66, 92, 66)}${bond(48, 32, 48, 66)}${bond(92, 32, 92, 66)}
+          ${atomSphere(48, 32, 18, 'Ca', 'Ca')}
+          ${atomSphere(92, 32, 17, 'O', 'O')}
+          ${atomSphere(48, 66, 17, 'O', 'O')}
+          ${atomSphere(92, 66, 18, 'Ca', 'Ca')}
+        </svg>`
+      },
+      {
+        id: 'kcl',
+        formulaHtml: 'KCl',
+        name: 'Kaliumklorid',
+        fact: 'Kaliumklorid ligner almindeligt køkkensalt, men har kalium i stedet for natrium. Det bruges som vigtig gødning til planter og som vejsalt om vinteren.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(46, 32, 90, 32)}${bond(46, 66, 90, 66)}${bond(46, 32, 46, 66)}${bond(90, 32, 90, 66)}
+          ${atomSphere(46, 32, 18, 'K', 'K')}
+          ${atomSphere(90, 32, 19, 'Cl', 'Cl')}
+          ${atomSphere(46, 66, 19, 'Cl', 'Cl')}
+          ${atomSphere(90, 66, 18, 'K', 'K')}
+        </svg>`
+      },
+      {
+        id: 'mgo',
+        formulaHtml: 'MgO',
+        name: 'Magnesiumoxid',
+        fact: 'Når man sætter ild til et magnesiumbånd i fysik/kemi, brænder det med et blændende hvidt lys og bliver til det hvide pulver magnesiumoxid.',
+        svg: `<svg width="150" height="96" viewBox="0 0 150 96">${ATOM_DEFS}
+          ${bond(48, 32, 90, 32)}${bond(48, 66, 90, 66)}${bond(48, 32, 48, 66)}${bond(90, 32, 90, 66)}
+          ${atomSphere(48, 32, 16, 'Mg', 'Mg')}
+          ${atomSphere(90, 32, 18, 'O', 'O')}
+          ${atomSphere(48, 66, 18, 'O', 'O')}
+          ${atomSphere(90, 66, 16, 'Mg', 'Mg')}
+        </svg>`
+      }
+    ];
+
+    // =========================================================================
+    // SPILTILSTAND
+    // =========================================================================
+    let quizQueue = [];
+    let currentTarget = null;
+    let givenType = 'formula'; // 'formula' | 'name' | 'model'
+    let selectedMap = {}; // { formula?: id, name?: id, model?: id }
+    let solvedCount = 0;
+    let streak = 0;
+    let soundEnabled = true;
+    let isLocked = false;
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function restartGame() {
+      document.getElementById('winOverlay').style.display = 'none';
+      document.getElementById('factOverlay').style.display = 'none';
+      solvedCount = 0;
+      streak = 0;
+      isLocked = false;
+      updateHud();
+      quizQueue = shuffle(MOLECULES);
+      loadNextQuizItem();
+    }
+
+    function updateHud() {
+      document.getElementById('scoreDisplay').textContent = `${solvedCount} / ${MOLECULES.length}`;
+      document.getElementById('streakDisplay').textContent = streak;
+    }
+
+    // =========================================================================
+    // SAML TREKLØVERET
+    // =========================================================================
+    function loadNextQuizItem() {
+      if (quizQueue.length === 0) {
+        playWinFanfare();
+        launchConfetti();
+        document.getElementById('winOverlay').style.display = 'flex';
+        return;
+      }
+
+      isLocked = false;
+      currentTarget = quizQueue.pop();
+      const types = ['formula', 'name', 'model'];
+      givenType = types[Math.floor(Math.random() * types.length)];
+      selectedMap = { [givenType]: currentTarget.id };
+
+      document.getElementById('feedbackBanner').style.display = 'none';
+      renderTrioSlots();
+      renderChoiceColumns();
+      updateVerifyBtn();
+    }
+
+    function renderSlotContent(type, molId) {
+      if (!molId) {
+        return `<span style="color:var(--text-muted); font-weight:700; font-size:0.95rem;">Vælg herunder</span>`;
+      }
+      const mol = MOLECULES.find(m => m.id === molId);
+      if (type === 'formula') return `<div class="formula-text">${mol.formulaHtml}</div>`;
+      if (type === 'name') return `<div class="chem-name-text">${mol.name}</div>`;
+      return mol.svg;
+    }
+
+    function renderTrioSlots(statusClass = '') {
+      const slotsEl = document.getElementById('trioSlots');
+      const meta = [
+        { key: 'formula', label: 'Kemisk formel' },
+        { key: 'name', label: 'Kemisk navn' },
+        { key: 'model', label: 'Atom-model' }
+      ];
+
+      slotsEl.innerHTML = meta.map(m => {
+        const isGiven = m.key === givenType;
+        const val = selectedMap[m.key];
+        let cls = 'slot-card';
+        if (isGiven) cls += ' given';
+        else if (statusClass) cls += ` ${statusClass}`;
+        else if (val) cls += ' filled';
+
+        return `
+          <div class="${cls}">
+            <span class="slot-label">${m.label}</span>
+            ${isGiven ? '<span class="slot-badge-given">Givet</span>' : ''}
+            ${renderSlotContent(m.key, val)}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderChoiceColumns() {
+      const section = document.getElementById('choicesSection');
+      const missingTypes = ['formula', 'name', 'model'].filter(t => t !== givenType);
+
+      const labelMap = {
+        formula: 'Vælg den rigtige formel',
+        name: 'Vælg det rigtige navn',
+        model: 'Vælg den rigtige atom-model'
+      };
+
+      section.innerHTML = missingTypes.map(type => {
+        const distractors = shuffle(MOLECULES.filter(m => m.id !== currentTarget.id)).slice(0, 3);
+        const options = shuffle([currentTarget, ...distractors]);
+
+        const buttonsHtml = options.map(opt => {
+          const isSel = selectedMap[type] === opt.id;
+          let inner = '';
+          if (type === 'formula') inner = `<span class="formula-text" style="font-size:1.3rem;">${opt.formulaHtml}</span>`;
+          else if (type === 'name') inner = `<span style="font-size:1.02rem;">${opt.name}</span>`;
+          else inner = opt.svg;
+
+          return `
+            <button type="button" class="choice-btn ${isSel ? 'selected' : ''}"
+                    onclick="selectQuizOption('${type}', '${opt.id}')">
+              ${inner}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="choice-column">
+            <h3>${labelMap[type]}</h3>
+            <div class="choice-grid">${buttonsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectQuizOption(type, molId) {
+      if (isLocked) return;
+      selectedMap[type] = molId;
+      playClickSound(480);
+      renderTrioSlots();
+      document.querySelectorAll('#choicesSection .choice-column').forEach((col, idx) => {
+        const missingTypes = ['formula', 'name', 'model'].filter(t => t !== givenType);
+        const colType = missingTypes[idx];
+        col.querySelectorAll('.choice-btn').forEach(btn => {
+          const isMatch = btn.getAttribute('onclick').includes(`'${selectedMap[colType]}'`);
+          btn.classList.toggle('selected', isMatch);
+        });
+      });
+      updateVerifyBtn();
+    }
+
+    function updateVerifyBtn() {
+      const ready = Boolean(selectedMap.formula && selectedMap.name && selectedMap.model) && !isLocked;
+      document.getElementById('verifyBtn').disabled = !ready;
+    }
+
+    function verifyTrio() {
+      if (isLocked) return;
+      isLocked = true;
+      document.getElementById('verifyBtn').disabled = true;
+
+      const isCorrect =
+        selectedMap.formula === currentTarget.id &&
+        selectedMap.name === currentTarget.id &&
+        selectedMap.model === currentTarget.id;
+
+      const fb = document.getElementById('feedbackBanner');
+
+      if (isCorrect) {
+        solvedCount++;
+        streak++;
+        updateHud();
+        renderTrioSlots('correct');
+        playSuccessSound();
+
+        // Vis infoboks med forklaring om stoffet
+        document.getElementById('factTitle').textContent = currentTarget.name;
+        document.getElementById('factFormula').innerHTML = currentTarget.formulaHtml;
+        document.getElementById('factSvg').innerHTML = currentTarget.svg;
+        document.getElementById('factText').textContent = currentTarget.fact;
+        document.getElementById('nextSubstanceBtn').textContent =
+          quizQueue.length === 0 ? 'Se resultat 🏆' : 'Næste stof ➔';
+
+        setTimeout(() => {
+          document.getElementById('factOverlay').style.display = 'flex';
+          document.getElementById('nextSubstanceBtn').focus();
+        }, 320);
+      } else {
+        streak = 0;
+        updateHud();
+        renderTrioSlots('wrong');
+        playErrorSound();
+        fb.className = 'feedback-banner err';
+        fb.innerHTML = `❌ Ikke helt! Det rigtige svar var <strong>${currentTarget.formulaHtml} = ${currentTarget.name}</strong>. Vi tager den igen senere!`;
+        quizQueue.unshift(currentTarget);
+        setTimeout(loadNextQuizItem, 2400);
+      }
+    }
+
+    function closeFactAndContinue() {
+      document.getElementById('factOverlay').style.display = 'none';
+      loadNextQuizItem();
+    }
+
+    // =========================================================================
+    // LYD, KONFETTI & TEMA
+    // =========================================================================
+    let sharedCtx = null;
+    function getCtx() {
+      if (!sharedCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) sharedCtx = new AC();
+      }
+      if (sharedCtx && sharedCtx.state === 'suspended') sharedCtx.resume().catch(() => {});
+      return sharedCtx;
+    }
+
+    function playClickSound(freq) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.07, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.09);
+      } catch (e) {}
+    }
+
+    function playSuccessSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        [523.25, 659.25].forEach((f, i) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'triangle'; osc.frequency.value = f;
+          gain.gain.setValueAtTime(0.11, ctx.currentTime + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.24);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.08); osc.stop(ctx.currentTime + i * 0.08 + 0.26);
+        });
+      } catch (e) {}
+    }
+
+    function playErrorSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sawtooth'; osc.frequency.value = 180;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.24);
+      } catch (e) {}
+    }
+
+    function playWinFanfare() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'triangle'; osc.frequency.value = f;
+          gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.09 + 0.32);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.09); osc.stop(ctx.currentTime + i * 0.09 + 0.34);
+        });
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      const colors = ['#facc15', '#3b82f6', '#10b981', '#ef4444', '#a855f7'];
+      for (let i = 0; i < 65; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.style.left = `${Math.random() * 100}vw`;
+        p.style.backgroundColor = colors[i % colors.length];
+        p.style.animationDuration = `${1.5 + Math.random() * 1.4}s`;
+        p.style.animationDelay = `${Math.random() * 0.3}s`;
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 3200);
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement, btn = document.getElementById('themeBtn');
+      if (html.getAttribute('data-theme') === 'dark') {
+        html.removeAttribute('data-theme'); btn.textContent = '🌙'; localStorage.setItem('theme', 'light');
+      } else {
+        html.setAttribute('data-theme', 'dark'); btn.textContent = '☀️'; localStorage.setItem('theme', 'dark');
+      }
+    }
+
+    (function init() {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeBtn').textContent = '☀️';
+      }
+      restartGame();
+    })();
+  </script>
+</body>
+</html>
