@@ -275,14 +275,14 @@
       </div>
     </div>
 
-    <p class="hint-footer">Tip: Brug alle tasterne A–Å på dit tastatur. Spillet slutter, hvis alle 8 højhuse bliver sprunget i luften.</p>
+    <p class="hint-footer">Tip: Brug alle tasterne a-å på dit tastatur. Spillet slutter, hvis alle 8 højhuse bliver sprunget i luften.</p>
   </main>
 
   <script>
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
-    const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ";
+    const ALPHABET = "abcdefghijklmnopqrstuvzxyæøå";
     const GROUND_Y = canvas.height - 28;
     const START_SPEED = 34; // Meget langsom starthastighed (pixels/sek)
     const BUILDING_COUNT = 8;
@@ -426,7 +426,7 @@
       if (!isRunning) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-      const key = e.key.toUpperCase();
+      const key = e.key.toLowerCase();
       if (key.length !== 1 || !ALPHABET.includes(key)) return;
 
       // Find alle bomber med det trykkede bogstav, og spræng den laveste (farligste) først
