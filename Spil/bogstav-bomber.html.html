@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bogstav-Bomber – Spil og Lær</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Segoe+UI:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #eef6ff;
+      --surface: #ffffff;
+      --panel: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+      --border: #cbd5e1;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #080f1e;
+      --surface: #131e32;
+      --panel: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --danger: #f87171;
+      --warning: #fbbf24;
+      --success: #34d399;
+      --border: #26354d;
+      --shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    header {
+      background-color: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 0.65rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      padding: 0.4rem 0.9rem;
+      border-radius: 12px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .back-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+    }
+
+    .game-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .icon-btn {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.15rem;
+    }
+
+    main {
+      max-width: 920px;
+      width: 100%;
+      margin: 0.9rem auto;
+      padding: 0 1rem 2rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    /* HUD */
+    .hud-bar {
+      width: 100%;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 0.65rem 1rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .stats-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      padding: 0.32rem 0.78rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    /* Spilområde */
+    .game-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 24px;
+      border: 4px solid var(--primary-dark);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      background: #0f172a;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9.2;
+    }
+
+    /* Start / Game Over overlay */
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      color: #ffffff;
+      z-index: 20;
+    }
+
+    .board-overlay h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2.1rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .board-overlay p {
+      font-size: 1.05rem;
+      font-weight: 600;
+      max-width: 440px;
+      margin-bottom: 1.25rem;
+      color: #e2e8f0;
+    }
+
+    .big-play-btn {
+      background: linear-gradient(180deg, #10b981, #059669);
+      color: #ffffff;
+      border: 2px solid #047857;
+      box-shadow: 0 5px 0 #047857;
+      padding: 0.85rem 2.2rem;
+      border-radius: 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .big-play-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .hint-footer {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="../index.html" class="back-btn">← Tilbage</a>
+      <div class="game-title">💣 Bogstav-Bomber</div>
+      <div class="header-actions">
+        <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="Lyd til/fra">🔊</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hud-bar">
+      <div class="stats-group">
+        <span class="stat-pill">💥 Sprængt: <span id="scoreDisplay">0</span></span>
+        <span class="stat-pill">⚡ Tempo: <span id="speedDisplay">100%</span></span>
+        <span class="stat-pill">🏆 Rekord: <span id="highScoreDisplay">0</span></span>
+      </div>
+      <span class="stat-pill">🏙️ Huse tilbage: <span id="housesDisplay">8 / 8</span></span>
+    </section>
+
+    <div class="game-wrap">
+      <canvas id="gameCanvas" width="920" height="530"></canvas>
+
+      <div class="board-overlay" id="boardOverlay">
+        <div style="font-size:3.2rem; margin-bottom:0.25rem;">💣🏙️⌨️</div>
+        <h2 id="overlayTitle">Red byen med tastaturet!</h2>
+        <p id="overlayDesc">Der falder bomber ned over højhusene. Tryk på bogstavet på dit tastatur for at sprænge bomben, inden den rammer et hus. Tempoet starter helt roligt og stiger stille og roligt!</p>
+        <button class="big-play-btn" id="overlayBtn" onclick="startGame()">▶ Start spillet</button>
+      </div>
+    </div>
+
+    <p class="hint-footer">Tip: Brug alle tasterne A–Å på dit tastatur. Spillet slutter, hvis alle 8 højhuse bliver sprunget i luften.</p>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ";
+    const GROUND_Y = canvas.height - 28;
+    const START_SPEED = 34; // Meget langsom starthastighed (pixels/sek)
+    const BUILDING_COUNT = 8;
+
+    let isRunning = false;
+    let soundEnabled = true;
+    let score = 0;
+    let highScore = Number(localStorage.getItem('bogstavBomberHighScore') || 0);
+    let shakeTime = 0;
+    let shakeIntensity = 0;
+
+    let buildings = [];
+    let bombs = [];
+    let particles = [];
+    let floatingTexts = [];
+    let stars = [];
+
+    let spawnTimer = 0;
+    let lastFrameTime = 0;
+    let animId = null;
+
+    document.getElementById('highScoreDisplay').textContent = highScore;
+
+    // Generer stjerner til himlen
+    for (let i = 0; i < 65; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * (GROUND_Y - 140),
+        r: 1 + Math.random() * 1.8,
+        alpha: 0.4 + Math.random() * 0.6
+      });
+    }
+
+    // Byg 8 højhuse med forskellige højder og vinduesrækker
+    function initBuildings() {
+      buildings = [];
+      const totalPadding = 68;
+      const gap = 16;
+      const width = (canvas.width - totalPadding - gap * (BUILDING_COUNT - 1)) / BUILDING_COUNT;
+      const heights = [125, 165, 140, 190, 155, 175, 130, 160];
+
+      for (let i = 0; i < BUILDING_COUNT; i++) {
+        const h = heights[i];
+        const x = totalPadding / 2 + i * (width + gap);
+        const y = GROUND_Y - h;
+
+        const windows = [];
+        const cols = 3;
+        const rows = Math.floor((h - 26) / 26);
+        const winW = 14;
+        const winH = 16;
+        const padX = (width - cols * winW) / (cols + 1);
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            windows.push({
+              x: x + padX + c * (winW + padX),
+              y: y + 18 + r * 26,
+              w: winW,
+              h: winH,
+              lit: Math.random() > 0.28
+            });
+          }
+        }
+
+        buildings.push({
+          id: i,
+          x,
+          y,
+          w: width,
+          h,
+          alive: true,
+          windows
+        });
+      }
+    }
+
+    // Beregn nuværende faldhastighed – starter meget langsomt og øges gradvist
+    function getCurrentSpeed() {
+      return START_SPEED + score * 2.6;
+    }
+
+    // Beregn tid mellem nye bomber – bliver gradvist kortere
+    function getSpawnInterval() {
+      return Math.max(0.85, 3.1 - score * 0.06);
+    }
+
+    function startGame() {
+      document.getElementById('boardOverlay').style.display = 'none';
+      score = 0;
+      bombs = [];
+      particles = [];
+      floatingTexts = [];
+      shakeTime = 0;
+      initBuildings();
+      updateHud();
+
+      spawnBomb();
+      spawnTimer = getSpawnInterval();
+
+      isRunning = true;
+      lastFrameTime = performance.now();
+      cancelAnimationFrame(animId);
+      animId = requestAnimationFrame(gameLoop);
+    }
+
+    function spawnBomb() {
+      const aliveBuildings = buildings.filter(b => b.alive);
+      if (aliveBuildings.length === 0) return;
+
+      // Vælg et tilfældigt stående hus som mål
+      const targetBuilding = aliveBuildings[Math.floor(Math.random() * aliveBuildings.length)];
+      const letter = ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+
+      // Undgå at spawne for tæt på kanten af huset
+      const x = targetBuilding.x + 20 + Math.random() * Math.max(10, targetBuilding.w - 40);
+
+      bombs.push({
+        x,
+        y: -28,
+        letter,
+        targetId: targetBuilding.id,
+        speed: getCurrentSpeed() * (0.9 + Math.random() * 0.2),
+        swayPhase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function updateHud() {
+      const aliveCount = buildings.filter(b => b.alive).length;
+      const pct = Math.round((getCurrentSpeed() / START_SPEED) * 100);
+      document.getElementById('scoreDisplay').textContent = score;
+      document.getElementById('speedDisplay').textContent = `${pct}%`;
+      document.getElementById('housesDisplay').textContent = `${aliveCount} / ${BUILDING_COUNT}`;
+      document.getElementById('highScoreDisplay').textContent = highScore;
+    }
+
+    // =========================================================================
+    // TASTATUR-INPUT: SPRÆNG DEN BOMBE, DER ER TÆTTEST PÅ HUSENE
+    // =========================================================================
+    window.addEventListener('keydown', e => {
+      if (!isRunning) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const key = e.key.toUpperCase();
+      if (key.length !== 1 || !ALPHABET.includes(key)) return;
+
+      // Find alle bomber med det trykkede bogstav, og spræng den laveste (farligste) først
+      const matching = bombs.filter(b => b.letter === key);
+      if (matching.length > 0) {
+        matching.sort((a, b) => b.y - a.y);
+        const bomb = matching[0];
+        const idx = bombs.indexOf(bomb);
+        if (idx !== -1) {
+          bombs.splice(idx, 1);
+          createExplosion(bomb.x, bomb.y, ['#facc15', '#f97316', '#ef4444', '#ffffff'], 24);
+          floatingTexts.push({
+            x: bomb.x,
+            y: bomb.y - 10,
+            text: `💥 ${bomb.letter}`,
+            color: '#fef08a',
+            life: 0.75
+          });
+          score++;
+          if (score > highScore) {
+            highScore = score;
+            localStorage.setItem('bogstavBomberHighScore', String(highScore));
+          }
+          playPopBoomSound();
+          updateHud();
+        }
+      } else {
+        playMissClickSound();
+      }
+    });
+
+    // =========================================================================
+    // SPIL-LOOP
+    // =========================================================================
+    function gameLoop(now) {
+      if (!isRunning) return;
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      update(dt);
+      draw();
+
+      animId = requestAnimationFrame(gameLoop);
+    }
+
+    function update(dt) {
+      if (shakeTime > 0) {
+        shakeTime = Math.max(0, shakeTime - dt);
+      }
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnBomb();
+        spawnTimer = getSpawnInterval();
+      }
+
+      // Opdater bomber og tjek kollision med højhuse eller jord
+      const baseSpeed = getCurrentSpeed();
+      for (let i = bombs.length - 1; i >= 0; i--) {
+        const b = bombs[i];
+        b.speed = Math.max(b.speed, baseSpeed * 0.92);
+        b.y += b.speed * dt;
+        b.swayPhase += dt * 3;
+
+        // Tjek om bomben rammer et stående højhus
+        let hitBuilding = null;
+        for (const h of buildings) {
+          if (!h.alive) continue;
+          if (b.x >= h.x - 10 && b.x <= h.x + h.w + 10 && b.y + 18 >= h.y) {
+            hitBuilding = h;
+            break;
+          }
+        }
+
+        if (hitBuilding) {
+          hitBuilding.alive = false;
+          bombs.splice(i, 1);
+          createExplosion(
+            hitBuilding.x + hitBuilding.w / 2,
+            hitBuilding.y + hitBuilding.h / 2,
+            ['#ef4444', '#f97316', '#facc15', '#64748b', '#1e293b'],
+            42
+          );
+          shakeTime = 0.35;
+          shakeIntensity = 9;
+          playBuildingDestroySound();
+          updateHud();
+
+          // Tjek om alle højhuse er væk
+          if (buildings.every(h => !h.alive)) {
+            endGame();
+            return;
+          }
+        } else if (b.y >= GROUND_Y - 12) {
+          bombs.splice(i, 1);
+          createExplosion(b.x, GROUND_Y - 10, ['#94a3b8', '#f97316', '#facc15'], 18);
+          playPopBoomSound();
+        }
+      }
+
+      // Opdater partikler
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 180 * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      // Opdater svævende tekst
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 42 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+    }
+
+    function createExplosion(x, y, colors, count) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 55 + Math.random() * 210;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 60,
+          r: 3 + Math.random() * 5.5,
+          color: colors[i % colors.length],
+          life: 0.4 + Math.random() * 0.45
+        });
+      }
+    }
+
+    function endGame() {
+      isRunning = false;
+      cancelAnimationFrame(animId);
+      draw();
+
+      const ov = document.getElementById('boardOverlay');
+      document.getElementById('overlayTitle').textContent = '💥 Byen er væk!';
+      document.getElementById('overlayDesc').textContent =
+        `Flot kæmpet! Du nåede at sprænge ${score} bomber, før alle 8 højhuse blev ramt.`;
+      document.getElementById('overlayBtn').textContent = '🔄 Spil igen';
+      ov.style.display = 'flex';
+    }
+
+    // =========================================================================
+    // TEGNING
+    // =========================================================================
+    function draw() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      ctx.save();
+
+      if (shakeTime > 0) {
+        const dx = (Math.random() - 0.5) * shakeIntensity * 2;
+        const dy = (Math.random() - 0.5) * shakeIntensity * 2;
+        ctx.translate(dx, dy);
+      }
+
+      // Himmel-baggrund
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+      if (isDark) {
+        skyGrad.addColorStop(0, '#060c1a');
+        skyGrad.addColorStop(1, '#1e293b');
+      } else {
+        skyGrad.addColorStop(0, '#1e3a8a');
+        skyGrad.addColorStop(1, '#3b82f6');
+      }
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Stjerner / måne
+      stars.forEach(s => {
+        ctx.fillStyle = `rgba(255, 255, 255, ${isDark ? s.alpha : s.alpha * 0.55})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.beginPath();
+      ctx.arc(82, 74, 28, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef08a';
+      ctx.fill();
+
+      // Jord / gade
+      ctx.fillStyle = isDark ? '#0f172a' : '#334155';
+      ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
+      ctx.fillStyle = isDark ? '#334155' : '#64748b';
+      ctx.fillRect(0, GROUND_Y, canvas.width, 4);
+
+      // Tegn højhuse (eller ruiner hvis de er sprunget i luften)
+      buildings.forEach(h => {
+        if (h.alive) {
+          ctx.fillStyle = isDark ? '#1e293b' : '#475569';
+          ctx.strokeStyle = isDark ? '#334155' : '#1e293b';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(h.x, h.y, h.w, h.h, [6, 6, 0, 0]);
+          ctx.fill();
+          ctx.stroke();
+
+          // Tag-detalje
+          ctx.fillStyle = isDark ? '#475569' : '#64748b';
+          ctx.fillRect(h.x + 8, h.y - 6, h.w - 16, 6);
+
+          // Vinduer
+          h.windows.forEach(win => {
+            ctx.fillStyle = win.lit ? '#fde047' : (isDark ? '#0f172a' : '#334155');
+            ctx.beginPath();
+            ctx.roundRect(win.x, win.y, win.w, win.h, 2);
+            ctx.fill();
+          });
+        } else {
+          // Murbrokker / ruin
+          ctx.fillStyle = '#475569';
+          ctx.beginPath();
+          ctx.moveTo(h.x + 4, GROUND_Y);
+          ctx.lineTo(h.x + h.w * 0.28, GROUND_Y - 16);
+          ctx.lineTo(h.x + h.w * 0.52, GROUND_Y - 8);
+          ctx.lineTo(h.x + h.w * 0.78, GROUND_Y - 19);
+          ctx.lineTo(h.x + h.w - 4, GROUND_Y);
+          ctx.closePath();
+          ctx.fill();
+        }
+      });
+
+      // Tegn faldende bomber
+      bombs.forEach(b => {
+        const swayX = Math.sin(b.swayPhase) * 2.5;
+        const bx = b.x + swayX;
+        const by = b.y;
+
+        // Lunte + gnist
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(bx, by - 22);
+        ctx.quadraticCurveTo(bx + 8, by - 34, bx + 14, by - 30);
+        ctx.stroke();
+
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(bx + 15, by - 30, 4.5 + Math.random() * 1.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bombehætte
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(bx - 8, by - 25, 16, 7);
+
+        // Bombekrop
+        ctx.beginPath();
+        ctx.arc(bx, by, 23, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#ef4444';
+        ctx.stroke();
+
+        // Bogstavet på bomben
+        ctx.fillStyle = '#ffffff';
+        ctx.font = "700 24px 'Fredoka', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(b.letter, bx, by + 1);
+      });
+
+      // Tegn eksplosionspartikler
+      particles.forEach(pt => {
+        ctx.globalAlpha = Math.max(0, pt.life * 1.5);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+
+      // Tegn svævende tekst
+      floatingTexts.forEach(ft => {
+        ctx.globalAlpha = Math.min(1, ft.life * 1.6);
+        ctx.font = "700 22px 'Fredoka', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#0f172a';
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.globalAlpha = 1;
+      });
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // LYDEFFEKTER & TEMA
+    // =========================================================================
+    let sharedCtx = null;
+    function getCtx() {
+      if (!sharedCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) sharedCtx = new AC();
+      }
+      if (sharedCtx && sharedCtx.state === 'suspended') sharedCtx.resume().catch(() => {});
+      return sharedCtx;
+    }
+
+    function playPopBoomSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(340, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(95, ctx.currentTime + 0.16);
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.2);
+      } catch (e) {}
+    }
+
+    function playBuildingDestroySound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(38, ctx.currentTime + 0.42);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.44);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.45);
+      } catch (e) {}
+    }
+
+    function playMissClickSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 180;
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.09);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement, btn = document.getElementById('themeBtn');
+      if (html.getAttribute('data-theme') === 'dark') {
+        html.removeAttribute('data-theme'); btn.textContent = '🌙'; localStorage.setItem('theme', 'light');
+      } else {
+        html.setAttribute('data-theme', 'dark'); btn.textContent = '☀️'; localStorage.setItem('theme', 'dark');
+      }
+      draw();
+    }
+
+    (function init() {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeBtn').textContent = '☀️';
+      }
+      initBuildings();
+      draw();
+    })();
+  </script>
+</body>
+</html>
