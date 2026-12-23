@@ -174,3 +174,18 @@
   opacity: 1;
   transform: translateY(0);
 }
+.card-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.card-body h3 {
+  margin: 0;
+}
+.game-card,
+.game-card:hover,
+.game-card h3 {
+  text-decoration: none;
+}
