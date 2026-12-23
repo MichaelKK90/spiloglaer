@@ -787,16 +787,7 @@
         description: "Fyld de tomme sten ud – hvert felt er summen af de to felter lige under det!",
         icon: "🧮",
         subject: "Matematik",
-        group: "store",
-        url: "Spil/tal-pyramide.html",
-        ready: true
-      },
-      {
-        title: "Tal-Pyramiden",
-        description: "Fyld de tomme sten ud – hvert felt er summen af de to felter lige under det!",
-        icon: "🧮",
-        subject: "Matematik",
-        group: "smaa",
+        group: "store,smaa",
         url: "Spil/tal-pyramide.html",
         ready: true
       },
@@ -857,7 +848,7 @@
       const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
 
       const filtered = games.filter(game => {
-        const matchesSection = currentSection === 'hjem' || game.group === currentSection;
+        const matchesSection = currentSection === 'hjem' || game.group.includes(currentSection);
         const matchesSubject = currentSubject === 'alle' || game.subject === currentSubject;
         const matchesSearch =
           game.title.toLowerCase().includes(searchTerm) ||
