@@ -863,7 +863,30 @@
           game.description.toLowerCase().includes(searchTerm) ||
           game.subject.toLowerCase().includes(searchTerm);
 
-        return matchesSection && matchesSubject && matchesSearch;
+        return grid.innerHTML = filtered.map(game => {
+        const fagSlug = game.subject.toLowerCase().replace('/', '-');
+        const buttonHtml = game.ready
+          ? `<a href="${game.url}" class="play-btn">Spil nu ▶</a>`
+          : `<span class="play-btn coming-soon">Kommer snart</span>`;
+
+        const bannerContent = game.image
+          ? `<img src="${game.image}" alt="${game.title}" loading="lazy">`
+          : `<span class="banner-fallback-icon">${game.icon}</span>`;
+
+        return `
+          <article class="game-card has-banner" data-fag="${fagSlug}">
+            <div class="card-banner">
+              ${bannerContent}
+              <span class="badge badge-subject">${game.subject}</span>
+            </div>
+            <div class="card-body">
+              <h3>${game.title}</h3>
+              <p>${game.description}</p>
+              ${buttonHtml}
+            </div>
+          </article>
+        `;
+      }).join('');
       });
 
       if (filtered.length === 0) {
