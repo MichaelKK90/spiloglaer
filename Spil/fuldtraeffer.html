@@ -331,6 +331,10 @@
   <!-- Top Navigation Header -->
   <header class="w-full max-w-5xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2.5">
+      <a href="../index.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl font-bold text-sm sm:text-base card-surface hover:scale-105 active:scale-95 transition" title="Tilbage til forsiden">
+        <span>←</span>
+        <span>Tilbage</span>
+      </a>
       <button id="home-btn" onclick="returnToMenu()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-2xl font-bold text-sm sm:text-base card-surface hover:scale-105 active:scale-95 transition cursor-pointer" title="Tilbage til start">
         <span>🏠</span>
         <span class="hidden sm:inline">Menu</span>
@@ -821,7 +825,6 @@
         } else if (typeof window.sig === 'function') {
           window.sig(text);
         } else if ('speechSynthesis' in window) {
-          // Hvis tale-fix.js blot patcher standard speechSynthesis i baggrunden
           window.speechSynthesis.cancel();
           const utterance = new SpeechSynthesisUtterance(text);
           utterance.lang = 'da-DK';
@@ -871,7 +874,6 @@
         }
       }
 
-      // Fallback hvis der stadig mangler svarmuligheder
       let fallbackVal = 1;
       while (wrongSet.size < 3) {
         if (fallbackVal !== correctAnswer) wrongSet.add(fallbackVal);
@@ -910,7 +912,6 @@
 
       state.roundQuestions = shuffleArray(pool).slice(0, 10);
 
-      // Opdater UI-visning
       document.getElementById('start-screen').classList.add('hidden');
       document.getElementById('end-screen').classList.add('hidden');
       const gameScreen = document.getElementById('game-screen');
@@ -1015,7 +1016,6 @@
 
       state.isAnimating = false;
 
-      // Læs regnestykket højt automatisk hvis slået til
       setTimeout(() => {
         if (!state.isAnimating && state.ttsEnabled) {
           speakText(formatQuestionForSpeech(item.q));
@@ -1027,7 +1027,6 @@
       if (state.isAnimating) return;
       state.isAnimating = true;
 
-      // Deaktiver alle 4 cirkler mens bolden flyver
       for (let i = 0; i < 4; i++) {
         document.getElementById(`target-${i}`).disabled = true;
       }
@@ -1039,7 +1038,6 @@
       const ball = document.getElementById('soccer-ball');
       const keeper = document.getElementById('goalkeeper');
 
-      // Beregn mål-koordinat i procent i forhold til stadion-boksen
       const stadiumRect = stadium.getBoundingClientRect();
       const targetRect = chosenBtn.getBoundingClientRect();
       const targetXPercent = ((targetRect.left + targetRect.width / 2 - stadiumRect.left) / stadiumRect.width) * 100;
@@ -1049,12 +1047,9 @@
       const chosenCorner = corners[chosenIndex];
 
       playKickSound();
-
-      // Stop målmandens hoppe-animation før spring
       keeper.classList.remove('goalkeeper-idle');
 
       if (isCorrect) {
-        // RIGTIGT SVAR: Bolden flyver ind i hjørnet, målmanden kaster sig til den MODSATTE side
         const oppositeMap = { tl: 'br', tr: 'bl', bl: 'tr', br: 'tl' };
         const diveSide = oppositeMap[chosenCorner];
 
@@ -1066,7 +1061,7 @@
         setTimeout(() => {
           chosenBtn.classList.add('correct-highlight');
           document.getElementById('goal-net').classList.add('net-shake');
-          document.getElementById('keeper-mouth').setAttribute('d', 'M63,43 Q70,36 77,43'); // Overrasket målmand
+          document.getElementById('keeper-mouth').setAttribute('d', 'M63,43 Q70,36 77,43');
 
           state.goals++;
           state.shotHistory[state.currentIndex] = 'goal';
@@ -1083,7 +1078,6 @@
         }, 2150);
 
       } else {
-        // FORKERT SVAR: Målmanden kaster sig mod DEN SAMME cirkel og redder bolden!
         keeper.classList.add(`dive-${chosenCorner}`);
         ball.style.left = `${targetXPercent}%`;
         ball.style.top = `${targetYPercent}%`;
@@ -1097,7 +1091,6 @@
           state.shotHistory[state.currentIndex] = 'miss';
           renderScoreboard();
 
-          // Bolden preller af målmandens handsker ud mod græsset
           ball.classList.add('rebound');
           const bounceX = chosenCorner.includes('l') ? targetXPercent - 12 : targetXPercent + 12;
           ball.style.left = `${Math.max(8, Math.min(92, bounceX))}%`;
@@ -1172,7 +1165,6 @@
       titleEl.textContent = title;
       msgEl.textContent = msg;
 
-      // Render opsummerings-prikker
       const endDots = document.getElementById('end-dots');
       endDots.innerHTML = '';
       state.shotHistory.forEach((status, i) => {
@@ -1215,7 +1207,6 @@
       }
     }
 
-    // Automatisk tilpasning til systemets tema ved opstart
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
       document.documentElement.classList.add('dark');
       document.getElementById('theme-icon').textContent = '☀️';
