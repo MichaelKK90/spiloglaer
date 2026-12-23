@@ -1,12 +1,16 @@
 <!DOCTYPE html>
 <html lang="da">
-<script src="../tale-fix.js"></script>
-  <link rel="stylesheet" href="../sky-theme.css">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fuldtræffer – Matematik Straffespark</title>
+  <script src="../tale-fix.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
@@ -26,7 +30,8 @@
       --shadow-card: 0 12px 30px -6px rgba(15, 23, 42, 0.12);
     }
 
-    html.dark {
+    html.dark,
+    [data-theme="dark"] {
       --bg-page: #0b132b;
       --bg-card: #16213e;
       --bg-card-soft: #1f2b4d;
@@ -43,12 +48,11 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
     }
 
     body {
       font-family: 'Nunito', sans-serif;
-      background-color: var(--bg-page);
+      background: transparent;
       color: var(--text-main);
       margin: 0;
       min-height: 100vh;
@@ -79,6 +83,7 @@
       border: 3px solid var(--border-soft);
       box-shadow: var(--shadow-card);
       background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 46%, var(--grass-light) 46%, var(--grass-dark) 100%);
+      user-select: none;
     }
 
     /* Grass stripes */
@@ -167,6 +172,7 @@
       justify-content: center;
       cursor: pointer;
       z-index: 30;
+      user-select: none;
       transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     }
 
@@ -192,6 +198,24 @@
 
     .target-btn:disabled {
       cursor: default;
+    }
+
+    .target-key-badge {
+      position: absolute;
+      bottom: -6px;
+      right: -6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+      pointer-events: none;
     }
 
     .target-tl { top: 14px; left: 16px; }
@@ -237,7 +261,6 @@
       50% { transform: translateX(-50%) translateY(-5px) scaleY(1.02); }
     }
 
-    /* Dive positions matching target corners */
     .dive-tl {
       left: 19% !important;
       bottom: 24% !important;
@@ -316,6 +339,7 @@
     /* Operator Card Hover */
     .op-card {
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      user-select: none;
     }
     .op-card:hover {
       transform: translateY(-5px) scale(1.02);
@@ -324,6 +348,7 @@
       transform: translateY(0) scale(0.98);
     }
   </style>
+  <link rel="stylesheet" href="../sky-theme.css">
 </head>
 <body class="flex flex-col min-h-screen">
 
@@ -336,7 +361,7 @@
         <span>←</span>
         <span>Tilbage</span>
       </a>
-      <button id="home-btn" onclick="returnToMenu()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-2xl font-bold text-sm sm:text-base card-surface hover:scale-105 active:scale-95 transition cursor-pointer" title="Tilbage til start">
+      <button type="button" id="home-btn" onclick="returnToMenu()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-2xl font-bold text-sm sm:text-base card-surface hover:scale-105 active:scale-95 transition cursor-pointer" title="Tilbage til start">
         <span>🏠</span>
         <span class="hidden sm:inline">Menu</span>
       </button>
@@ -347,20 +372,17 @@
     </div>
 
     <div class="flex items-center gap-2">
-      <!-- Sound Effects Toggle -->
-      <button id="sfx-toggle" onclick="toggleSfx()" class="flex items-center gap-1.5 px-3 py-2 rounded-2xl font-bold text-sm card-surface hover:scale-105 active:scale-95 transition cursor-pointer" aria-label="Skift lydeffekter">
+      <button type="button" id="sfx-toggle" onclick="toggleSfx()" class="flex items-center gap-1.5 px-3 py-2 rounded-2xl font-bold text-sm card-surface hover:scale-105 active:scale-95 transition cursor-pointer" aria-label="Skift lydeffekter">
         <span id="sfx-icon" class="text-lg">🔊</span>
         <span class="hidden md:inline">Lyd</span>
       </button>
 
-      <!-- Voice / Read Aloud Toggle -->
-      <button id="tts-toggle" onclick="toggleTts()" class="flex items-center gap-1.5 px-3 py-2 rounded-2xl font-bold text-sm card-surface hover:scale-105 active:scale-95 transition cursor-pointer" aria-label="Skift oplæsning">
+      <button type="button" id="tts-toggle" onclick="toggleTts()" class="flex items-center gap-1.5 px-3 py-2 rounded-2xl font-bold text-sm card-surface hover:scale-105 active:scale-95 transition cursor-pointer" aria-label="Skift oplæsning">
         <span id="tts-icon" class="text-lg">🗣️</span>
         <span class="hidden md:inline">Oplæsning</span>
       </button>
 
-      <!-- Light / Dark Theme Toggle -->
-      <button id="theme-toggle" onclick="toggleTheme()" class="flex items-center gap-1.5 px-3 py-2 rounded-2xl font-bold text-sm card-surface hover:scale-105 active:scale-95 transition cursor-pointer" aria-label="Skift farvetema">
+      <button type="button" id="theme-toggle" onclick="toggleTheme()" class="flex items-center gap-1.5 px-3 py-2 rounded-2xl font-bold text-sm card-surface hover:scale-105 active:scale-95 transition cursor-pointer" aria-label="Skift farvetema">
         <span id="theme-icon" class="text-lg">🌙</span>
         <span id="theme-label" class="hidden md:inline">Mørkt tema</span>
       </button>
@@ -381,17 +403,16 @@
           Klar til <span class="text-emerald-600 dark:text-emerald-400">Fuldtræffer</span>?
         </h1>
         <p class="text-base sm:text-lg max-w-2xl mx-auto font-semibold opacity-85">
-          Vælg en regneart herunder. Du får <strong>10 skud</strong> mod mål – klik på det rigtige svar i målets hjørner for at score forbi målmanden!
+          Vælg en regneart herunder. Du får <strong>10 skud</strong> mod mål – klik på det rigtige svar i målets hjørner (eller tryk <strong>1–4</strong>) for at score forbi målmanden!
         </p>
       </div>
 
       <!-- 4 Main Operations Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-        <!-- Plus -->
-        <button onclick="startGame('plus')" class="op-card rounded-3xl p-6 text-left bg-gradient-to-br from-emerald-400 to-green-600 text-white shadow-lg border-4 border-white/40 cursor-pointer flex flex-col justify-between min-h-[175px]">
+        <button type="button" onclick="startGame('plus')" class="op-card rounded-3xl p-6 text-left bg-gradient-to-br from-emerald-400 to-green-600 text-white shadow-lg border-4 border-white/40 cursor-pointer flex flex-col justify-between min-h-[185px]">
           <div class="flex items-center justify-between">
             <span class="w-14 h-14 rounded-2xl bg-white/25 flex items-center justify-center font-display text-4xl font-bold shadow-inner">+</span>
-            <span class="text-xs font-extrabold uppercase tracking-wider bg-black/20 px-3 py-1 rounded-full">50 opgaver</span>
+            <span id="best-plus" class="text-xs font-extrabold uppercase tracking-wider bg-black/20 px-3 py-1 rounded-full">Rekord: 0/10</span>
           </div>
           <div class="mt-4">
             <h2 class="font-display text-2xl sm:text-3xl font-bold">Plus</h2>
@@ -399,11 +420,10 @@
           </div>
         </button>
 
-        <!-- Minus -->
-        <button onclick="startGame('minus')" class="op-card rounded-3xl p-6 text-left bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-lg border-4 border-white/40 cursor-pointer flex flex-col justify-between min-h-[175px]">
+        <button type="button" onclick="startGame('minus')" class="op-card rounded-3xl p-6 text-left bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-lg border-4 border-white/40 cursor-pointer flex flex-col justify-between min-h-[185px]">
           <div class="flex items-center justify-between">
             <span class="w-14 h-14 rounded-2xl bg-white/25 flex items-center justify-center font-display text-4xl font-bold shadow-inner">−</span>
-            <span class="text-xs font-extrabold uppercase tracking-wider bg-black/20 px-3 py-1 rounded-full">50 opgaver</span>
+            <span id="best-minus" class="text-xs font-extrabold uppercase tracking-wider bg-black/20 px-3 py-1 rounded-full">Rekord: 0/10</span>
           </div>
           <div class="mt-4">
             <h2 class="font-display text-2xl sm:text-3xl font-bold">Minus</h2>
@@ -411,11 +431,10 @@
           </div>
         </button>
 
-        <!-- Gange -->
-        <button onclick="startGame('gange')" class="op-card rounded-3xl p-6 text-left bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg border-4 border-white/40 cursor-pointer flex flex-col justify-between min-h-[175px]">
+        <button type="button" onclick="startGame('gange')" class="op-card rounded-3xl p-6 text-left bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg border-4 border-white/40 cursor-pointer flex flex-col justify-between min-h-[185px]">
           <div class="flex items-center justify-between">
             <span class="w-14 h-14 rounded-2xl bg-white/25 flex items-center justify-center font-display text-4xl font-bold shadow-inner">×</span>
-            <span class="text-xs font-extrabold uppercase tracking-wider bg-black/20 px-3 py-1 rounded-full">50 opgaver</span>
+            <span id="best-gange" class="text-xs font-extrabold uppercase tracking-wider bg-black/20 px-3 py-1 rounded-full">Rekord: 0/10</span>
           </div>
           <div class="mt-4">
             <h2 class="font-display text-2xl sm:text-3xl font-bold">Gange</h2>
@@ -423,11 +442,10 @@
           </div>
         </button>
 
-        <!-- Dividere -->
-        <button onclick="startGame('dividere')" class="op-card rounded-3xl p-6 text-left bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-lg border-4 border-white/40 cursor-pointer flex flex-col justify-between min-h-[175px]">
+        <button type="button" onclick="startGame('dividere')" class="op-card rounded-3xl p-6 text-left bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-lg border-4 border-white/40 cursor-pointer flex flex-col justify-between min-h-[185px]">
           <div class="flex items-center justify-between">
             <span class="w-14 h-14 rounded-2xl bg-white/25 flex items-center justify-center font-display text-4xl font-bold shadow-inner">÷</span>
-            <span class="text-xs font-extrabold uppercase tracking-wider bg-black/20 px-3 py-1 rounded-full">50 opgaver</span>
+            <span id="best-dividere" class="text-xs font-extrabold uppercase tracking-wider bg-black/20 px-3 py-1 rounded-full">Rekord: 0/10</span>
           </div>
           <div class="mt-4">
             <h2 class="font-display text-2xl sm:text-3xl font-bold">Dividere</h2>
@@ -438,9 +456,10 @@
 
       <!-- Optional Mixed Mode Banner -->
       <div class="flex justify-center">
-        <button onclick="startGame('blandet')" class="op-card w-full sm:w-auto px-6 py-3.5 rounded-2xl card-surface font-extrabold text-base sm:text-lg flex items-center justify-center gap-3 cursor-pointer hover:border-emerald-400">
+        <button type="button" onclick="startGame('blandet')" class="op-card w-full sm:w-auto px-6 py-3.5 rounded-2xl card-surface font-extrabold text-base sm:text-lg flex items-center justify-center gap-3 cursor-pointer hover:border-emerald-400">
           <span class="text-2xl">🎲</span>
           <span>Blandet landhandel (alle 4 regnearter)</span>
+          <span id="best-blandet" class="text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200 px-2.5 py-1 rounded-full">Rekord: 0/10</span>
         </button>
       </div>
     </section>
@@ -459,20 +478,22 @@
           </span>
         </div>
 
-        <!-- 10 Shot Dots -->
-        <div id="shot-dots" class="flex items-center gap-1.5 sm:gap-2" aria-label="Status på de 10 skud">
-          <!-- Generated dynamically -->
-        </div>
+        <div id="shot-dots" class="flex items-center gap-1.5 sm:gap-2" aria-label="Status på de 10 skud"></div>
 
-        <div class="flex items-center gap-1.5 font-display font-bold text-lg sm:text-xl text-emerald-600 dark:text-emerald-400">
-          <span>⚽ Mål:</span>
-          <span id="goals-count">0</span>
+        <div class="flex items-center gap-3 font-display font-bold text-lg sm:text-xl">
+          <span id="streak-badge" class="hidden px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200 text-sm sm:text-base">
+            🔥 <span id="streak-count">0</span> i træk
+          </span>
+          <span class="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+            <span>⚽ Mål:</span>
+            <span id="goals-count">0</span>
+          </span>
         </div>
       </div>
 
       <!-- Math Question Card -->
       <div class="card-surface rounded-3xl px-4 py-3 sm:py-4 flex items-center justify-center gap-3 sm:gap-5">
-        <button onclick="speakCurrentQuestion()" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-900 flex items-center justify-center text-2xl sm:text-3xl shadow-md transition cursor-pointer shrink-0" title="Læs regnestykket højt" aria-label="Læs regnestykket højt">
+        <button type="button" onclick="speakCurrentQuestion()" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-900 flex items-center justify-center text-2xl sm:text-3xl shadow-md transition cursor-pointer shrink-0" title="Læs regnestykket højt (R eller Mellemrum)" aria-label="Læs regnestykket højt">
           🔊
         </button>
         <div id="question-display" class="font-display font-bold text-3xl sm:text-5xl md:text-6xl tracking-wide text-center">
@@ -482,9 +503,7 @@
 
       <!-- Interactive Penalty Pitch -->
       <div class="stadium-wrapper" id="stadium">
-        <!-- Clouds & Stadium Crowd Silhouette -->
         <svg class="absolute inset-0 w-full h-[46%] pointer-events-none" viewBox="0 0 800 220" preserveAspectRatio="none">
-          <!-- Soft Clouds -->
           <g fill="rgba(255,255,255,0.45)">
             <circle cx="110" cy="48" r="24" />
             <circle cx="135" cy="44" r="30" />
@@ -493,9 +512,7 @@
             <circle cx="668" cy="38" r="28" />
             <circle cx="696" cy="45" r="20" />
           </g>
-          <!-- Distant Stadium Stand -->
           <path d="M0,165 Q400,130 800,165 L800,220 L0,220 Z" fill="rgba(30, 41, 59, 0.28)" />
-          <!-- Colorful Crowd Dots -->
           <g opacity="0.65">
             <circle cx="60" cy="175" r="5" fill="#f87171" />
             <circle cx="95" cy="172" r="5" fill="#facc15" />
@@ -510,87 +527,71 @@
           </g>
         </svg>
 
-        <!-- Grass Stripes & Penalty Box Markings -->
         <div class="pitch-stripes"></div>
         <svg class="absolute inset-x-0 bottom-0 h-[54%] w-full pointer-events-none" viewBox="0 0 800 260" preserveAspectRatio="none">
-          <!-- Penalty Box Lines -->
           <polygon points="110,12 690,12 775,215 25,215" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="5" />
-          <!-- Goal Area -->
           <polygon points="225,12 575,12 610,75 190,75" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="4" />
-          <!-- Penalty Spot -->
           <ellipse cx="400" cy="164" rx="14" ry="6" fill="#ffffff" />
         </svg>
 
-        <!-- Goal Frame, 4 Corner Targets & Goalkeeper -->
         <div class="goal-container" id="goal-container">
           <div class="goal-net" id="goal-net"></div>
           <div class="goal-post-frame"></div>
 
-          <!-- 4 Corner Target Buttons -->
-          <button id="target-0" data-corner="tl" onclick="handleShot(0)" class="target-btn target-tl" aria-label="Øverst til venstre">?</button>
-          <button id="target-1" data-corner="tr" onclick="handleShot(1)" class="target-btn target-tr" aria-label="Øverst til højre">?</button>
-          <button id="target-2" data-corner="bl" onclick="handleShot(2)" class="target-btn target-bl" aria-label="Nederst til venstre">?</button>
-          <button id="target-3" data-corner="br" onclick="handleShot(3)" class="target-btn target-br" aria-label="Nederst til højre">?</button>
+          <button type="button" id="target-0" data-corner="tl" onclick="handleShot(0)" class="target-btn target-tl" aria-label="Øverst til venstre (tast 1)">
+            <span class="target-val">?</span><span class="target-key-badge">1</span>
+          </button>
+          <button type="button" id="target-1" data-corner="tr" onclick="handleShot(1)" class="target-btn target-tr" aria-label="Øverst til højre (tast 2)">
+            <span class="target-val">?</span><span class="target-key-badge">2</span>
+          </button>
+          <button type="button" id="target-2" data-corner="bl" onclick="handleShot(2)" class="target-btn target-bl" aria-label="Nederst til venstre (tast 3)">
+            <span class="target-val">?</span><span class="target-key-badge">3</span>
+          </button>
+          <button type="button" id="target-3" data-corner="br" onclick="handleShot(3)" class="target-btn target-br" aria-label="Nederst til højre (tast 4)">
+            <span class="target-val">?</span><span class="target-key-badge">4</span>
+          </button>
 
-          <!-- Cute Illustrated Goalkeeper SVG -->
           <div id="goalkeeper" class="goalkeeper-wrapper goalkeeper-idle">
             <svg viewBox="0 0 140 165" class="w-full h-full overflow-visible">
-              <!-- Ground Shadow -->
               <ellipse cx="70" cy="158" rx="34" ry="7" fill="rgba(0,0,0,0.28)" />
-              <!-- Legs & Boots -->
               <rect x="48" y="114" width="14" height="34" rx="7" fill="#1e293b" />
               <rect x="78" y="114" width="14" height="34" rx="7" fill="#1e293b" />
-              <!-- Socks -->
               <rect x="48" y="128" width="14" height="18" rx="4" fill="#ef4444" />
               <rect x="78" y="128" width="14" height="18" rx="4" fill="#ef4444" />
-              <!-- Boots -->
               <ellipse cx="52" cy="150" rx="11" ry="6" fill="#0f172a" />
               <ellipse cx="88" cy="150" rx="11" ry="6" fill="#0f172a" />
-              <!-- Shorts -->
               <path d="M44,96 L96,96 L99,120 L73,120 L70,112 L67,120 L41,120 Z" fill="#0f172a" />
-              <!-- Goalkeeper Jersey (Bright Orange/Yellow) -->
               <path d="M38,54 Q70,46 102,54 L106,98 L34,98 Z" fill="#f97316" stroke="#c2410c" stroke-width="2" />
-              <!-- Jersey Stripe & Number 1 -->
               <rect x="46" y="54" width="48" height="42" rx="6" fill="#fb923c" />
               <text x="70" y="84" text-anchor="middle" fill="#ffffff" font-family="Fredoka, sans-serif" font-weight="700" font-size="24">1</text>
-              <!-- Arms Outstretched Ready -->
               <path d="M38,60 L12,44" stroke="#f97316" stroke-width="13" stroke-linecap="round" />
               <path d="M102,60 L128,44" stroke="#f97316" stroke-width="13" stroke-linecap="round" />
-              <!-- Big Goalkeeper Gloves -->
               <circle cx="11" cy="42" r="13" fill="#bef264" stroke="#4d7c0f" stroke-width="2.5" />
               <circle cx="129" cy="42" r="13" fill="#bef264" stroke="#4d7c0f" stroke-width="2.5" />
-              <!-- Head -->
               <circle cx="70" cy="31" r="21" fill="#fde68a" stroke="#d97706" stroke-width="2" />
-              <!-- Hair -->
               <path d="M49,26 Q55,7 70,9 Q85,7 91,26 Q82,18 70,19 Q58,18 49,26 Z" fill="#78350f" />
-              <!-- Eyes -->
               <circle cx="62" cy="30" r="3.2" fill="#0f172a" />
               <circle cx="78" cy="30" r="3.2" fill="#0f172a" />
               <circle cx="63" cy="29" r="1.1" fill="#ffffff" />
               <circle cx="79" cy="29" r="1.1" fill="#ffffff" />
-              <!-- Smile -->
               <path id="keeper-mouth" d="M62,39 Q70,46 78,39" fill="none" stroke="#92400e" stroke-width="2.8" stroke-linecap="round" />
             </svg>
           </div>
         </div>
 
-        <!-- Soccer Ball on Penalty Spot -->
         <div id="soccer-ball" class="soccer-ball">
           <svg viewBox="0 0 100 100" class="w-full h-full">
             <circle cx="50" cy="50" r="46" fill="#ffffff" stroke="#1e293b" stroke-width="5" />
-            <!-- Classic Pentagon Pattern -->
             <polygon points="50,28 69,42 62,64 38,64 31,42" fill="#1e293b" />
             <polygon points="50,4 64,14 58,24 42,24 36,14" fill="#1e293b" />
             <polygon points="93,36 88,53 75,49 74,36 84,27" fill="#1e293b" />
             <polygon points="7,36 16,27 26,36 25,49 12,53" fill="#1e293b" />
             <polygon points="24,87 16,74 28,67 38,75 34,88" fill="#1e293b" />
             <polygon points="76,87 66,88 62,75 72,67 84,74" fill="#1e293b" />
-            <!-- Highlight -->
             <ellipse cx="36" cy="26" rx="12" ry="6" transform="rotate(-25 36 26)" fill="rgba(255,255,255,0.45)" />
           </svg>
         </div>
 
-        <!-- Result Toast Inside Pitch -->
         <div id="result-toast" class="result-toast">
           <div id="result-toast-box" class="px-6 py-3 rounded-3xl font-display font-bold text-2xl sm:text-4xl shadow-2xl border-4 border-white text-center whitespace-nowrap">
             MÅÅÅL! ⚽🎉
@@ -598,9 +599,8 @@
         </div>
       </div>
 
-      <!-- Helper Instruction Footer -->
       <p id="pitch-hint" class="text-center font-bold text-sm sm:text-base opacity-80">
-        Klik på den gule cirkel i målet med det rigtige svar for at skyde!
+        Klik på den gule cirkel i målet (eller tryk 1–4) for at skyde! Tryk R eller Mellemrum for oplæsning.
       </p>
     </section>
 
@@ -611,11 +611,15 @@
         <h2 id="end-title" class="font-display text-3xl sm:text-5xl font-bold mb-2 text-emerald-600 dark:text-emerald-400">
           Kæmpe Fuldtræffer!
         </h2>
-        <p id="end-message" class="text-base sm:text-xl font-bold opacity-90 mb-6">
+        <p id="end-message" class="text-base sm:text-xl font-bold opacity-90 mb-5">
           Du scorede 9 ud af 10 mål! Fantastisk regnet!
         </p>
 
-        <!-- Final Score Pill -->
+        <div id="new-record-pill" class="hidden inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400 text-slate-900 font-extrabold text-sm mb-4 shadow">
+          <span>🏅</span>
+          <span>Ny rekord for denne regneart!</span>
+        </div>
+
         <div class="inline-flex items-center gap-4 px-7 py-4 rounded-3xl bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-300 dark:border-emerald-700 mb-6">
           <span class="text-3xl sm:text-4xl">⚽</span>
           <div class="text-left">
@@ -626,16 +630,14 @@
           </div>
         </div>
 
-        <!-- Mini Summary of the 10 shots -->
         <div id="end-dots" class="flex justify-center flex-wrap gap-2 mb-8"></div>
 
-        <!-- Action Buttons -->
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-          <button onclick="replaySameMode()" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-display font-bold text-xl shadow-lg transition cursor-pointer flex items-center justify-center gap-2">
+          <button type="button" onclick="replaySameMode()" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-display font-bold text-xl shadow-lg transition cursor-pointer flex items-center justify-center gap-2">
             <span>🔄</span>
             <span>Spil igen</span>
           </button>
-          <button onclick="returnToMenu()" class="w-full sm:w-auto px-7 py-4 rounded-2xl card-surface hover:border-emerald-400 active:scale-95 font-display font-bold text-xl transition cursor-pointer flex items-center justify-center gap-2">
+          <button type="button" onclick="returnToMenu()" class="w-full sm:w-auto px-7 py-4 rounded-2xl card-surface hover:border-emerald-400 active:scale-95 font-display font-bold text-xl transition cursor-pointer flex items-center justify-center gap-2">
             <span>🎯</span>
             <span>Vælg ny regneart</span>
           </button>
@@ -646,9 +648,6 @@
   </main>
 
   <script>
-    /* ============================================================================
-       1. OPGAVEDATABASE: 50 UNIKKE REGNESTYKKER PR. REGNEART (200 I ALT)
-       ============================================================================ */
     const QUESTION_BANK = {
       plus: [
         { q: "1 + 1", a: 2 }, { q: "2 + 1", a: 3 }, { q: "1 + 3", a: 4 }, { q: "2 + 2", a: 4 }, { q: "3 + 2", a: 5 },
@@ -708,15 +707,13 @@
       blandet: { label: "Blandet (+ − × ÷)", colorClass: "bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200" }
     };
 
-    /* ============================================================================
-       2. SPIL-TILSTAND (STATE) & INDSTILLINGER
-       ============================================================================ */
     const state = {
       mode: 'plus',
       roundQuestions: [],
       currentIndex: 0,
       goals: 0,
-      shotHistory: [], // 'goal' | 'miss' | null
+      streak: 0,
+      shotHistory: [],
       currentChoices: [],
       correctChoiceIndex: 0,
       isAnimating: false,
@@ -724,9 +721,21 @@
       ttsEnabled: true
     };
 
-    /* ============================================================================
-       3. LYDEFFEKTER (WEB AUDIO API) & DANSK OPLÆSNING (WEB SPEECH API)
-       ============================================================================ */
+    function getBestScore(mode) {
+      return parseInt(localStorage.getItem(`fuldtraeffer_best_${mode}`) || '0', 10);
+    }
+
+    function setBestScore(mode, score) {
+      localStorage.setItem(`fuldtraeffer_best_${mode}`, String(score));
+    }
+
+    function renderBestScores() {
+      ['plus', 'minus', 'gange', 'dividere', 'blandet'].forEach(m => {
+        const el = document.getElementById(`best-${m}`);
+        if (el) el.textContent = `Rekord: ${getBestScore(m)}/10`;
+      });
+    }
+
     let audioCtx = null;
 
     function getAudioContext() {
@@ -758,7 +767,7 @@
         gain.connect(ctx.destination);
         osc.start();
         osc.stop(ctx.currentTime + 0.16);
-      } catch (e) { /* Ignorer lydfejl */ }
+      } catch (e) {}
     }
 
     function playGoalSound() {
@@ -766,7 +775,7 @@
       try {
         const ctx = getAudioContext();
         if (!ctx) return;
-        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6 fanfare
+        const notes = [523.25, 659.25, 783.99, 1046.50];
         notes.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -779,6 +788,28 @@
           gain.connect(ctx.destination);
           osc.start(start);
           osc.stop(start + 0.34);
+        });
+      } catch (e) {}
+    }
+
+    function playNeutralEndSound() {
+      if (!state.sfxEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const notes = [392.00, 440.00];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          const start = ctx.currentTime + idx * 0.16;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.2, start);
+          gain.gain.exponentialRampToValueAtTime(0.01, start + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.3);
         });
       } catch (e) {}
     }
@@ -804,28 +835,20 @@
 
     function stopSpeech() {
       try {
-        if (typeof window.stopTale === 'function') {
-          window.stopTale();
-        } else if (typeof window.stopOplaesning === 'function') {
-          window.stopOplaesning();
-        } else if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        }
+        if (typeof window.stopTale === 'function') window.stopTale();
+        else if (typeof window.stopOplaesning === 'function') window.stopOplaesning();
+        else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       } catch (e) {}
     }
 
     function speakText(text, force = false) {
       if (!force && !state.ttsEnabled) return;
       try {
-        if (typeof window.laesHoejt === 'function') {
-          window.laesHoejt(text);
-        } else if (typeof window.tal === 'function') {
-          window.tal(text);
-        } else if (typeof window.speak === 'function') {
-          window.speak(text);
-        } else if (typeof window.sig === 'function') {
-          window.sig(text);
-        } else if ('speechSynthesis' in window) {
+        if (typeof window.laesHoejt === 'function') window.laesHoejt(text);
+        else if (typeof window.tal === 'function') window.tal(text);
+        else if (typeof window.speak === 'function') window.speak(text);
+        else if (typeof window.sig === 'function') window.sig(text);
+        else if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
           const utterance = new SpeechSynthesisUtterance(text);
           utterance.lang = 'da-DK';
@@ -836,11 +859,11 @@
 
     function formatQuestionForSpeech(qStr) {
       return qStr
-        .replace('+', 'plus')
-        .replace('−', 'minus')
-        .replace('-', 'minus')
-        .replace('×', 'gange')
-        .replace('÷', 'divideret med') + ' er lig med hvad?';
+        .replaceAll('+', 'plus')
+        .replaceAll('−', 'minus')
+        .replaceAll('-', 'minus')
+        .replaceAll('×', 'gange')
+        .replaceAll('÷', 'divideret med') + ' er lig med hvad?';
     }
 
     function speakCurrentQuestion() {
@@ -849,9 +872,6 @@
       speakText(formatQuestionForSpeech(current.q), true);
     }
 
-    /* ============================================================================
-       4. HJÆLPEFUNKTIONER: FISHER-YATES SHUFFLE & SVARMULIGHEDER
-       ============================================================================ */
     function shuffleArray(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -888,28 +908,18 @@
       };
     }
 
-    /* ============================================================================
-       5. SPIL-FLOW & ANIMATIONER
-       ============================================================================ */
     function startGame(mode) {
       getAudioContext();
       state.mode = mode;
       state.currentIndex = 0;
       state.goals = 0;
+      state.streak = 0;
       state.shotHistory = Array(10).fill(null);
       state.isAnimating = false;
 
-      let pool = [];
-      if (mode === 'blandet') {
-        pool = [
-          ...QUESTION_BANK.plus,
-          ...QUESTION_BANK.minus,
-          ...QUESTION_BANK.gange,
-          ...QUESTION_BANK.dividere
-        ];
-      } else {
-        pool = QUESTION_BANK[mode];
-      }
+      const pool = mode === 'blandet'
+        ? [...QUESTION_BANK.plus, ...QUESTION_BANK.minus, ...QUESTION_BANK.gange, ...QUESTION_BANK.dividere]
+        : QUESTION_BANK[mode];
 
       state.roundQuestions = shuffleArray(pool).slice(0, 10);
 
@@ -938,6 +948,7 @@
     function returnToMenu() {
       stopSpeech();
       stopConfetti();
+      renderBestScores();
       document.getElementById('game-screen').classList.add('hidden');
       document.getElementById('game-screen').classList.remove('flex');
       document.getElementById('end-screen').classList.add('hidden');
@@ -950,6 +961,15 @@
     function renderScoreboard() {
       document.getElementById('shot-number').textContent = Math.min(state.currentIndex + 1, 10);
       document.getElementById('goals-count').textContent = state.goals;
+
+      const streakBadge = document.getElementById('streak-badge');
+      const streakCount = document.getElementById('streak-count');
+      if (state.streak >= 2) {
+        streakBadge.classList.remove('hidden');
+        streakCount.textContent = state.streak;
+      } else {
+        streakBadge.classList.add('hidden');
+      }
 
       const dotsContainer = document.getElementById('shot-dots');
       dotsContainer.innerHTML = '';
@@ -986,11 +1006,8 @@
       keeper.className = 'goalkeeper-wrapper goalkeeper-idle';
       document.getElementById('keeper-mouth').setAttribute('d', 'M62,39 Q70,46 78,39');
 
-      const net = document.getElementById('goal-net');
-      net.classList.remove('net-shake');
-
-      const toast = document.getElementById('result-toast');
-      toast.classList.remove('visible');
+      document.getElementById('goal-net').classList.remove('net-shake');
+      document.getElementById('result-toast').classList.remove('visible');
 
       for (let i = 0; i < 4; i++) {
         const btn = document.getElementById(`target-${i}`);
@@ -1012,7 +1029,7 @@
 
       choices.forEach((val, idx) => {
         const btn = document.getElementById(`target-${idx}`);
-        btn.textContent = val;
+        btn.querySelector('.target-val').textContent = val;
       });
 
       state.isAnimating = false;
@@ -1032,6 +1049,7 @@
         document.getElementById(`target-${i}`).disabled = true;
       }
 
+      const currentItem = state.roundQuestions[state.currentIndex];
       const isCorrect = chosenIndex === state.correctChoiceIndex;
       const chosenBtn = document.getElementById(`target-${chosenIndex}`);
       const correctBtn = document.getElementById(`target-${state.correctChoiceIndex}`);
@@ -1052,9 +1070,7 @@
 
       if (isCorrect) {
         const oppositeMap = { tl: 'br', tr: 'bl', bl: 'tr', br: 'tl' };
-        const diveSide = oppositeMap[chosenCorner];
-
-        keeper.classList.add(`dive-${diveSide}`);
+        keeper.classList.add(`dive-${oppositeMap[chosenCorner]}`);
         ball.style.left = `${targetXPercent}%`;
         ball.style.top = `${targetYPercent}%`;
         ball.style.transform = 'translate(-50%, -50%) scale(0.56) rotate(420deg)';
@@ -1065,19 +1081,18 @@
           document.getElementById('keeper-mouth').setAttribute('d', 'M63,43 Q70,36 77,43');
 
           state.goals++;
+          state.streak++;
           state.shotHistory[state.currentIndex] = 'goal';
           renderScoreboard();
           playGoalSound();
           launchConfetti(35);
 
-          showResultToast('MÅÅÅL! Fuldtræffer! ⚽🎉', 'bg-emerald-500 text-white');
-          speakText('Mål! Flot klaret!');
+          const streakText = state.streak >= 2 ? ` (${state.streak} i træk! 🔥)` : '';
+          showResultToast(`MÅÅÅL! Fuldtræffer! ⚽🎉${streakText}`, 'bg-emerald-500 text-white');
+          speakText(state.streak >= 2 ? `Mål! ${state.streak} i træk!` : 'Mål! Flot klaret!');
         }, 460);
 
-        setTimeout(() => {
-          advanceToNextShot();
-        }, 2150);
-
+        setTimeout(() => advanceToNextShot(), 2150);
       } else {
         keeper.classList.add(`dive-${chosenCorner}`);
         ball.style.left = `${targetXPercent}%`;
@@ -1089,6 +1104,7 @@
           correctBtn.classList.add('correct-highlight');
           playSaveSound();
 
+          state.streak = 0;
           state.shotHistory[state.currentIndex] = 'miss';
           renderScoreboard();
 
@@ -1098,14 +1114,11 @@
           ball.style.top = '64%';
           ball.style.transform = 'translate(-50%, -50%) scale(0.75) rotate(620deg)';
 
-          const correctVal = state.roundQuestions[state.currentIndex].a;
-          showResultToast(`Reddet! Svaret var ${correctVal} 🧤`, 'bg-rose-500 text-white');
-          speakText(`Åh nej, målmanden reddede den. Det rigtige svar var ${correctVal}.`);
+          showResultToast(`Reddet! ${currentItem.q} = ${currentItem.a} 🧤`, 'bg-rose-500 text-white');
+          speakText(`Åh nej, målmanden reddede den. ${currentItem.q.replaceAll('+', 'plus').replaceAll('−', 'minus').replaceAll('×', 'gange').replaceAll('÷', 'divideret med')} er lig med ${currentItem.a}.`);
         }, 460);
 
-        setTimeout(() => {
-          advanceToNextShot();
-        }, 2650);
+        setTimeout(() => advanceToNextShot(), 2650);
       }
     }
 
@@ -1119,11 +1132,8 @@
 
     function advanceToNextShot() {
       state.currentIndex++;
-      if (state.currentIndex < 10) {
-        loadCurrentShot();
-      } else {
-        showEndScreen();
-      }
+      if (state.currentIndex < 10) loadCurrentShot();
+      else showEndScreen();
     }
 
     function showEndScreen() {
@@ -1132,6 +1142,15 @@
       document.getElementById('end-screen').classList.remove('hidden');
 
       document.getElementById('final-score').textContent = state.goals;
+
+      const prevBest = getBestScore(state.mode);
+      const recordPill = document.getElementById('new-record-pill');
+      if (state.goals > prevBest) {
+        setBestScore(state.mode, state.goals);
+        recordPill.classList.remove('hidden');
+      } else {
+        recordPill.classList.add('hidden');
+      }
 
       const trophyEl = document.getElementById('trophy-emoji');
       const titleEl = document.getElementById('end-title');
@@ -1146,20 +1165,24 @@
         title = '10 ud af 10 – Verdensmester!';
         msg = 'Utroligt! Du scorede på samtlige straffespark! Du er en ægte matematik-stjerne!';
         launchConfetti(110);
+        playGoalSound();
       } else if (state.goals >= 7) {
         trophy = '🥇';
         title = 'Kæmpe Fuldtræffer!';
         msg = `Flot spillet! Du fik bolden i nettet ${state.goals} gange ud af 10!`;
         launchConfetti(70);
+        playGoalSound();
       } else if (state.goals >= 4) {
         trophy = '🥈';
         title = 'Godt kæmpet på banen!';
         msg = `Du scorede ${state.goals} mål ud af 10. Prøv igen og se om du kan slå din rekord!`;
         launchConfetti(30);
+        playGoalSound();
       } else {
         trophy = '⚽';
         title = 'God træning!';
         msg = `Du scorede ${state.goals} mål ud af 10. Målmanden var hurtig i dag – tag en runde mere!`;
+        playNeutralEndSound();
       }
 
       trophyEl.textContent = trophy;
@@ -1178,18 +1201,39 @@
         endDots.appendChild(badge);
       });
 
-      playGoalSound();
       speakText(`${title} Du scorede ${state.goals} mål ud af 10.`);
     }
 
-    /* ============================================================================
-       6. TEMA-SKIFT (LIGHT/DARK), LYD & OPLÆSNING TOGGLES
-       ============================================================================ */
-    function toggleTheme() {
+    document.addEventListener('keydown', (e) => {
+      const gameVisible = !document.getElementById('game-screen').classList.contains('hidden');
+      if (!gameVisible) return;
+      if (e.key >= '1' && e.key <= '4') {
+        handleShot(parseInt(e.key, 10) - 1);
+      } else if (e.key.toLowerCase() === 'r' || e.key === ' ') {
+        e.preventDefault();
+        speakCurrentQuestion();
+      }
+    });
+
+    function applyTheme(isDark) {
       const htmlEl = document.documentElement;
-      const isDark = htmlEl.classList.toggle('dark');
-      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
-      document.getElementById('theme-label').textContent = isDark ? 'Lyst tema' : 'Mørkt tema';
+      if (isDark) {
+        htmlEl.classList.add('dark');
+        htmlEl.setAttribute('data-theme', 'dark');
+        document.getElementById('theme-icon').textContent = '☀️';
+        document.getElementById('theme-label').textContent = 'Lyst tema';
+      } else {
+        htmlEl.classList.remove('dark');
+        htmlEl.removeAttribute('data-theme');
+        document.getElementById('theme-icon').textContent = '🌙';
+        document.getElementById('theme-label').textContent = 'Mørkt tema';
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = !document.documentElement.classList.contains('dark');
+      applyTheme(isDark);
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
     }
 
     function toggleSfx() {
@@ -1201,22 +1245,16 @@
     function toggleTts() {
       state.ttsEnabled = !state.ttsEnabled;
       document.getElementById('tts-icon').textContent = state.ttsEnabled ? '🗣️' : '🤐';
-      if (!state.ttsEnabled) {
-        stopSpeech();
-      } else {
-        speakText('Oplæsning slået til', true);
-      }
+      if (!state.ttsEnabled) stopSpeech();
+      else speakText('Oplæsning slået til', true);
     }
 
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      document.documentElement.classList.add('dark');
-      document.getElementById('theme-icon').textContent = '☀️';
-      document.getElementById('theme-label').textContent = 'Lyst tema';
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      applyTheme(true);
     }
+    renderBestScores();
 
-    /* ============================================================================
-       7. KONFETTI-PARTIKLER VED MÅL & SEJR
-       ============================================================================ */
     const confettiCanvas = document.getElementById('confetti-canvas');
     const confettiCtx = confettiCanvas.getContext('2d');
     let confettiParticles = [];
@@ -1244,9 +1282,7 @@
           color: colors[Math.floor(Math.random() * colors.length)]
         });
       }
-      if (!confettiAnimId) {
-        animateConfetti();
-      }
+      if (!confettiAnimId) animateConfetti();
     }
 
     function animateConfetti() {
@@ -1266,11 +1302,8 @@
 
       confettiParticles = confettiParticles.filter((p) => p.y < confettiCanvas.height + 30);
 
-      if (confettiParticles.length > 0) {
-        confettiAnimId = requestAnimationFrame(animateConfetti);
-      } else {
-        confettiAnimId = null;
-      }
+      if (confettiParticles.length > 0) confettiAnimId = requestAnimationFrame(animateConfetti);
+      else confettiAnimId = null;
     }
 
     function stopConfetti() {
