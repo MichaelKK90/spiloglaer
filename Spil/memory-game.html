@@ -827,9 +827,46 @@
     }
 
     // =========================================================================
-    // ENGELSK OPLÆSNING, LYDEFFEKTER & TEMA
+    // ENGELSK OPLÆSNING (MED FILTRERING AF HVISKENDE/NOVELTY-STEMMER)
     // =========================================================================
     let activeUtterance = null;
+    function getBestEnglishVoice(voices) {
+      const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (enVoices.length === 0) return null;
+
+      // Filtrér "hviskende" og robotagtige special-stemmer fra (især på Mac/iPad)
+      const badNames = /whisper|novelty|bad news|good news|bahh|bells|boing|bubbles|cellos|deranged|hysterical|pipe organ|trinoids|zarvox|albert|fred|junior|kathy|princess|ralph/i;
+      const cleanVoices = enVoices.filter(v => !badNames.test(v.name));
+      const pool = cleanVoices.length > 0 ? cleanVoices : enVoices;
+
+      // Foretræk kendte, klare britiske/amerikanske stemmer
+      const preferred = [
+        'Google UK English Female',
+        'Google UK English Male',
+        'Daniel',
+        'Serena',
+        'Kate',
+        'Oliver',
+        'Sonia',
+        'Libby',
+        'Samantha',
+        'Google US English',
+        'Microsoft Aria',
+        'Microsoft Sonia',
+        'Microsoft Libby'
+      ];
+
+      for (const name of preferred) {
+        const match = pool.find(v => v.name.includes(name));
+        if (match) return match;
+      }
+
+      // Ellers bare den første rene en-GB eller en-US stemme
+      return pool.find(v => v.lang.toLowerCase() === 'en-gb') ||
+             pool.find(v => v.lang.toLowerCase() === 'en-us') ||
+             pool[0];
+    }
+
     function speakEnglish(text) {
       if (!soundEnabled || !('speechSynthesis' in window)) return;
       const synth = window.speechSynthesis;
@@ -840,9 +877,13 @@
         activeUtterance = new SpeechSynthesisUtterance(text);
         activeUtterance.lang = 'en-GB';
         activeUtterance.rate = 0.88;
+        activeUtterance.pitch = 1.0;
+        activeUtterance.volume = 1.0;
+
         if (availableVoices.length === 0) availableVoices = synth.getVoices();
-        const enVoice = availableVoices.find(v => v.lang.toLowerCase().startsWith('en'));
+        const enVoice = getBestEnglishVoice(availableVoices);
         if (enVoice) activeUtterance.voice = enVoice;
+
         synth.speak(activeUtterance);
       }, 30);
     }
