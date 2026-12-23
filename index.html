@@ -622,7 +622,7 @@
       {
         title: "Stav med D eller L",
         description: "Hør ordet, se billedet og vælg om ordet slutter på D eller L.",
-        image: "images/d-eller-l.webp"
+        image: "images/d-eller-l.webp",
         subject: "Dansk",
         group: "smaa",
         url: "Spil/stav-d-l.html",
@@ -863,7 +863,15 @@
           game.description.toLowerCase().includes(searchTerm) ||
           game.subject.toLowerCase().includes(searchTerm);
 
-        return grid.innerHTML = filtered.map(game => {
+        return matchesSection && matchesSubject && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state"><h3>Ingen spil fundet</h3><p>Prøv at søge på noget andet eller vælg "Alle fag".</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(game => {
         const fagSlug = game.subject.toLowerCase().replace('/', '-');
         const buttonHtml = game.ready
           ? `<a href="${game.url}" class="play-btn">Spil nu ▶</a>`
@@ -884,35 +892,6 @@
               <p>${game.description}</p>
               ${buttonHtml}
             </div>
-          </article>
-        `;
-      }).join('');
-      });
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state"><h3>Ingen spil fundet</h3><p>Prøv at søge på noget andet eller vælg "Alle fag".</p></div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(game => {
-        const fagSlug = game.subject.toLowerCase().replace('/', '-');
-        const buttonHtml = game.ready
-          ? `<a href="${game.url}" class="play-btn">Spil nu ▶</a>`
-          : `<span class="play-btn coming-soon">Kommer snart</span>`;
-
-        return `
-          <article class="game-card" data-fag="${fagSlug}">
-            <div>
-              <div class="card-header">
-                <span class="game-icon">${game.icon}</span>
-                <div class="badges">
-                  <span class="badge badge-subject">${game.subject}</span>
-                </div>
-              </div>
-              <h3>${game.title}</h3>
-              <p>${game.description}</p>
-            </div>
-            ${buttonHtml}
           </article>
         `;
       }).join('');
