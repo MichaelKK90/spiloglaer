@@ -83,3 +83,63 @@
 .game-card .play-btn:hover {
   background-color: var(--fag-farve-hover);
 }
+/* =========================================
+   BANNER-BILLEDER PÅ SPILKORT
+   ========================================= */
+.game-card.has-banner {
+  padding: 0;
+  overflow: hidden;
+}
+
+.card-banner {
+  position: relative;
+  height: 150px;
+  background-color: var(--fag-farve);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.card-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.game-card.has-banner:hover .card-banner img {
+  transform: scale(1.06);
+}
+
+/* Hvis et spil ikke har et billede endnu, vises emojien stort på fag-farven */
+.banner-fallback-icon {
+  font-size: 3.5rem;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+}
+
+/* Fag-badge oven på billedet */
+.card-banner .badge-subject {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* Indholdet under billedet */
+.card-body {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  padding: 1.25rem;
+}
+
+.card-body h3 {
+  margin-bottom: 0.4rem;
+}
+
+.card-body p {
+  margin-bottom: 1.25rem;
+  flex-grow: 1;
+}
