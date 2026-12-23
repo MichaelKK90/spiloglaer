@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>10-Finger Mesteren – Spil og Lær</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@600;700&family=Segoe+UI:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #eef6ff;
+      --surface: #ffffff;
+      --panel: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --border: #cbd5e1;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      --palm-fill: #f1f5f9;
+      --palm-stroke: #94a3b8;
+
+      /* Finger-farver (10-finger-systemet) */
+      --f-lp: #ef4444; /* Venstre lillefinger */
+      --f-lr: #f97316; /* Venstre ringfinger */
+      --f-lm: #eab308; /* Venstre langfinger */
+      --f-li: #22c55e; /* Venstre pegefinger */
+      --f-th: #64748b; /* Tommelfingre (mellemrum) */
+      --f-ri: #06b6d4; /* Højre pegefinger */
+      --f-rm: #3b82f6; /* Højre langfinger */
+      --f-rr: #8b5cf6; /* Højre ringfinger */
+      --f-rp: #ec4899; /* Højre lillefinger */
+    }
+
+    [data-theme="dark"] {
+      --bg: #080f1e;
+      --surface: #131e32;
+      --panel: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --border: #26354d;
+      --shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      --palm-fill: #1e293b;
+      --palm-stroke: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    header {
+      background-color: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 0.65rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-container {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      padding: 0.4rem 0.9rem;
+      border-radius: 12px;
+    }
+
+    .back-btn:hover { border-color: var(--primary); }
+
+    .game-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .icon-btn {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      color: var(--text);
+      height: 40px;
+      min-width: 40px;
+      padding: 0 0.7rem;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    main {
+      max-width: 1000px;
+      width: 100%;
+      margin: 0.9rem auto;
+      padding: 0 1rem 2rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    /* Guide-kort */
+    .guide-card {
+      background: var(--surface);
+      border: 3px solid var(--primary);
+      border-radius: 24px;
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .guide-card h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.7rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .guide-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .guide-step {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 0.85rem 1rem;
+    }
+
+    .guide-step h3 {
+      font-size: 0.98rem;
+      margin-bottom: 0.25rem;
+      color: var(--primary);
+    }
+
+    .guide-step p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.42;
+    }
+
+    .finger-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    /* Hånd-illustration (SVG) */
+    .hands-wrapper {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 0.75rem 1rem 0.4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .hands-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .hands-svg {
+      width: 100%;
+      max-width: 620px;
+      height: auto;
+      display: block;
+    }
+
+    .hand-palm {
+      fill: var(--palm-fill);
+      stroke: var(--palm-stroke);
+      stroke-width: 3;
+    }
+
+    .hand-finger {
+      transition: transform 0.15s ease, filter 0.15s ease, stroke 0.15s ease;
+      transform-origin: center bottom;
+      opacity: 0.92;
+    }
+
+    .hand-finger.active-finger {
+      opacity: 1;
+      stroke: #0f172a;
+      stroke-width: 4;
+      filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.55));
+      animation: fingerPulse 0.9s infinite alternate ease-in-out;
+    }
+
+    [data-theme="dark"] .hand-finger.active-finger {
+      stroke: #ffffff;
+    }
+
+    @keyframes fingerPulse {
+      from { transform: translateY(0); }
+      to { transform: translateY(-6px); }
+    }
+
+    .finger-key-text {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      fill: #ffffff;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+    }
+
+    .hand-caption {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      fill: var(--text-muted);
+      text-anchor: middle;
+    }
+
+    .primary-btn {
+      align-self: center;
+      background: linear-gradient(180deg, #10b981, #059669);
+      color: #ffffff;
+      border: 2px solid #047857;
+      box-shadow: 0 5px 0 #047857;
+      padding: 0.8rem 2.2rem;
+      border-radius: 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    .primary-btn:hover { transform: translateY(-2px); }
+
+    /* Spil-panel */
+    .game-area {
+      display: none;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .hud-bar {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 0.65rem 1rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .level-group {
+      display: inline-flex;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 0.18rem;
+      gap: 0.18rem;
+      flex-wrap: wrap;
+    }
+
+    .level-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 0.36rem 0.72rem;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .level-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .stats-group {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      padding: 0.3rem 0.72rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+
+    /* Tekstboks man skal skrive */
+    .typing-card {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: 22px;
+      padding: 1.25rem 1.2rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .finger-cue {
+      font-size: 0.95rem;
+      font-weight: 800;
+      padding: 0.32rem 0.9rem;
+      border-radius: 999px;
+      color: #ffffff;
+      background: var(--primary);
+    }
+
+    .text-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.95rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-align: center;
+      line-height: 1.55;
+      word-break: break-word;
+      user-select: none;
+      min-height: 3.1rem;
+    }
+
+    .char {
+      display: inline-block;
+      padding: 0 2px;
+      border-radius: 6px;
+      color: var(--text-muted);
+      transition: background-color 0.08s;
+    }
+
+    .char.correct { color: var(--success); }
+
+    .char.current {
+      color: var(--text);
+      background: rgba(37, 99, 235, 0.2);
+      border-bottom: 4px solid var(--primary);
+    }
+
+    .char.wrong {
+      color: #ffffff;
+      background: var(--danger);
+    }
+
+    /* Tastatur på skærmen */
+    .keyboard-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 0.9rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      overflow-x: auto;
+    }
+
+    .kb-row {
+      display: flex;
+      justify-content: center;
+      gap: 0.4rem;
+      min-width: 680px;
+    }
+
+    .key {
+      position: relative;
+      height: 50px;
+      min-width: 50px;
+      padding: 0 8px;
+      border-radius: 10px;
+      border: 2.5px solid var(--border);
+      border-bottom-width: 5px;
+      background: var(--panel);
+      color: var(--text);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+
+    .key.wide {
+      min-width: 280px;
+      font-size: 0.95rem;
+    }
+
+    .key.home-row { font-weight: 700; }
+
+    /* Følemærke på F og J */
+    .key.bump::after {
+      content: "";
+      position: absolute;
+      bottom: 6px;
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      background: currentColor;
+      opacity: 0.7;
+    }
+
+    .key[data-finger="lp"] { border-color: var(--f-lp); }
+    .key[data-finger="lr"] { border-color: var(--f-lr); }
+    .key[data-finger="lm"] { border-color: var(--f-lm); }
+    .key[data-finger="li"] { border-color: var(--f-li); }
+    .key[data-finger="th"] { border-color: var(--f-th); }
+    .key[data-finger="ri"] { border-color: var(--f-ri); }
+    .key[data-finger="rm"] { border-color: var(--f-rm); }
+    .key[data-finger="rr"] { border-color: var(--f-rr); }
+    .key[data-finger="rp"] { border-color: var(--f-rp); }
+
+    .key.next-key {
+      transform: translateY(-2px);
+      color: #ffffff !important;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25);
+    }
+
+    .key.next-key[data-finger="lp"] { background: var(--f-lp); }
+    .key.next-key[data-finger="lr"] { background: var(--f-lr); }
+    .key.next-key[data-finger="lm"] { background: var(--f-lm); }
+    .key.next-key[data-finger="li"] { background: var(--f-li); }
+    .key.next-key[data-finger="th"] { background: var(--f-th); }
+    .key.next-key[data-finger="ri"] { background: var(--f-ri); }
+    .key.next-key[data-finger="rm"] { background: var(--f-rm); }
+    .key.next-key[data-finger="rr"] { background: var(--f-rr); }
+    .key.next-key[data-finger="rp"] { background: var(--f-rp); }
+
+    .round-done {
+      display: none;
+      text-align: center;
+      padding: 0.5rem 0;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .round-done h3 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.5rem;
+      color: var(--success);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="../index.html" class="back-btn">← Tilbage</a>
+      <div class="game-title">⌨️ 10-Finger Mesteren</div>
+      <div class="header-actions">
+        <button class="icon-btn" id="guideToggleBtn" onclick="showGuide()" title="Vis finger-guide">📖 Guide</button>
+        <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="Lyd til/fra">🔊</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1) START-GUIDE: Hvor fingrene skal være på tastaturet -->
+    <section class="guide-card" id="guideCard">
+      <h2>👋 Sådan placerer du dine fingre (Udgangspositionen)</h2>
+
+      <div class="guide-steps">
+        <div class="guide-step">
+          <h3>1. Venstre hånd</h3>
+          <p>Læg dine fingre let på tasterne <strong>A</strong> (lillefinger), <strong>S</strong> (ringfinger), <strong>D</strong> (langfinger) og <strong>F</strong> (pegefinger).</p>
+        </div>
+        <div class="guide-step">
+          <h3>2. Højre hånd</h3>
+          <p>Læg dine fingre let på tasterne <strong>J</strong> (pegefinger), <strong>K</strong> (langfinger), <strong>L</strong> (ringfinger) og <strong>Æ</strong> (lillefinger).</p>
+        </div>
+        <div class="guide-step">
+          <h3>3. De små mærker på F og J</h3>
+          <p>Mærk de små forhøjninger på <strong>F</strong> og <strong>J</strong> med pegefingrene. Så kan du altid finde hjem uden at kigge ned!</p>
+        </div>
+        <div class="guide-step">
+          <h3>4. Begge tommelfingre</h3>
+          <p>Lad begge tommelfingre hvile over <strong>Mellemrumstasten</strong>. Tryk med den tommelfinger, der føles mest naturlig.</p>
+        </div>
+      </div>
+
+      <!-- Illustration af begge hænder med udgangstaster -->
+      <div class="hands-wrapper">
+        <div class="hands-label">Sådan skal dine hænder ligge på tastaturet</div>
+        <div id="guideHandsContainer" style="width:100%; display:flex; justify-content:center;"></div>
+      </div>
+
+      <!-- Mini-forhåndsvisning af tastaturet i guiden -->
+      <div class="keyboard-card" style="box-shadow:none; background:var(--panel);" id="guideKeyboard"></div>
+
+      <button class="primary-btn" onclick="startGame()">▶ Jeg er klar – start spillet!</button>
+    </section>
+
+    <!-- 2) SELVE SPILLET -->
+    <div class="game-area" id="gameArea">
+      <section class="hud-bar">
+        <div class="level-group" role="group" aria-label="Vælg niveau">
+          <button class="level-btn active" onclick="setLevel(0, this)">1. Udgangsrække</button>
+          <button class="level-btn" onclick="setLevel(1, this)">2. Med overrække</button>
+          <button class="level-btn" onclick="setLevel(2, this)">3. Ord (æ ø å)</button>
+          <button class="level-btn" onclick="setLevel(3, this)">4. Sætninger</button>
+        </div>
+
+        <div class="stats-group">
+          <span class="stat-pill">⚡ <span id="wpmDisplay">0</span> ord/min</span>
+          <span class="stat-pill">🎯 <span id="accDisplay">100%</span></span>
+          <span class="stat-pill">🔥 <span id="streakDisplay">0</span></span>
+        </div>
+      </section>
+
+      <section class="typing-card">
+        <div class="finger-cue" id="fingerCue">Brug: Venstre pegefinger</div>
+        <div class="text-display" id="textDisplay"></div>
+
+        <div class="round-done" id="roundDone">
+          <h3>Flot klaret!</h3>
+          <p id="roundSummary"></p>
+          <button class="primary-btn" onclick="loadNextPrompt()">Næste opgave ➔</button>
+        </div>
+      </section>
+
+      <section class="keyboard-card" id="playKeyboard"></section>
+
+      <!-- Hænder under spillet som lyser op på den finger, der skal trykke -->
+      <section class="hands-wrapper" style="box-shadow:var(--shadow); background:var(--surface);">
+        <div id="playHandsContainer" style="width:100%; display:flex; justify-content:center;"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // DANSK TASTATUR-LAYOUT & FINGER-MAPPING
+    // =========================================================================
+    const KEYBOARD_ROWS = [
+      [
+        { k: 'q', f: 'lp' }, { k: 'w', f: 'lr' }, { k: 'e', f: 'lm' }, { k: 'r', f: 'li' }, { k: 't', f: 'li' },
+        { k: 'y', f: 'ri' }, { k: 'u', f: 'ri' }, { k: 'i', f: 'rm' }, { k: 'o', f: 'rr' }, { k: 'p', f: 'rp' }, { k: 'å', f: 'rp' }
+      ],
+      [
+        { k: 'a', f: 'lp', home: true }, { k: 's', f: 'lr', home: true }, { k: 'd', f: 'lm', home: true }, { k: 'f', f: 'li', home: true, bump: true }, { k: 'g', f: 'li' },
+        { k: 'h', f: 'ri' }, { k: 'j', f: 'ri', home: true, bump: true }, { k: 'k', f: 'rm', home: true }, { k: 'l', f: 'rr', home: true }, { k: 'æ', f: 'rp', home: true }, { k: 'ø', f: 'rp' }
+      ],
+      [
+        { k: 'z', f: 'lp' }, { k: 'x', f: 'lr' }, { k: 'c', f: 'lm' }, { k: 'v', f: 'li' }, { k: 'b', f: 'li' },
+        { k: 'n', f: 'ri' }, { k: 'm', f: 'ri' }, { k: ',', f: 'rm' }, { k: '.', f: 'rr' }
+      ],
+      [
+        { k: ' ', label: 'Mellemrum', f: 'th', wide: true }
+      ]
+    ];
+
+    const FINGER_NAMES = {
+      lp: { name: 'Venstre lillefinger', color: 'var(--f-lp)' },
+      lr: { name: 'Venstre ringfinger', color: 'var(--f-lr)' },
+      lm: { name: 'Venstre langfinger', color: 'var(--f-lm)' },
+      li: { name: 'Venstre pegefinger', color: 'var(--f-li)' },
+      th: { name: 'Tommelfinger (Mellemrum)', color: 'var(--f-th)' },
+      ri: { name: 'Højre pegefinger', color: 'var(--f-ri)' },
+      rm: { name: 'Højre langfinger', color: 'var(--f-rm)' },
+      rr: { name: 'Højre ringfinger', color: 'var(--f-rr)' },
+      rp: { name: 'Højre lillefinger', color: 'var(--f-rp)' }
+    };
+
+    const KEY_TO_FINGER = {};
+    KEYBOARD_ROWS.flat().forEach(item => { KEY_TO_FINGER[item.k] = item.f; });
+
+    // Opgave-bank for alle 4 niveauer
+    const LEVEL_PROMPTS = [
+      [
+        "asdf jklæ asdf jklæ",
+        "ff jj dd kk ss ll aa ææ",
+        "fdsa ælkj fdsa ælkj",
+        "dad sad lad fad skal",
+        "laks fald kald glad"
+      ],
+      [
+        "sol dag farmor kaffe",
+        "der var et lille hus",
+        "gode dage i skolen",
+        "læs fire sider i dag",
+        "husk at trække vejret"
+      ],
+      [
+        "blåbær pære æble øgle",
+        "søster bror tårn våd",
+        "mølle ræv købe år",
+        "løve gæs påske drøm",
+        "ærlig øje åben tåge"
+      ],
+      [
+        "solen skinner over danmark i dag.",
+        "det er sjovt at skrive med alle ti fingre.",
+        "husk at holde øjnene på skærmen, når du skriver.",
+        "jo mere du øver dig, jo hurtigere bliver du.",
+        "en lille fugl sad på taget og sang en sang."
+      ]
+    ];
+
+    let currentLevel = 0;
+    let promptIdx = 0;
+    let targetText = "";
+    let charIndex = 0;
+    let totalTyped = 0;
+    let correctTyped = 0;
+    let streak = 0;
+    let startTime = null;
+    let roundFinished = false;
+    let soundEnabled = true;
+
+    // SVG-illustration af venstre og højre hånd med udgangstaster
+    function createHandsSvg(prefix) {
+      return `
+        <svg class="hands-svg" viewBox="0 0 680 195" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hænder med fingerplacering på tastaturet">
+          <!-- VENSTRE HÅND -->
+          <g transform="translate(30, 8)">
+            <!-- Håndflade -->
+            <rect class="hand-palm" x="34" y="88" width="152" height="74" rx="34" />
+            <!-- Lillefinger (A) -->
+            <rect id="${prefix}-lp" class="hand-finger" data-f="lp" x="28" y="34" width="32" height="74" rx="16" fill="var(--f-lp)" />
+            <text class="finger-key-text" x="44" y="54">A</text>
+            <!-- Ringfinger (S) -->
+            <rect id="${prefix}-lr" class="hand-finger" data-f="lr" x="66" y="14" width="34" height="94" rx="17" fill="var(--f-lr)" />
+            <text class="finger-key-text" x="83" y="36">S</text>
+            <!-- Langfinger (D) -->
+            <rect id="${prefix}-lm" class="hand-finger" data-f="lm" x="106" y="6" width="34" height="102" rx="17" fill="var(--f-lm)" />
+            <text class="finger-key-text" x="123" y="28">D</text>
+            <!-- Pegefinger (F) -->
+            <rect id="${prefix}-li" class="hand-finger" data-f="li" x="146" y="20" width="34" height="88" rx="17" fill="var(--f-li)" />
+            <text class="finger-key-text" x="163" y="42">F</text>
+            <!-- Tommelfinger (Mellemrum) -->
+            <rect id="${prefix}-th-l" class="hand-finger" data-f="th" x="180" y="96" width="76" height="34" rx="17" transform="rotate(16 180 96)" fill="var(--f-th)" />
+            <text class="finger-key-text" x="218" y="122" style="font-size:11px;">␣</text>
+            <text class="hand-caption" x="115" y="182">Venstre hånd</text>
+          </g>
+
+          <!-- HØJRE HÅND -->
+          <g transform="translate(380, 8)">
+            <!-- Håndflade -->
+            <rect class="hand-palm" x="84" y="88" width="152" height="74" rx="34" />
+            <!-- Tommelfinger (Mellemrum) -->
+            <rect id="${prefix}-th-r" class="hand-finger" data-f="th" x="14" y="116" width="76" height="34" rx="17" transform="rotate(-16 14 116)" fill="var(--f-th)" />
+            <text class="finger-key-text" x="52" y="122" style="font-size:11px;">␣</text>
+            <!-- Pegefinger (J) -->
+            <rect id="${prefix}-ri" class="hand-finger" data-f="ri" x="90" y="20" width="34" height="88" rx="17" fill="var(--f-ri)" />
+            <text class="finger-key-text" x="107" y="42">J</text>
+            <!-- Langfinger (K) -->
+            <rect id="${prefix}-rm" class="hand-finger" data-f="rm" x="130" y="6" width="34" height="102" rx="17" fill="var(--f-rm)" />
+            <text class="finger-key-text" x="147" y="28">K</text>
+            <!-- Ringfinger (L) -->
+            <rect id="${prefix}-rr" class="hand-finger" data-f="rr" x="170" y="14" width="34" height="94" rx="17" fill="var(--f-rr)" />
+            <text class="finger-key-text" x="187" y="36">L</text>
+            <!-- Lillefinger (Æ) -->
+            <rect id="${prefix}-rp" class="hand-finger" data-f="rp" x="210" y="34" width="32" height="74" rx="16" fill="var(--f-rp)" />
+            <text class="finger-key-text" x="226" y="54">Æ</text>
+            <text class="hand-caption" x="155" y="182">Højre hånd</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    function buildKeyboardHtml(idPrefix) {
+      return KEYBOARD_ROWS.map(row => `
+        <div class="kb-row">
+          ${row.map(item => `
+            <div class="key ${item.wide ? 'wide' : ''} ${item.home ? 'home-row' : ''} ${item.bump ? 'bump' : ''}"
+                 id="${idPrefix}-${item.k === ' ' ? 'space' : item.k}"
+                 data-finger="${item.f}">
+              ${item.label || item.k.toUpperCase()}
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('guideHandsContainer').innerHTML = createHandsSvg('gh');
+    document.getElementById('playHandsContainer').innerHTML = createHandsSvg('ph');
+    document.getElementById('guideKeyboard').innerHTML = buildKeyboardHtml('gk');
+    document.getElementById('playKeyboard').innerHTML = buildKeyboardHtml('pk');
+
+    // Marker udgangsrækken på guidens tastatur
+    ['a','s','d','f','j','k','l','æ'].forEach(k => {
+      const el = document.getElementById(`gk-${k}`);
+      if (el) el.classList.add('next-key');
+    });
+
+    function showGuide() {
+      document.getElementById('guideCard').style.display = 'flex';
+      document.getElementById('gameArea').style.display = 'none';
+    }
+
+    function startGame() {
+      document.getElementById('guideCard').style.display = 'none';
+      document.getElementById('gameArea').style.display = 'flex';
+      loadNextPrompt(true);
+    }
+
+    function setLevel(lvl, btnEl) {
+      currentLevel = lvl;
+      promptIdx = 0;
+      document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      loadNextPrompt(true);
+    }
+
+    function loadNextPrompt(resetIndex = false) {
+      const pool = LEVEL_PROMPTS[currentLevel];
+      if (!resetIndex) promptIdx = (promptIdx + 1) % pool.length;
+      targetText = pool[promptIdx];
+      charIndex = 0;
+      totalTyped = 0;
+      correctTyped = 0;
+      startTime = null;
+      roundFinished = false;
+
+      document.getElementById('roundDone').style.display = 'none';
+      document.getElementById('textDisplay').style.display = 'block';
+      document.getElementById('fingerCue').style.display = 'inline-block';
+
+      renderText();
+      updateKeyHighlight();
+      updateStats();
+    }
+
+    function renderText(wrongLast = false) {
+      const el = document.getElementById('textDisplay');
+      el.innerHTML = targetText.split('').map((ch, i) => {
+        const displayCh = ch === ' ' ? '&nbsp;' : ch;
+        let cls = 'char';
+        if (i < charIndex) cls += ' correct';
+        else if (i === charIndex) cls += wrongLast ? ' wrong' : ' current';
+        return `<span class="${cls}">${displayCh}</span>`;
+      }).join('');
+    }
+
+    function updateKeyHighlight() {
+      document.querySelectorAll('#playKeyboard .key').forEach(el => el.classList.remove('next-key'));
+      document.querySelectorAll('#playHandsContainer .hand-finger').forEach(el => el.classList.remove('active-finger'));
+      if (charIndex >= targetText.length) return;
+
+      const ch = targetText[charIndex].toLowerCase();
+      const keyId = ch === ' ' ? 'space' : ch;
+      const keyEl = document.getElementById(`pk-${keyId}`);
+      if (keyEl) keyEl.classList.add('next-key');
+
+      const fingerKey = KEY_TO_FINGER[ch] || 'th';
+      if (fingerKey === 'th') {
+        const l = document.getElementById('ph-th-l');
+        const r = document.getElementById('ph-th-r');
+        if (l) l.classList.add('active-finger');
+        if (r) r.classList.add('active-finger');
+      } else {
+        const fEl = document.getElementById(`ph-${fingerKey}`);
+        if (fEl) fEl.classList.add('active-finger');
+      }
+
+      const info = FINGER_NAMES[fingerKey];
+      const cue = document.getElementById('fingerCue');
+      cue.textContent = `Brug: ${info.name}${ch === ' ' ? '' : `  →  "${ch.toUpperCase()}"`}`;
+      cue.style.background = info.color;
+    }
+
+    function updateStats() {
+      const acc = totalTyped === 0 ? 100 : Math.round((correctTyped / totalTyped) * 100);
+      let wpm = 0;
+      if (startTime && correctTyped > 0) {
+        const minutes = (performance.now() - startTime) / 60000;
+        if (minutes > 0) wpm = Math.round((correctTyped / 5) / minutes);
+      }
+      document.getElementById('wpmDisplay').textContent = wpm;
+      document.getElementById('accDisplay').textContent = `${acc}%`;
+      document.getElementById('streakDisplay').textContent = streak;
+    }
+
+    window.addEventListener('keydown', e => {
+      if (document.getElementById('gameArea').style.display !== 'flex') return;
+      if (roundFinished) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          loadNextPrompt();
+        }
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+      if (e.key === ' ') e.preventDefault();
+
+      if (!startTime) startTime = performance.now();
+      totalTyped++;
+
+      const expected = targetText[charIndex].toLowerCase();
+      const pressed = e.key.toLowerCase();
+
+      if (pressed === expected) {
+        correctTyped++;
+        streak++;
+        charIndex++;
+        playClickSound();
+        renderText(false);
+        updateStats();
+
+        if (charIndex >= targetText.length) {
+          roundFinished = true;
+          playWinSound();
+          document.getElementById('fingerCue').style.display = 'none';
+          document.querySelectorAll('#playHandsContainer .hand-finger').forEach(el => el.classList.remove('active-finger'));
+          document.getElementById('roundDone').style.display = 'flex';
+          const wpm = document.getElementById('wpmDisplay').textContent;
+          const acc = document.getElementById('accDisplay').textContent;
+          document.getElementById('roundSummary').textContent =
+            `Hastighed: ${wpm} ord/min • Nøjagtighed: ${acc}`;
+        } else {
+          updateKeyHighlight();
+        }
+      } else {
+        streak = 0;
+        playWrongSound();
+        renderText(true);
+        updateStats();
+      }
+    });
+
+    // Lydeffekter & Tema
+    let sharedCtx = null;
+    function getCtx() {
+      if (!sharedCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) sharedCtx = new AC();
+      }
+      if (sharedCtx && sharedCtx.state === 'suspended') sharedCtx.resume().catch(() => {});
+      return sharedCtx;
+    }
+
+    function playClickSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.07);
+      } catch (e) {}
+    }
+
+    function playWrongSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.value = 165;
+        gain.gain.setValueAtTime(0.07, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.15);
+      } catch (e) {}
+    }
+
+    function playWinSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'triangle'; osc.frequency.value = f;
+          gain.gain.setValueAtTime(0.1, ctx.currentTime + i * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.07 + 0.22);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.07); osc.stop(ctx.currentTime + i * 0.07 + 0.24);
+        });
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement, btn = document.getElementById('themeBtn');
+      if (html.getAttribute('data-theme') === 'dark') {
+        html.removeAttribute('data-theme'); btn.textContent = '🌙'; localStorage.setItem('theme', 'light');
+      } else {
+        html.setAttribute('data-theme', 'dark'); btn.textContent = '☀️'; localStorage.setItem('theme', 'dark');
+      }
+    }
+
+    (function init() {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeBtn').textContent = '☀️';
+      }
+    })();
+  </script>
+</body>
+</html>
