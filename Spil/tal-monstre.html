@@ -192,10 +192,10 @@
 
     .battle-arena {
       position: relative;
-      min-height: 315px;
+      min-height: 325px;
       padding: 1.35rem;
       display: grid;
-      grid-template-columns: 1fr 1.15fr;
+      grid-template-columns: 1fr 1.2fr;
       align-items: center;
       gap: 1rem;
       background: var(--arena-bg);
@@ -277,7 +277,7 @@
 
     .target-number-big {
       font-family: 'Fredoka', sans-serif;
-      font-size: 2rem;
+      font-size: 2.2rem;
       font-weight: 700;
       color: var(--primary);
     }
@@ -311,7 +311,7 @@
     /* Monster-scene */
     .monster-stage {
       position: relative;
-      height: 255px;
+      height: 265px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -320,8 +320,8 @@
 
     .podium-shadow {
       position: absolute;
-      bottom: 12px;
-      width: 210px;
+      bottom: 10px;
+      width: 240px;
       height: 44px;
       border-radius: 50%;
       background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0.15) 60%, transparent 75%);
@@ -329,12 +329,22 @@
     }
 
     .monster-sprite {
-      width: 225px;
-      height: 225px;
+      width: 290px;
+      height: 245px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       z-index: 3;
       filter: drop-shadow(0 16px 18px rgba(15, 23, 42, 0.36));
       animation: hoverMonster 2.7s ease-in-out infinite;
       transition: transform 0.45s ease, opacity 0.45s ease;
+    }
+
+    .monster-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      user-select: none;
     }
 
     @keyframes hoverMonster {
@@ -688,7 +698,7 @@
       border-color: #f59e0b;
     }
 
-    .monster-card.seen svg {
+    .monster-card.seen img {
       filter: brightness(0) opacity(0.32);
     }
 
@@ -696,7 +706,7 @@
       opacity: 0.65;
     }
 
-    .monster-card.unseen svg {
+    .monster-card.unseen img {
       filter: brightness(0) opacity(0.14);
     }
 
@@ -758,7 +768,8 @@
 
     @media (max-width: 740px) {
       .battle-arena { grid-template-columns: 1fr; }
-      .monster-stage { height: 215px; }
+      .monster-stage { height: 225px; }
+      .monster-sprite { width: 240px; height: 210px; }
       .die-btn { width: 54px; height: 54px; font-size: 1.55rem; }
     }
   </style>
@@ -802,7 +813,7 @@
           </div>
 
           <div class="target-banner">
-            <span style="font-weight:800; font-size:0.95rem;">Tal på maven:</span>
+            <span style="font-weight:800; font-size:0.95rem;">Måltal:</span>
             <span class="target-number-big" id="bellyTargetNumber">24</span>
           </div>
 
@@ -917,82 +928,24 @@
 
   <script>
     // =========================================================================
-    // 10 MONSTRE + 1 BOSS-MONSTER (MED MAVE-DISPLAY TIL TALLET)
+    // 10 MONSTRE + 1 BOSS-MONSTER (MED BILLEDER FRA monster-billed/)
     // =========================================================================
-    function make3DDefs(id, light, mid, dark) {
-      return `
-        <defs>
-          <radialGradient id="mgrad-${id}" cx="35%" cy="28%" r="70%">
-            <stop offset="0%" stop-color="${light}"/>
-            <stop offset="48%" stop-color="${mid}"/>
-            <stop offset="92%" stop-color="${dark}"/>
-            <stop offset="100%" stop-color="#0f172a" stop-opacity="0.8"/>
-          </radialGradient>
-        </defs>
-      `;
-    }
-
-    function renderMonsterSVG(monster, bellyText) {
-      const id = monster.id;
-      const d = make3DDefs(id, monster.light, monster.mid, monster.dark);
-      const bellyPlate = `
-        <ellipse cx="80" cy="108" rx="30" ry="22" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
-        <text x="80" y="115" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700"
-              font-size="${String(bellyText).length >= 3 ? '17' : '21'}" fill="#0f172a">${bellyText}</text>
-      `;
-
-      const shapes = {
-        1: `<polygon points="46,56 32,16 70,44" fill="url(#mgrad-1)" stroke="#1e293b" stroke-width="2.5"/>
-            <polygon points="114,56 128,16 90,44" fill="url(#mgrad-1)" stroke="#1e293b" stroke-width="2.5"/>
-            <circle cx="80" cy="92" r="48" fill="url(#mgrad-1)" stroke="#1e293b" stroke-width="2.5"/>`,
-        2: `<path d="M80 14 Q98 38 80 46 Q62 38 80 14 Z" fill="url(#mgrad-2)" stroke="#1e293b" stroke-width="2.5"/>
-            <circle cx="80" cy="92" r="48" fill="url(#mgrad-2)" stroke="#1e293b" stroke-width="2.5"/>`,
-        3: `<path d="M80 44 C80 12, 126 12, 122 36 C118 50, 88 47, 80 44 Z" fill="url(#mgrad-3)" stroke="#1e293b" stroke-width="2.5"/>
-            <rect x="34" y="46" width="92" height="92" rx="44" fill="url(#mgrad-3)" stroke="#1e293b" stroke-width="2.5"/>`,
-        4: `<polygon points="44,54 22,14 68,44" fill="url(#mgrad-4)" stroke="#1e293b" stroke-width="2.5"/>
-            <polygon points="116,54 138,14 92,44" fill="url(#mgrad-4)" stroke="#1e293b" stroke-width="2.5"/>
-            <circle cx="80" cy="92" r="48" fill="url(#mgrad-4)" stroke="#1e293b" stroke-width="2.5"/>`,
-        5: `<polygon points="48,38 112,38 136,84 118,138 42,138 24,84" fill="url(#mgrad-5)" stroke="#1e293b" stroke-width="2.5"/>`,
-        6: `<path d="M36 86 Q6 56 22 38 Q50 52 56 78" fill="url(#mgrad-6)" stroke="#1e293b" stroke-width="2.5"/>
-            <path d="M124 86 Q154 56 138 38 Q110 52 104 78" fill="url(#mgrad-6)" stroke="#1e293b" stroke-width="2.5"/>
-            <circle cx="80" cy="92" r="46" fill="url(#mgrad-6)" stroke="#1e293b" stroke-width="2.5"/>`,
-        7: `<polygon points="80,10 96,46 64,46" fill="#22d3ee" stroke="#1e293b" stroke-width="2.5"/>
-            <circle cx="80" cy="94" r="47" fill="url(#mgrad-7)" stroke="#1e293b" stroke-width="2.5"/>`,
-        8: `<path d="M34 134 L34 80 A46 46 0 0 1 126 80 L126 134 L108 120 L90 136 L70 120 L52 136 Z" fill="url(#mgrad-8)" stroke="#1e293b" stroke-width="2.5"/>`,
-        9: `<ellipse cx="80" cy="94" rx="52" ry="44" fill="url(#mgrad-9)" stroke="#1e293b" stroke-width="2.5"/>
-            <circle cx="58" cy="48" r="14" fill="#f43f5e" stroke="#1e293b" stroke-width="2"/>
-            <circle cx="102" cy="48" r="14" fill="#facc15" stroke="#1e293b" stroke-width="2"/>`,
-        10: `<polygon points="44,54 28,16 70,44" fill="url(#mgrad-10)" stroke="#1e293b" stroke-width="2.5"/>
-             <polygon points="116,54 132,16 90,44" fill="url(#mgrad-10)" stroke="#1e293b" stroke-width="2.5"/>
-             <circle cx="80" cy="92" r="48" fill="url(#mgrad-10)" stroke="#1e293b" stroke-width="2.5"/>`,
-        11: `<polygon points="32,74 6,36 46,56" fill="#facc15" stroke="#1e293b" stroke-width="2.5"/>
-             <polygon points="128,74 154,36 114,56" fill="#facc15" stroke="#1e293b" stroke-width="2.5"/>
-             <polygon points="55,34 66,10 76,32" fill="#fde047" stroke="#1e293b" stroke-width="2"/>
-             <polygon points="84,32 94,10 105,34" fill="#fde047" stroke="#1e293b" stroke-width="2"/>
-             <polygon points="80,24 126,64 114,138 46,138 34,64" fill="url(#mgrad-11)" stroke="#1e293b" stroke-width="3"/>`
-      };
-
-      const eyes = id === 11
-        ? `<circle cx="64" cy="68" r="10" fill="#fef08a"/><circle cx="64" cy="68" r="5" fill="#dc2626"/>
-           <circle cx="96" cy="68" r="10" fill="#fef08a"/><circle cx="96" cy="68" r="5" fill="#dc2626"/>`
-        : `<circle cx="64" cy="68" r="8.5" fill="#0f172a"/><circle cx="67" cy="65" r="3" fill="#ffffff"/>
-           <circle cx="96" cy="68" r="8.5" fill="#0f172a"/><circle cx="99" cy="65" r="3" fill="#ffffff"/>`;
-
-      return `<svg viewBox="0 0 160 155">${d}${shapes[id]}${eyes}${bellyPlate}</svg>`;
+    function renderMonsterVisual(monster) {
+      return `<img src="${monster.image}" alt="${monster.name}" class="monster-img" draggable="false" />`;
     }
 
     const MONSTERS = [
-      { id: 1, name: "Flamling", element: "Ild", badgeColor: "#fca5a5", light: "#fed7aa", mid: "#f97316", dark: "#9a3412", isBoss: false },
-      { id: 2, name: "Plaskus", element: "Vand", badgeColor: "#7dd3fc", light: "#bae6fd", mid: "#0ea5e9", dark: "#075985", isBoss: false },
-      { id: 3, name: "Bladpus", element: "Skov", badgeColor: "#86efac", light: "#bbf7d0", mid: "#22c55e", dark: "#14532d", isBoss: false },
-      { id: 4, name: "Zappik", element: "Lyn", badgeColor: "#fef08a", light: "#fef9c3", mid: "#facc15", dark: "#a16207", isBoss: false },
-      { id: 5, name: "Klipper", element: "Jord", badgeColor: "#d6d3d1", light: "#f5f5f4", mid: "#a8a29e", dark: "#44403c", isBoss: false },
-      { id: 6, name: "Skyvinge", element: "Luft", badgeColor: "#e0e7ff", light: "#eef2ff", mid: "#818cf8", dark: "#312e81", isBoss: false },
-      { id: 7, name: "Krystallo", element: "Krystal", badgeColor: "#f5d0fe", light: "#fae8ff", mid: "#d946ef", dark: "#701a75", isBoss: false },
-      { id: 8, name: "Skyggesnus", element: "Skygge", badgeColor: "#cbd5e1", light: "#c7d2fe", mid: "#4f46e5", dark: "#1e1b4b", isBoss: false },
-      { id: 9, name: "Bærbulder", element: "Skov", badgeColor: "#bbf7d0", light: "#dcfce7", mid: "#16a34a", dark: "#14532d", isBoss: false },
-      { id: 10, name: "Månekat", element: "Måne", badgeColor: "#ddd6fe", light: "#ede9fe", mid: "#7c3aed", dark: "#3b0764", isBoss: false },
-      { id: 11, name: "BOSS: Giga-Zaur", element: "Mester-Boss", badgeColor: "#fde047", light: "#fca5a5", mid: "#dc2626", dark: "#450a0a", isBoss: true }
+      { id: 1, name: "Flamling", element: "Ild", image: "monster-billed/flamling.png", badgeColor: "#fca5a5", isBoss: false },
+      { id: 2, name: "Plaskus", element: "Vand", image: "monster-billed/plaskus.png", badgeColor: "#7dd3fc", isBoss: false },
+      { id: 3, name: "Bladpus", element: "Skov", image: "monster-billed/bladpus.png", badgeColor: "#86efac", isBoss: false },
+      { id: 4, name: "Zappik", element: "Lyn", image: "monster-billed/zappik.png", badgeColor: "#fef08a", isBoss: false },
+      { id: 5, name: "Klipper", element: "Jord", image: "monster-billed/klipper.png", badgeColor: "#d6d3d1", isBoss: false },
+      { id: 6, name: "Skyvinge", element: "Luft", image: "monster-billed/skyvinge.png", badgeColor: "#e0e7ff", isBoss: false },
+      { id: 7, name: "Krystallo", element: "Krystal", image: "monster-billed/krystallo.png", badgeColor: "#f5d0fe", isBoss: false },
+      { id: 8, name: "Skyggesnus", element: "Skygge", image: "monster-billed/skyggesnus.png", badgeColor: "#cbd5e1", isBoss: false },
+      { id: 9, name: "Bærbulder", element: "Skov", image: "monster-billed/baerbulder.png", badgeColor: "#bbf7d0", isBoss: false },
+      { id: 10, name: "Månekat", element: "Måne", image: "monster-billed/maenekat.png", badgeColor: "#ddd6fe", isBoss: false },
+      { id: 11, name: "BOSS: Giga-Zaur", element: "Mester-Boss", image: "monster-billed/giga-zaur.png", badgeColor: "#fde047", isBoss: true }
     ];
 
     // =========================================================================
@@ -1031,11 +984,9 @@
 
       if (uncaughtRegular.length > 0) {
         activeMonster = uncaughtRegular[Math.floor(Math.random() * uncaughtRegular.length)];
-        // Lavere tal mellem 5 og 40 for de 10 almindelige monstre
         targetNumber = Math.floor(Math.random() * 36) + 5;
       } else {
         activeMonster = MONSTERS.find(m => m.isBoss);
-        // 3-cifret tal (100 - 999) for bossen
         targetNumber = Math.floor(Math.random() * 900) + 100;
       }
 
@@ -1074,7 +1025,7 @@
         document.getElementById('rollDiceBtn').textContent = `🎲 Slå med 4 terninger`;
         document.getElementById('diceRequirementLabel').textContent = `mindst 3 af de 4 terninger`;
         document.getElementById('ruleInstructionText').innerHTML =
-          `Slå med <strong>4 terninger</strong> og brug <strong>mindst 3</strong> med <strong>+, − eller ·</strong> for at ramme tallet på maven!`;
+          `Slå med <strong>4 terninger</strong> og brug <strong>mindst 3</strong> med <strong>+, − eller ·</strong> for at ramme måltallet!`;
         document.getElementById('opDivBtn').style.display = 'none';
         document.getElementById('opOpenParenBtn').style.display = 'none';
         document.getElementById('opCloseParenBtn').style.display = 'none';
@@ -1090,7 +1041,7 @@
 
       const sprite = document.getElementById('monsterSprite');
       sprite.className = 'monster-sprite';
-      sprite.innerHTML = renderMonsterSVG(activeMonster, targetNumber);
+      sprite.innerHTML = renderMonsterVisual(activeMonster);
 
       const orb = document.getElementById('captureOrb');
       orb.className = 'capture-orb';
@@ -1337,7 +1288,7 @@
         }, 1650);
 
       } else {
-        letMonsterFlee(`❌ Øv! Dit regnestykke gav ${result}, men der stod ${targetNumber} på maven. ${activeMonster.name} løber væk!`);
+        letMonsterFlee(`❌ Øv! Dit regnestykke gav ${result}, men måltallet var ${targetNumber}. ${activeMonster.name} løber væk!`);
       }
     }
 
@@ -1399,7 +1350,6 @@
 
         const numStr = m.isBoss ? 'BOSS' : `#${String(m.id).padStart(2, '0')}`;
         const displayTitle = st === 'unseen' ? '???' : m.name;
-        const bellyLabel = st === 'caught' ? '✓' : '?';
 
         let badgeHtml = '';
         if (st === 'caught') badgeHtml = `<span class="status-badge st-caught">✓ Fanget</span>`;
@@ -1408,8 +1358,8 @@
 
         card.innerHTML = `
           <span class="card-num">${numStr}</span>
-          <div style="width:110px; height:106px; margin:0.5rem auto 0.2rem;">
-            ${renderMonsterSVG(m, bellyLabel)}
+          <div style="width:120px; height:110px; margin:0.5rem auto 0.35rem; display:flex; align-items:center; justify-content:center;">
+            ${renderMonsterVisual(m)}
           </div>
           <div style="font-family:'Fredoka',sans-serif; font-size:1.1rem; font-weight:700;">
             ${displayTitle}
