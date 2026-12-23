@@ -462,5 +462,17 @@
     })();
   </script>
   <script src="../sky-theme.js"></script>
+  // MIDLERTIDIG HJÆLP: Klik på billedet for at få præcise px og py koordinater
+document.getElementById('anatomySvg').addEventListener('click', function(e) {
+  const svg = e.currentTarget;
+  const pt = svg.createSVGPoint();
+  pt.x = e.clientX;
+  pt.y = e.clientY;
+  const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
+  const px = Math.round(svgP.x);
+  const py = Math.round(svgP.y);
+  document.getElementById('feedbackMsg').textContent = `Koordinat: px: ${px}, py: ${py}`;
+  console.log(`px: ${px}, py: ${py}`);
+});
 </body>
 </html>
