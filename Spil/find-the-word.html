@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="da">
-<script src="../tale-fix.js"></script>
-</head>
+<head>
+  <script src="../tale-fix.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Find the word – Spil og Lær</title>
@@ -276,17 +276,65 @@
       updateStatsUI();
     }
 
+    // =========================================================================
+    // ENGELSK OPLÆSNING (MED FILTRERING AF HVISKENDE/NOVELTY-STEMMER)
+    // =========================================================================
+    let activeUtterance = null;
+    function getBestEnglishVoice(voices) {
+      const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (enVoices.length === 0) return null;
+
+      // Filtrér "hviskende" og robotagtige special-stemmer fra (især på Mac/iPad)
+      const badNames = /whisper|novelty|bad news|good news|bahh|bells|boing|bubbles|cellos|deranged|hysterical|pipe organ|trinoids|zarvox|albert|fred|junior|kathy|princess|ralph/i;
+      const cleanVoices = enVoices.filter(v => !badNames.test(v.name));
+      const pool = cleanVoices.length > 0 ? cleanVoices : enVoices;
+
+      // Foretræk kendte, klare britiske/amerikanske stemmer
+      const preferred = [
+        'Google UK English Female',
+        'Google UK English Male',
+        'Daniel',
+        'Serena',
+        'Kate',
+        'Oliver',
+        'Sonia',
+        'Libby',
+        'Samantha',
+        'Google US English',
+        'Microsoft Aria',
+        'Microsoft Sonia',
+        'Microsoft Libby'
+      ];
+
+      for (const name of preferred) {
+        const match = pool.find(v => v.name.includes(name));
+        if (match) return match;
+      }
+
+      // Ellers bare den første rene en-GB eller en-US stemme
+      return pool.find(v => v.lang.toLowerCase() === 'en-gb') ||
+             pool.find(v => v.lang.toLowerCase() === 'en-us') ||
+             pool[0];
+    }
+
     function speakEnglishWord(word) {
       if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
+      const synth = window.speechSynthesis;
+      if (synth.paused) synth.resume();
+      synth.cancel();
+
       setTimeout(() => {
-        const utterance = new SpeechSynthesisUtterance(word);
-        utterance.lang = 'en-US';
-        utterance.rate = 0.85;
-        if (availableVoices.length === 0) availableVoices = window.speechSynthesis.getVoices();
-        const engVoice = availableVoices.find(v => v.lang.toLowerCase().startsWith('en'));
-        if (engVoice) utterance.voice = engVoice;
-        window.speechSynthesis.speak(utterance);
+        activeUtterance = new SpeechSynthesisUtterance(word);
+        activeUtterance.lang = 'en-GB';
+        activeUtterance.rate = 0.88;
+        activeUtterance.pitch = 1.0;
+        activeUtterance.volume = 1.0;
+
+        if (availableVoices.length === 0) availableVoices = synth.getVoices();
+        const engVoice = getBestEnglishVoice(availableVoices);
+        if (engVoice) activeUtterance.voice = engVoice;
+
+        synth.speak(activeUtterance);
       }, 30);
     }
 
