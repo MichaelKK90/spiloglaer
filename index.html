@@ -39,7 +39,6 @@
       padding: 0;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
-    <link rel="stylesheet" href="style.css">
 
     body {
       background: linear-gradient(180deg, #dff1ff 0%, #f4f7fb 55%, #eef4fa 100%) !important;
@@ -528,6 +527,7 @@
       margin-top: 3rem;
     }
   </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -717,7 +717,8 @@
         group: "store",
         url: "Spil/saetnings-fabrikken.html",
         ready: true
-      },{
+      },
+      {
         title: "Tal-monstre",
         description: "Slå med terninger og kombinér dem med +, − og · for at fange alle 10 monstre og besejre bossen!",
         icon: "👾",
@@ -725,7 +726,8 @@
         group: "store",
         url: "Spil/tal-monstre.html",
         ready: true
-      }, {
+      },
+      {
         title: "Animal Memory",
         description: "Vend kortene, hør de engelske dyreord og find alle 12 par af billede og tekst på tid!",
         icon: "🐾",
@@ -733,7 +735,8 @@
         group: "smaa",
         url: "Spil/memory-game.html",
         ready: true
-      },{
+      },
+      {
         title: "Fysik Mester",
         description: "Match kemiske formler som NaCl og H₂O med det rigtige navn og atom-model!",
         icon: "⚛️",
@@ -741,7 +744,8 @@
         group: "store",
         url: "Spil/fysik-mesteren.html",
         ready: true
-      },{
+      },
+      {
         title: "Spis ordet",
         description: "Styr slangen, spis bogstaverne i den rigtige rækkefølge og stav de 120 mest brugte danske ord!",
         icon: "🐍",
@@ -758,7 +762,8 @@
         group: "store",
         url: "Spil/ordklasse-basket.html",
         ready: true
-},{
+      },
+      {
         title: "Pas på slottet",
         description: "Forsvar slottet ved at finde 10-venner, 100-venner og 1000-venner og skyde fjenderne ned!",
         icon: "🏰",
@@ -775,7 +780,8 @@
         group: "smaa",
         url: "Spil/bogstav-bomber.html",
         ready: true
-      }, {
+      },
+      {
         title: "10-Finger Mesteren",
         description: "Lær 10-finger-systemet med farvekodet fingerguide, hænder på skærmen og sjove skriveøvelser!",
         icon: "⌨️",
@@ -783,7 +789,8 @@
         group: "store",
         url: "Spil/10-finger.html",
         ready: true
-      },{
+      },
+      {
         title: "Tal-Pyramiden",
         description: "Fyld de tomme sten ud – hvert felt er summen af de to felter lige under det!",
         icon: "🧮",
@@ -791,7 +798,7 @@
         group: "store,smaa",
         url: "Spil/tal-pyramide.html",
         ready: true
-      },
+      }
     ];
 
     let currentSection = 'hjem';
@@ -865,20 +872,18 @@
       }
 
       grid.innerHTML = filtered.map(game => {
-        const groupLabel = game.group === 'smaa' ?'' : '';
-        const groupClass = game.group === 'smaa' ? 'badge-small' : 'badge-big';
+        const fagSlug = game.subject.toLowerCase().replace('/', '-');
         const buttonHtml = game.ready
           ? `<a href="${game.url}" class="play-btn">Spil nu ▶</a>`
           : `<span class="play-btn coming-soon">Kommer snart</span>`;
 
         return `
-          <article class="game-card">
+          <article class="game-card" data-fag="${fagSlug}">
             <div>
               <div class="card-header">
                 <span class="game-icon">${game.icon}</span>
                 <div class="badges">
                   <span class="badge badge-subject">${game.subject}</span>
-                  <span class="badge ${groupClass}">${groupLabel}</span>
                 </div>
               </div>
               <h3>${game.title}</h3>
