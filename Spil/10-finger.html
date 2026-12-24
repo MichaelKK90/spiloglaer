@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="da">
-  <link rel="stylesheet" href="../sky-theme.css">
-  <head>
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>10-Finger Mesteren – Spil og Lær</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@600;700&family=Segoe+UI:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../sky-theme.css">
   <style>
     :root {
       --bg: #eef6ff;
@@ -25,15 +25,15 @@
       --palm-stroke: #94a3b8;
 
       /* Finger-farver (10-finger-systemet) */
-      --f-lp: #ef4444; /* Venstre lillefinger */
-      --f-lr: #f97316; /* Venstre ringfinger */
-      --f-lm: #eab308; /* Venstre langfinger */
-      --f-li: #22c55e; /* Venstre pegefinger */
-      --f-th: #64748b; /* Tommelfingre (mellemrum) */
-      --f-ri: #06b6d4; /* Højre pegefinger */
-      --f-rm: #3b82f6; /* Højre langfinger */
-      --f-rr: #8b5cf6; /* Højre ringfinger */
-      --f-rp: #ec4899; /* Højre lillefinger */
+      --f-lp: #ef4444;
+      --f-lr: #f97316;
+      --f-lm: #eab308;
+      --f-li: #22c55e;
+      --f-th: #64748b;
+      --f-ri: #06b6d4;
+      --f-rm: #3b82f6;
+      --f-rr: #8b5cf6;
+      --f-rp: #ec4899;
     }
 
     [data-theme="dark"] {
@@ -132,6 +132,11 @@
       font-weight: 800;
     }
 
+    .icon-btn.active-toggle {
+      border-color: var(--primary);
+      background: rgba(37, 99, 235, 0.12);
+    }
+
     main {
       max-width: 1000px;
       width: 100%;
@@ -143,7 +148,6 @@
       gap: 0.9rem;
     }
 
-    /* Guide-kort */
     .guide-card {
       background: var(--surface);
       border: 3px solid var(--primary);
@@ -188,36 +192,11 @@
       line-height: 1.42;
     }
 
-    .finger-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-    }
-
-    .legend-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      background: var(--panel);
-      border: 1.5px solid var(--border);
-      border-radius: 999px;
-      padding: 0.25rem 0.7rem;
-      font-size: 0.78rem;
-      font-weight: 800;
-    }
-
-    .legend-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-    }
-
-    /* Hånd-illustration (SVG) */
     .hands-wrapper {
       background: var(--panel);
       border: 2px solid var(--border);
       border-radius: 18px;
-      padding: 0.75rem 1rem 0.4rem;
+      padding: 0.75rem 1rem 0.45rem;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -234,7 +213,7 @@
 
     .hands-svg {
       width: 100%;
-      max-width: 620px;
+      max-width: 640px;
       height: auto;
       display: block;
     }
@@ -243,19 +222,32 @@
       fill: var(--palm-fill);
       stroke: var(--palm-stroke);
       stroke-width: 3;
+      stroke-linejoin: round;
     }
 
     .hand-finger {
       transition: transform 0.15s ease, filter 0.15s ease, stroke 0.15s ease;
+      transform-box: fill-box;
       transform-origin: center bottom;
-      opacity: 0.92;
+      opacity: 0.94;
+      stroke: rgba(15, 23, 42, 0.22);
+      stroke-width: 2;
+      stroke-linejoin: round;
+    }
+
+    [data-theme="dark"] .hand-finger {
+      stroke: rgba(255, 255, 255, 0.16);
+    }
+
+    .hand-thumb {
+      transform-origin: center;
     }
 
     .hand-finger.active-finger {
       opacity: 1;
       stroke: #0f172a;
-      stroke-width: 4;
-      filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.55));
+      stroke-width: 3;
+      filter: drop-shadow(0 0 7px rgba(37, 99, 235, 0.45));
       animation: fingerPulse 0.9s infinite alternate ease-in-out;
     }
 
@@ -265,7 +257,7 @@
 
     @keyframes fingerPulse {
       from { transform: translateY(0); }
-      to { transform: translateY(-6px); }
+      to { transform: translateY(-5px); }
     }
 
     .finger-key-text {
@@ -301,7 +293,6 @@
 
     .primary-btn:hover { transform: translateY(-2px); }
 
-    /* Spil-panel */
     .game-area {
       display: none;
       flex-direction: column;
@@ -363,7 +354,6 @@
       font-size: 0.86rem;
     }
 
-    /* Tekstboks man skal skrive */
     .typing-card {
       background: var(--surface);
       border: 3px solid var(--border);
@@ -374,6 +364,17 @@
       flex-direction: column;
       align-items: center;
       gap: 0.7rem;
+    }
+
+    .typing-card.wrong-shake {
+      border-color: var(--danger);
+      animation: cardShake 0.25s ease;
+    }
+
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
     }
 
     .finger-cue {
@@ -418,7 +419,6 @@
       background: var(--danger);
     }
 
-    /* Tastatur på skærmen */
     .keyboard-card {
       background: var(--surface);
       border: 2px solid var(--border);
@@ -453,7 +453,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.08s, box-shadow 0.08s;
+      transition: transform 0.08s, box-shadow 0.08s, background-color 0.08s;
     }
 
     .key.wide {
@@ -463,7 +463,6 @@
 
     .key.home-row { font-weight: 700; }
 
-    /* Følemærke på F og J */
     .key.bump::after {
       content: "";
       position: absolute;
@@ -501,6 +500,17 @@
     .key.next-key[data-finger="rr"] { background: var(--f-rr); }
     .key.next-key[data-finger="rp"] { background: var(--f-rp); }
 
+    .key.pressed {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+
+    .key.pressed-wrong {
+      background: var(--danger) !important;
+      color: #ffffff !important;
+      border-color: var(--danger) !important;
+    }
+
     .round-done {
       display: none;
       text-align: center;
@@ -524,6 +534,7 @@
       <a href="../index.html" class="back-btn">← Tilbage</a>
       <div class="game-title">⌨️ 10-Finger Mesteren</div>
       <div class="header-actions">
+        <button class="icon-btn" id="shuffleBtn" onclick="toggleShuffle()" title="Tilfældig rækkefølge">🔀</button>
         <button class="icon-btn" id="guideToggleBtn" onclick="showGuide()" title="Vis finger-guide">📖 Guide</button>
         <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="Lyd til/fra">🔊</button>
         <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
@@ -532,7 +543,6 @@
   </header>
 
   <main>
-    <!-- 1) START-GUIDE: Hvor fingrene skal være på tastaturet -->
     <section class="guide-card" id="guideCard">
       <h2>👋 Sådan placerer du dine fingre (Udgangspositionen)</h2>
 
@@ -555,19 +565,16 @@
         </div>
       </div>
 
-      <!-- Illustration af begge hænder med udgangstaster -->
       <div class="hands-wrapper">
         <div class="hands-label">Sådan skal dine hænder ligge på tastaturet</div>
         <div id="guideHandsContainer" style="width:100%; display:flex; justify-content:center;"></div>
       </div>
 
-      <!-- Mini-forhåndsvisning af tastaturet i guiden -->
       <div class="keyboard-card" style="box-shadow:none; background:var(--panel);" id="guideKeyboard"></div>
 
       <button class="primary-btn" onclick="startGame()">▶ Jeg er klar – start spillet!</button>
     </section>
 
-    <!-- 2) SELVE SPILLET -->
     <div class="game-area" id="gameArea">
       <section class="hud-bar">
         <div class="level-group" role="group" aria-label="Vælg niveau">
@@ -579,12 +586,13 @@
 
         <div class="stats-group">
           <span class="stat-pill">⚡ <span id="wpmDisplay">0</span> ord/min</span>
+          <span class="stat-pill">🏆 <span id="bestWpmDisplay">0</span> rekord</span>
           <span class="stat-pill">🎯 <span id="accDisplay">100%</span></span>
           <span class="stat-pill">🔥 <span id="streakDisplay">0</span></span>
         </div>
       </section>
 
-      <section class="typing-card">
+      <section class="typing-card" id="typingCard">
         <div class="finger-cue" id="fingerCue">Brug: Venstre pegefinger</div>
         <div class="text-display" id="textDisplay"></div>
 
@@ -597,7 +605,6 @@
 
       <section class="keyboard-card" id="playKeyboard"></section>
 
-      <!-- Hænder under spillet som lyser op på den finger, der skal trykke -->
       <section class="hands-wrapper" style="box-shadow:var(--shadow); background:var(--surface);">
         <div id="playHandsContainer" style="width:100%; display:flex; justify-content:center;"></div>
       </section>
@@ -605,9 +612,6 @@
   </main>
 
   <script>
-    // =========================================================================
-    // DANSK TASTATUR-LAYOUT & FINGER-MAPPING
-    // =========================================================================
     const KEYBOARD_ROWS = [
       [
         { k: 'q', f: 'lp' }, { k: 'w', f: 'lr' }, { k: 'e', f: 'lm' }, { k: 'r', f: 'li' }, { k: 't', f: 'li' },
@@ -641,7 +645,6 @@
     const KEY_TO_FINGER = {};
     KEYBOARD_ROWS.flat().forEach(item => { KEY_TO_FINGER[item.k] = item.f; });
 
-    // Opgave-bank for alle 4 niveauer
     const LEVEL_PROMPTS = [
       [
         "asdf jklæ asdf jklæ",
@@ -675,6 +678,7 @@
 
     let currentLevel = 0;
     let promptIdx = 0;
+    let shuffleEnabled = false;
     let targetText = "";
     let charIndex = 0;
     let totalTyped = 0;
@@ -684,52 +688,53 @@
     let roundFinished = false;
     let soundEnabled = true;
 
-    // SVG-illustration af venstre og højre hånd med udgangstaster
+    function getBestWpm(lvl) {
+      return parseInt(localStorage.getItem(`fingerBestWpm_${lvl}`) || '0', 10);
+    }
+
+    function saveBestWpm(lvl, wpm) {
+      if (wpm > getBestWpm(lvl)) {
+        localStorage.setItem(`fingerBestWpm_${lvl}`, String(wpm));
+      }
+    }
+
     function createHandsSvg(prefix) {
       return `
-        <svg class="hands-svg" viewBox="0 0 680 195" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hænder med fingerplacering på tastaturet">
+        <svg class="hands-svg" viewBox="0 0 680 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hænder med fingerplacering på tastaturet">
           <!-- VENSTRE HÅND -->
-          <g transform="translate(30, 8)">
-            <!-- Håndflade -->
-            <rect class="hand-palm" x="34" y="88" width="152" height="74" rx="34" />
-            <!-- Lillefinger (A) -->
-            <rect id="${prefix}-lp" class="hand-finger" data-f="lp" x="28" y="34" width="32" height="74" rx="16" fill="var(--f-lp)" />
-            <text class="finger-key-text" x="44" y="54">A</text>
-            <!-- Ringfinger (S) -->
-            <rect id="${prefix}-lr" class="hand-finger" data-f="lr" x="66" y="14" width="34" height="94" rx="17" fill="var(--f-lr)" />
-            <text class="finger-key-text" x="83" y="36">S</text>
-            <!-- Langfinger (D) -->
-            <rect id="${prefix}-lm" class="hand-finger" data-f="lm" x="106" y="6" width="34" height="102" rx="17" fill="var(--f-lm)" />
-            <text class="finger-key-text" x="123" y="28">D</text>
-            <!-- Pegefinger (F) -->
-            <rect id="${prefix}-li" class="hand-finger" data-f="li" x="146" y="20" width="34" height="88" rx="17" fill="var(--f-li)" />
-            <text class="finger-key-text" x="163" y="42">F</text>
-            <!-- Tommelfinger (Mellemrum) -->
-            <rect id="${prefix}-th-l" class="hand-finger" data-f="th" x="180" y="96" width="76" height="34" rx="17" transform="rotate(16 180 96)" fill="var(--f-th)" />
-            <text class="finger-key-text" x="218" y="122" style="font-size:11px;">␣</text>
-            <text class="hand-caption" x="115" y="182">Venstre hånd</text>
+          <g transform="translate(34, 10)">
+            <rect id="${prefix}-lp" class="hand-finger" data-f="lp" x="24" y="42" width="32" height="74" rx="16" fill="var(--f-lp)" />
+            <text class="finger-key-text" x="40" y="64">A</text>
+            <rect id="${prefix}-lr" class="hand-finger" data-f="lr" x="62" y="18" width="34" height="98" rx="17" fill="var(--f-lr)" />
+            <text class="finger-key-text" x="79" y="42">S</text>
+            <rect id="${prefix}-lm" class="hand-finger" data-f="lm" x="102" y="8" width="34" height="108" rx="17" fill="var(--f-lm)" />
+            <text class="finger-key-text" x="119" y="34">D</text>
+            <rect id="${prefix}-li" class="hand-finger" data-f="li" x="142" y="22" width="34" height="94" rx="17" fill="var(--f-li)" />
+            <text class="finger-key-text" x="159" y="46">F</text>
+            <path class="hand-palm" d="M26 104 Q102 92 178 104 Q186 154 148 164 L62 164 Q24 154 26 104 Z" />
+            <path id="${prefix}-th-l" class="hand-finger hand-thumb" data-f="th"
+                  d="M158 124 Q198 118 232 138 Q242 146 234 158 Q224 168 206 162 L154 152 Z"
+                  fill="var(--f-th)" />
+            <text class="finger-key-text" x="198" y="145" style="font-size:12px;">␣</text>
+            <text class="hand-caption" x="112" y="191">Venstre hånd</text>
           </g>
 
           <!-- HØJRE HÅND -->
-          <g transform="translate(380, 8)">
-            <!-- Håndflade -->
-            <rect class="hand-palm" x="84" y="88" width="152" height="74" rx="34" />
-            <!-- Tommelfinger (Mellemrum) -->
-            <rect id="${prefix}-th-r" class="hand-finger" data-f="th" x="14" y="116" width="76" height="34" rx="17" transform="rotate(-16 14 116)" fill="var(--f-th)" />
-            <text class="finger-key-text" x="52" y="122" style="font-size:11px;">␣</text>
-            <!-- Pegefinger (J) -->
-            <rect id="${prefix}-ri" class="hand-finger" data-f="ri" x="90" y="20" width="34" height="88" rx="17" fill="var(--f-ri)" />
-            <text class="finger-key-text" x="107" y="42">J</text>
-            <!-- Langfinger (K) -->
-            <rect id="${prefix}-rm" class="hand-finger" data-f="rm" x="130" y="6" width="34" height="102" rx="17" fill="var(--f-rm)" />
-            <text class="finger-key-text" x="147" y="28">K</text>
-            <!-- Ringfinger (L) -->
-            <rect id="${prefix}-rr" class="hand-finger" data-f="rr" x="170" y="14" width="34" height="94" rx="17" fill="var(--f-rr)" />
-            <text class="finger-key-text" x="187" y="36">L</text>
-            <!-- Lillefinger (Æ) -->
-            <rect id="${prefix}-rp" class="hand-finger" data-f="rp" x="210" y="34" width="32" height="74" rx="16" fill="var(--f-rp)" />
-            <text class="finger-key-text" x="226" y="54">Æ</text>
-            <text class="hand-caption" x="155" y="182">Højre hånd</text>
+          <g transform="translate(376, 10)">
+            <rect id="${prefix}-ri" class="hand-finger" data-f="ri" x="94" y="22" width="34" height="94" rx="17" fill="var(--f-ri)" />
+            <text class="finger-key-text" x="111" y="46">J</text>
+            <rect id="${prefix}-rm" class="hand-finger" data-f="rm" x="134" y="8" width="34" height="108" rx="17" fill="var(--f-rm)" />
+            <text class="finger-key-text" x="151" y="34">K</text>
+            <rect id="${prefix}-rr" class="hand-finger" data-f="rr" x="174" y="18" width="34" height="98" rx="17" fill="var(--f-rr)" />
+            <text class="finger-key-text" x="191" y="42">L</text>
+            <rect id="${prefix}-rp" class="hand-finger" data-f="rp" x="214" y="42" width="32" height="74" rx="16" fill="var(--f-rp)" />
+            <text class="finger-key-text" x="230" y="64">Æ</text>
+            <path class="hand-palm" d="M92 104 Q168 92 244 104 Q246 154 208 164 L122 164 Q84 154 92 104 Z" />
+            <path id="${prefix}-th-r" class="hand-finger hand-thumb" data-f="th"
+                  d="M112 124 Q72 118 38 138 Q28 146 36 158 Q46 168 64 162 L116 152 Z"
+                  fill="var(--f-th)" />
+            <text class="finger-key-text" x="72" y="145" style="font-size:12px;">␣</text>
+            <text class="hand-caption" x="160" y="191">Højre hånd</text>
           </g>
         </svg>
       `;
@@ -754,7 +759,6 @@
     document.getElementById('guideKeyboard').innerHTML = buildKeyboardHtml('gk');
     document.getElementById('playKeyboard').innerHTML = buildKeyboardHtml('pk');
 
-    // Marker udgangsrækken på guidens tastatur
     ['a','s','d','f','j','k','l','æ'].forEach(k => {
       const el = document.getElementById(`gk-${k}`);
       if (el) el.classList.add('next-key');
@@ -763,6 +767,7 @@
     function showGuide() {
       document.getElementById('guideCard').style.display = 'flex';
       document.getElementById('gameArea').style.display = 'none';
+      document.getElementById('guideToggleBtn').blur();
     }
 
     function startGame() {
@@ -776,16 +781,32 @@
       promptIdx = 0;
       document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
       btnEl.classList.add('active');
+      btnEl.blur();
       loadNextPrompt(true);
+    }
+
+    function toggleShuffle() {
+      shuffleEnabled = !shuffleEnabled;
+      const btn = document.getElementById('shuffleBtn');
+      btn.classList.toggle('active-toggle', shuffleEnabled);
+      btn.blur();
     }
 
     function loadNextPrompt(resetIndex = false) {
       const pool = LEVEL_PROMPTS[currentLevel];
-      if (!resetIndex) promptIdx = (promptIdx + 1) % pool.length;
+      if (shuffleEnabled) {
+        let next = Math.floor(Math.random() * pool.length);
+        if (pool.length > 1 && next === promptIdx) next = (next + 1) % pool.length;
+        promptIdx = next;
+      } else if (!resetIndex) {
+        promptIdx = (promptIdx + 1) % pool.length;
+      }
+
       targetText = pool[promptIdx];
       charIndex = 0;
       totalTyped = 0;
       correctTyped = 0;
+      streak = 0;
       startTime = null;
       roundFinished = false;
 
@@ -836,6 +857,24 @@
       cue.style.background = info.color;
     }
 
+    function flashPressedKey(pressedChar, isWrong) {
+      const keyId = pressedChar === ' ' ? 'space' : pressedChar;
+      const el = document.getElementById(`pk-${keyId}`);
+      if (!el) return;
+      el.classList.add('pressed');
+      if (isWrong) el.classList.add('pressed-wrong');
+      setTimeout(() => {
+        el.classList.remove('pressed', 'pressed-wrong');
+      }, 140);
+    }
+
+    function triggerCardShake() {
+      const card = document.getElementById('typingCard');
+      card.classList.remove('wrong-shake');
+      void card.offsetWidth;
+      card.classList.add('wrong-shake');
+    }
+
     function updateStats() {
       const acc = totalTyped === 0 ? 100 : Math.round((correctTyped / totalTyped) * 100);
       let wpm = 0;
@@ -843,7 +882,9 @@
         const minutes = (performance.now() - startTime) / 60000;
         if (minutes > 0) wpm = Math.round((correctTyped / 5) / minutes);
       }
+      saveBestWpm(currentLevel, wpm);
       document.getElementById('wpmDisplay').textContent = wpm;
+      document.getElementById('bestWpmDisplay').textContent = getBestWpm(currentLevel);
       document.getElementById('accDisplay').textContent = `${acc}%`;
       document.getElementById('streakDisplay').textContent = streak;
     }
@@ -870,6 +911,7 @@
         correctTyped++;
         streak++;
         charIndex++;
+        flashPressedKey(pressed, false);
         playClickSound();
         renderText(false);
         updateStats();
@@ -881,21 +923,23 @@
           document.querySelectorAll('#playHandsContainer .hand-finger').forEach(el => el.classList.remove('active-finger'));
           document.getElementById('roundDone').style.display = 'flex';
           const wpm = document.getElementById('wpmDisplay').textContent;
+          const best = document.getElementById('bestWpmDisplay').textContent;
           const acc = document.getElementById('accDisplay').textContent;
           document.getElementById('roundSummary').textContent =
-            `Hastighed: ${wpm} ord/min • Nøjagtighed: ${acc}`;
+            `Hastighed: ${wpm} ord/min (rekord: ${best}) • Nøjagtighed: ${acc}`;
         } else {
           updateKeyHighlight();
         }
       } else {
         streak = 0;
+        flashPressedKey(pressed, true);
+        triggerCardShake();
         playWrongSound();
         renderText(true);
         updateStats();
       }
     });
 
-    // Lydeffekter & Tema
     let sharedCtx = null;
     function getCtx() {
       if (!sharedCtx) {
@@ -951,7 +995,9 @@
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
-      document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+      const btn = document.getElementById('soundBtn');
+      btn.textContent = soundEnabled ? '🔊' : '🔇';
+      btn.blur();
     }
 
     function toggleTheme() {
@@ -961,6 +1007,7 @@
       } else {
         html.setAttribute('data-theme', 'dark'); btn.textContent = '☀️'; localStorage.setItem('theme', 'dark');
       }
+      btn.blur();
     }
 
     (function init() {
