@@ -312,7 +312,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 0.5rem;
+      padding: 0.55rem;
       box-shadow: 0 5px 0 rgba(15, 23, 42, 0.14);
     }
 
@@ -333,6 +333,8 @@
       color: var(--text);
       transform: rotateY(180deg);
       position: relative;
+      justify-content: space-between;
+      padding: 0.45rem 0.5rem 0.55rem;
     }
 
     .memory-card.matched .card-front {
@@ -341,17 +343,24 @@
       box-shadow: 0 5px 0 #059669;
     }
 
+    .card-top-bar {
+      width: 100%;
+      min-height: 24px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
     .card-speak-btn {
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       border-radius: 999px;
       border: 1.5px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 0.82rem;
+      font-size: 0.74rem;
+      line-height: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -364,36 +373,48 @@
       border-color: var(--primary);
     }
 
+    .card-body {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
     .animal-svg {
       width: 82%;
       height: 82%;
-      max-width: 105px;
-      max-height: 105px;
+      max-width: 96px;
+      max-height: 96px;
     }
 
     .word-label {
       font-family: 'Fredoka', sans-serif;
-      font-size: clamp(1.05rem, 2.1vw, 1.48rem);
+      font-size: clamp(0.92rem, 1.75vw, 1.28rem);
       font-weight: 700;
       text-align: center;
-      line-height: 1.15;
+      line-height: 1.12;
       color: var(--text);
       word-break: break-word;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
+      padding: 0 0.15rem;
     }
 
     .word-sub-hint {
-      margin-top: 0.35rem;
-      font-size: 0.7rem;
+      margin-top: 0.3rem;
+      font-size: 0.66rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--primary);
       background: var(--bg);
-      padding: 0.15rem 0.55rem;
+      padding: 0.12rem 0.5rem;
       border-radius: 999px;
       border: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     .win-overlay {
@@ -823,8 +844,12 @@
               <span class="card-back-icon">🐾</span>
             </div>
             <div class="card-face card-front">
-              <button type="button" class="card-speak-btn" title="Hør ordet" aria-label="Hør ${cardData.word}">🔊</button>
-              ${frontContent}
+              <div class="card-top-bar">
+                <button type="button" class="card-speak-btn" title="Hør ordet" aria-label="Hør ${cardData.word}">🔊</button>
+              </div>
+              <div class="card-body">
+                ${frontContent}
+              </div>
             </div>
           </div>
         `;
