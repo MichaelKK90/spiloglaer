@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fort-Knight – Spil og Lær</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & TEMA-VARIABLER (BYGGET PÅ BONDESKAKS ÆSTETIK)
+       ========================================================================== */
+    :root {
+      --bg-top: #dff1ff;
+      --bg-mid: #f4f7fb;
+      --bg-bot: #eef4fa;
+      --surface: #ffffff;
+      --panel: #f8fafc;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --storm-fill: rgba(109, 40, 217, 0.44);
+      --storm-border: #7c3aed;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      --sq-light: #f0d9b5;
+      --sq-dark: #b58863;
+      --board-frame: #6f4e37;
+    }
+
+    [data-theme="dark"] {
+      --bg-top: #060b19;
+      --bg-mid: #0f172a;
+      --bg-bot: #162038;
+      --surface: #1e293b;
+      --panel: #0f172a;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --storm-fill: rgba(124, 58, 237, 0.5);
+      --storm-border: #c084fc;
+      --border: #334155;
+      --shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      --sq-light: #d6c3a5;
+      --sq-dark: #7a5c43;
+      --board-frame: #3e2b1d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ==========================================================================
+       LEVENDE DAG- OG NATTEHIMMEL (MATCHER SPIL OG LÆR)
+       ========================================================================== */
+    .sky-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .day-scene {
+      position: absolute;
+      inset: 0;
+      opacity: 1;
+      transition: opacity 0.6s ease;
+    }
+
+    [data-theme="dark"] .day-scene {
+      opacity: 0;
+    }
+
+    .sun {
+      position: absolute;
+      top: 58px;
+      right: 8%;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef08a 25%, #facc15 70%, #f59e0b 100%);
+      box-shadow: 0 0 40px rgba(250, 204, 21, 0.65), 0 0 85px rgba(250, 204, 21, 0.35);
+      animation: sunPulse 6s ease-in-out infinite;
+    }
+
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 999px;
+      filter: drop-shadow(0 6px 12px rgba(148, 163, 184, 0.15));
+    }
+
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .cloud-1 { width: 130px; height: 42px; top: 14%; left: -160px; animation: driftCloud 48s linear infinite; }
+    .cloud-1::before { width: 58px; height: 58px; top: -28px; left: 20px; }
+    .cloud-1::after { width: 44px; height: 44px; top: -18px; left: 66px; }
+
+    .cloud-2 { width: 165px; height: 50px; top: 32%; left: -200px; opacity: 0.72; animation: driftCloud 68s linear infinite 14s; }
+    .cloud-2::before { width: 72px; height: 72px; top: -34px; left: 26px; }
+    .cloud-2::after { width: 52px; height: 52px; top: -22px; left: 86px; }
+
+    .cloud-3 { width: 110px; height: 36px; top: 56%; left: -140px; opacity: 0.6; animation: driftCloud 56s linear infinite 28s; }
+    .cloud-3::before { width: 48px; height: 48px; top: -22px; left: 16px; }
+    .cloud-3::after { width: 38px; height: 38px; top: -15px; left: 54px; }
+
+    @keyframes driftCloud {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 260px)); }
+    }
+
+    .night-scene {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    [data-theme="dark"] .night-scene {
+      opacity: 1;
+    }
+
+    .moon {
+      position: absolute;
+      top: 58px;
+      right: 8%;
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fef9c3, #fde047 80%);
+      box-shadow: 0 0 32px rgba(253, 224, 71, 0.45), 0 0 70px rgba(147, 197, 253, 0.2);
+    }
+
+    .moon::before {
+      content: "";
+      position: absolute;
+      top: 18px; left: 20px; width: 14px; height: 14px;
+      border-radius: 50%;
+      background: rgba(202, 138, 4, 0.2);
+    }
+
+    .moon::after {
+      content: "";
+      position: absolute;
+      top: 40px; left: 38px; width: 10px; height: 10px;
+      border-radius: 50%;
+      background: rgba(202, 138, 4, 0.18);
+    }
+
+    .star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 0 6px #ffffff, 0 0 12px #93c5fd;
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+
+    .star.big { width: 4.5px; height: 4.5px; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    /* ==========================================================================
+       HEADER
+       ========================================================================== */
+    header {
+      background-color: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 0.65rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-container {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      padding: 0.42rem 0.9rem;
+      border-radius: 12px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .back-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+    }
+
+    .game-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .title-badge-icon {
+      font-size: 1.35rem;
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #fef08a, #facc15);
+      border-radius: 11px;
+      box-shadow: 0 3px 0 #ca8a04;
+      transform: rotate(-4deg);
+    }
+
+    .title-pill {
+      padding: 0.16rem 0.65rem;
+      border-radius: 11px;
+      color: #ffffff;
+      background: linear-gradient(180deg, #3b82f6, #2563eb);
+      box-shadow: 0 3px 0 #1d4ed8;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .icon-btn {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      color: var(--text);
+      height: 40px;
+      min-width: 40px;
+      padding: 0 0.65rem;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 700;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+
+    .icon-btn:hover {
+      transform: scale(1.04);
+      border-color: var(--primary);
+    }
+
+    /* ==========================================================================
+       MAIN LAYOUT & KONTROLPANEL
+       ========================================================================== */
+    main {
+      max-width: 720px;
+      width: 100%;
+      margin: 0.9rem auto;
+      padding: 0 0.85rem 2rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .panel {
+      width: 100%;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 0.7rem 0.95rem;
+      box-shadow: var(--shadow);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 0.15rem;
+      gap: 0.15rem;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .rotate-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 0.38rem 0.75rem;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .rotate-toggle.active {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--accent-dark);
+    }
+
+    [data-theme="dark"] .rotate-toggle.active {
+      color: #34d399;
+    }
+
+    /* Statusbar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .turn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      padding: 0.28rem 0.85rem;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 2px solid var(--border);
+    }
+
+    .turn-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid #475569;
+      display: inline-block;
+    }
+
+    .turn-dot.white { background: #ffffff; border-color: #334155; }
+    .turn-dot.black { background: #1e293b; border-color: #94a3b8; }
+
+    .storm-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 0.28rem 0.8rem;
+      border-radius: 999px;
+      background: rgba(124, 58, 237, 0.14);
+      border: 2px solid var(--storm-border);
+      color: #6d28d9;
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-theme="dark"] .storm-pill {
+      color: #d8b4fe;
+    }
+
+    .storm-pill.urgent {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: #ef4444;
+      color: #dc2626;
+      animation: pulsePill 0.7s infinite alternate;
+    }
+
+    .turn-timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      padding: 0.28rem 0.72rem;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .turn-timer-pill.urgent {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: #ef4444;
+      color: #dc2626;
+      animation: pulsePill 0.55s infinite alternate;
+    }
+
+    @keyframes pulsePill {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
+    }
+
+    .counts-group {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .new-game-btn {
+      background: linear-gradient(180deg, #10b981, #059669);
+      color: #ffffff;
+      border: 2px solid #047857;
+      box-shadow: 0 3px 0 #047857;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.94rem;
+      font-weight: 700;
+      padding: 0.4rem 0.95rem;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .new-game-btn:hover { transform: translateY(-1px); }
+    .new-game-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #047857; }
+
+    /* ==========================================================================
+       8x8 SKAKBRÆT & STORM-RÆKKER
+       ========================================================================== */
+    .board-stage {
+      width: 100%;
+      max-width: 560px;
+      position: relative;
+      padding: 10px;
+      background: var(--board-frame);
+      border-radius: 20px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.28);
+    }
+
+    .board-grid {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: transform 0.68s cubic-bezier(0.34, 1.32, 0.64, 1);
+    }
+
+    .board-grid.rotated {
+      transform: rotate(180deg);
+    }
+
+    .square {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .square.light { background-color: var(--sq-light); }
+    .square.dark { background-color: var(--sq-dark); }
+
+    /* Storm-felt (yderste rækker fjernet af stormen) */
+    .square.storm-taken {
+      cursor: not-allowed;
+      filter: grayscale(0.45);
+    }
+
+    .square.storm-taken::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--storm-fill);
+      box-shadow: inset 0 0 10px rgba(124, 58, 237, 0.75);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .square.storm-taken::after {
+      content: '⚡';
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      font-size: 0.72rem;
+      opacity: 0.85;
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    /* Næste runde storm-advarsel på kanten af sikker zone */
+    .square.storm-next-warning {
+      box-shadow: inset 0 0 0 2.5px rgba(168, 85, 247, 0.85);
+    }
+
+    .square.last-move {
+      box-shadow: inset 0 0 0 3px rgba(250, 204, 21, 0.85);
+    }
+
+    .square.selected {
+      box-shadow: inset 0 0 0 4px #2563eb;
+      background-color: rgba(59, 130, 246, 0.35) !important;
+    }
+
+    .move-dot {
+      position: absolute;
+      width: 28%;
+      height: 28%;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.9);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .capture-ring {
+      position: absolute;
+      inset: 6%;
+      border-radius: 50%;
+      border: 4px solid #ef4444;
+      background: rgba(239, 68, 68, 0.22);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .piece-wrap {
+      position: relative;
+      z-index: 4;
+      width: 82%;
+      height: 82%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.68s cubic-bezier(0.34, 1.32, 0.64, 1), scale 0.14s ease;
+    }
+
+    .board-grid.rotated .piece-wrap {
+      transform: rotate(180deg);
+    }
+
+    .square:not(.storm-taken):hover .piece-wrap {
+      scale: 1.07;
+    }
+
+    .piece-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
+    }
+
+    .coord-label {
+      position: absolute;
+      font-size: clamp(0.55rem, 1.4vw, 0.72rem);
+      font-weight: 800;
+      opacity: 0.7;
+      pointer-events: none;
+      z-index: 2;
+      transition: transform 0.68s cubic-bezier(0.34, 1.32, 0.64, 1);
+    }
+    .coord-file { bottom: 2px; right: 4px; }
+    .coord-rank { top: 2px; left: 4px; }
+    .square.light .coord-label { color: #7c5838; }
+    .square.dark .coord-label { color: #f0d9b5; }
+    .board-grid.rotated .coord-label { transform: rotate(180deg); }
+
+    /* Sejr-overlay */
+    .win-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(4px);
+      border-radius: 20px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #ffffff;
+      padding: 1.5rem;
+      z-index: 30;
+    }
+
+    .win-overlay.show {
+      display: flex;
+      animation: popIn 0.25s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .win-overlay h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .win-overlay p {
+      font-size: 1.02rem;
+      color: #e2e8f0;
+      margin-bottom: 1.25rem;
+      max-width: 360px;
+    }
+
+    .status-note {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.45;
+      max-width: 560px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Baggrund med dag- og nattehimmel (matcher Spil og Lær) -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="day-scene">
+      <div class="sun"></div>
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+      <div class="cloud cloud-3"></div>
+    </div>
+    <div class="night-scene" id="nightScene">
+      <div class="moon"></div>
+    </div>
+  </div>
+
+  <!-- Header matcher Bondeskak / Spil og Lær -->
+  <header>
+    <div class="nav-container">
+      <a href="../index.html" class="back-btn">← Tilbage</a>
+      <div class="game-title">
+        <span class="title-badge-icon">♞</span>
+        <span class="title-pill">Fort-Knight</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="triggerStormNow()" title="Test stormen nu">⚡</button>
+        <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="Lyd til/fra" aria-label="Lyd til eller fra">🔊</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema" aria-label="Skift tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Spiltilstand, sværhedsgrad & auto-rotation -->
+    <section class="panel controls-row">
+      <div class="seg-group" role="group" aria-label="Vælg spiltilstand">
+        <button class="seg-btn active" id="mode2pBtn" onclick="setGameMode('2p')">👥 2 spillere</button>
+        <button class="seg-btn" id="modeAiBtn" onclick="setGameMode('ai')">🤖 Mod computeren</button>
+      </div>
+
+      <div class="seg-group" id="diffGroup" style="display:none;" role="group" aria-label="Sværhedsgrad">
+        <button class="seg-btn" data-diff="easy" onclick="setDifficulty('easy')">Let</button>
+        <button class="seg-btn active" data-diff="medium" onclick="setDifficulty('medium')">Mellem</button>
+        <button class="seg-btn" data-diff="hard" onclick="setDifficulty('hard')">Svær</button>
+      </div>
+
+      <button class="rotate-toggle active" id="rotateToggleBtn" onclick="toggleAutoRotate()" title="Drej brættet automatisk 180° ved turskift">
+        🔄 Auto-rotér: <span id="rotateStateText">Til</span>
+      </button>
+    </section>
+
+    <!-- Statusbar: Tur, storm-timer, springere tilbage & Nyt spil -->
+    <section class="panel status-bar">
+      <div class="turn-badge" id="turnBadge">
+        <span class="turn-dot white" id="turnDot"></span>
+        <span id="turnText">Hvids tur</span>
+      </div>
+
+      <div class="storm-pill" id="stormPill" title="Hvert 3. minut fjerner stormen den yderste række felter">
+        ⚡ <span id="stormTimer">03:00</span> · Ring <span id="stormRing">0</span>
+      </div>
+
+      <div class="turn-timer-pill" id="turnTimerPill" title="Maks. 20 sekunder pr. træk">
+        ⏳ <span id="turnTimer">20s</span>
+      </div>
+
+      <div class="counts-group">
+        <span class="count-pill" title="Hvide springere tilbage">⚪♞ <span id="whiteKnights">2</span></span>
+        <span class="count-pill" title="Sorte springere tilbage">⚫♞ <span id="blackKnights">2</span></span>
+      </div>
+
+      <button class="new-game-btn" onclick="resetGame()">Nyt spil</button>
+    </section>
+
+    <!-- Selve 8x8 skakbrættet -->
+    <section class="board-stage">
+      <div class="board-grid" id="boardGrid" role="grid" aria-label="8 gange 8 Fort-Knight bræt"></div>
+
+      <!-- Sejr-skærm -->
+      <div class="win-overlay" id="winOverlay">
+        <div style="font-size: 3.6rem; margin-bottom: 0.3rem;">🏆</div>
+        <h2 id="winTitle">Hvid vinder!</h2>
+        <p id="winReason">Den sidst overlevende springer står tilbage i stormen.</p>
+        <button class="new-game-btn" style="font-size:1.15rem; padding:0.7rem 1.8rem;" onclick="resetGame()">Spil igen ▶</button>
+      </div>
+    </section>
+
+    <p class="status-note" id="statusNote">
+      <strong>Regler:</strong> Alle 6 skakbrikker er med. Hvert minut tager stormen den yderste række felter væk – brikker dér dør. <strong>Den sidst overlevende hest/springer vinder!</strong>
+    </p>
+  </main>
+
+  <script>
+    // =========================================================================
+    // KONSTANTER & TILSTAND
+    // =========================================================================
+    const SIZE = 8;
+    const WHITE = 'w';
+    const BLACK = 'b';
+    const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+    const STORM_SECONDS = 180;
+    const TURN_SECONDS = 20;
+
+    const PIECE_VALUES = { pawn: 1, knight: 4, bishop: 3, rook: 5, queen: 9, king: 100 };
+
+    let board = [];          // { color: 'w'|'b', type: 'pawn'|'knight'|'bishop'|'rook'|'queen'|'king' } | null
+    let turn = WHITE;
+    let gameMode = '2p';       // '2p' | 'ai'
+    let difficulty = 'medium'; // 'easy' | 'medium' | 'hard'
+    let autoRotate = true;
+    let soundEnabled = true;
+
+    let stormLayer = 0;      // Antal yderste ringe fjernet (0..3)
+    let stormSecondsLeft = STORM_SECONDS;
+    let stormInterval = null;
+    let turnSecondsLeft = TURN_SECONDS;
+    let turnInterval = null;
+    let stallTurns = 0;      // Antal træk i træk uden slag eller fremrykning i stormen
+    const MAX_STALL_TURNS = 10;
+
+    let selected = null;       // { r, c }
+    let legalMoves = [];       // [{ fromR, fromC, toR, toC, isCapture }]
+    let lastMove = null;       // { fromR, fromC, toR, toC }
+    let gameOver = false;
+    let aiTimer = null;
+
+    // Detaljeret Staunton-inspireret inline SVG for alle 6 briktyper
+    function getPieceSvg(piece) {
+      const fill = piece.color === WHITE ? '#f8fafc' : '#1e293b';
+      const stroke = piece.color === WHITE ? '#1e293b' : '#e2e8f0';
+      const accent = piece.color === WHITE ? '#cbd5e1' : '#0f172a';
+      const paths = {
+        pawn: `
+          <ellipse cx="32" cy="56" rx="17" ry="3.5" fill="${accent}" opacity="0.55"/>
+          <path d="M16 54h32v-3.5c0-2-1.8-3.5-4-3.5H20c-2.2 0-4 1.5-4 3.5V54z"/>
+          <path d="M22 47c1.8-6.5 4.6-11.2 7.2-13.6h5.6c2.6 2.4 5.4 7.1 7.2 13.6H22z"/>
+          <rect x="23" y="31.5" width="18" height="3.6" rx="1.8"/>
+          <circle cx="32" cy="21" r="8.2"/>
+          <circle cx="29.3" cy="18.2" r="2.1" fill="#ffffff" stroke="none" opacity="0.45"/>
+        `,
+        knight: `
+          <ellipse cx="32" cy="56" rx="17" ry="3.5" fill="${accent}" opacity="0.55"/>
+          <path d="M16 54h32v-3.5c0-2-1.8-3.5-4-3.5H20c-2.2 0-4 1.5-4 3.5V54z"/>
+          <path d="M21 47c.5-9.5 4.5-15.5 9.5-20.5l-4.5-2.2-3.5 2.5-3.2-4.8 6.8-6.8 6.2-2.2 2.4 2.8c6.8 2.2 11.8 8.8 11.8 19.5 0 4.2-.8 7.4-1.8 9.2H21z"/>
+          <path d="M35 16.5c4.2 2.8 7.2 7.8 7.5 15.5" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+          <circle cx="27.2" cy="20.2" r="1.7" fill="${stroke}" stroke="none"/>
+          <path d="M19.8 24.4l2.4-1.1" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>
+        `,
+        bishop: `
+          <ellipse cx="32" cy="56" rx="17" ry="3.5" fill="${accent}" opacity="0.55"/>
+          <path d="M16 54h32v-3.5c0-2-1.8-3.5-4-3.5H20c-2.2 0-4 1.5-4 3.5V54z"/>
+          <path d="M23 47c1.5-5.5 3.2-9 4.8-11.5h8.4c1.6 2.5 3.3 6 4.8 11.5H23z"/>
+          <rect x="24" y="33.5" width="16" height="3.2" rx="1.6"/>
+          <path d="M32 14.5c-6.8 4.8-9.8 11.2-7.4 19h14.8c2.4-7.8-.6-14.2-7.4-19z"/>
+          <path d="M29 21.5l6 5.5M35 21.5l-4 3.8" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="32" cy="11.8" r="3.2"/>
+        `,
+        rook: `
+          <ellipse cx="32" cy="56" rx="17" ry="3.5" fill="${accent}" opacity="0.55"/>
+          <path d="M16 54h32v-3.5c0-2-1.8-3.5-4-3.5H20c-2.2 0-4 1.5-4 3.5V54z"/>
+          <path d="M22.5 47l1.5-22h16l1.5 22h-19z"/>
+          <rect x="21" y="44.5" width="22" height="3.4" rx="1.5"/>
+          <rect x="22" y="24.5" width="20" height="3.4" rx="1.5"/>
+          <path d="M18 12h6.5v5.5h4.5V12h6v5.5h4.5V12H46v10.5l-4.5 3h-19l-4.5-3V12z"/>
+        `,
+        queen: `
+          <ellipse cx="32" cy="56" rx="17" ry="3.5" fill="${accent}" opacity="0.55"/>
+          <path d="M16 54h32v-3.5c0-2-1.8-3.5-4-3.5H20c-2.2 0-4 1.5-4 3.5V54z"/>
+          <path d="M22.5 47l-2.8-20.5 7.4 8.2L32 21l4.9 13.7 7.4-8.2L41.5 47h-19z"/>
+          <rect x="21" y="44.5" width="22" height="3.4" rx="1.5"/>
+          <circle cx="15.5" cy="21" r="2.8"/>
+          <circle cx="23.2" cy="15.5" r="2.8"/>
+          <circle cx="32" cy="12.5" r="3.4"/>
+          <circle cx="40.8" cy="15.5" r="2.8"/>
+          <circle cx="48.5" cy="21" r="2.8"/>
+        `,
+        king: `
+          <ellipse cx="32" cy="56" rx="17" ry="3.5" fill="${accent}" opacity="0.55"/>
+          <path d="M16 54h32v-3.5c0-2-1.8-3.5-4-3.5H20c-2.2 0-4 1.5-4 3.5V54z"/>
+          <path d="M22 47l-1.5-15c0-3.2 4.5-5 11.5-5s11.5 1.8 11.5 5L42 47H22z"/>
+          <rect x="21" y="44.5" width="22" height="3.4" rx="1.5"/>
+          <path d="M26 32.5c2-1.5 10-1.5 12 0" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/>
+          <path d="M30 9.5h4v4.5h4.5v4H34v5h-4v-5h-4.5v-4H30V9.5z"/>
+        `
+      };
+      return `
+        <svg class="piece-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g fill="${fill}" stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+            ${paths[piece.type] || paths.pawn}
+          </g>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // STORM-LOGIK: FJERNER YDERSTE RÆKKE FELTER HVERT MINUT
+    // =========================================================================
+    function isStormSquare(r, c) {
+      if (stormLayer <= 0) return false;
+      const distFromEdge = Math.min(r, c, SIZE - 1 - r, SIZE - 1 - c);
+      return distFromEdge < stormLayer;
+    }
+
+    function isNextWarningSquare(r, c) {
+      if (stormLayer >= 3) return false;
+      const distFromEdge = Math.min(r, c, SIZE - 1 - r, SIZE - 1 - c);
+      return distFromEdge === stormLayer;
+    }
+
+    function startStormTimer() {
+      clearInterval(stormInterval);
+      stormInterval = setInterval(() => {
+        if (gameOver) return;
+        const stallPenalty = stallTurns >= MAX_STALL_TURNS ? 3 : 1;
+        stormSecondsLeft -= stallPenalty;
+        if (stormSecondsLeft <= 0) {
+          shrinkStormLayer();
+        } else {
+          updateStormUI();
+        }
+      }, 1000);
+    }
+
+    function startTurnTimer() {
+      clearInterval(turnInterval);
+      turnSecondsLeft = TURN_SECONDS;
+      updateTurnTimerUI();
+
+      turnInterval = setInterval(() => {
+        if (gameOver) return;
+        if (gameMode === 'ai' && turn === BLACK) return;
+
+        turnSecondsLeft -= 1;
+        if (turnSecondsLeft <= 0) {
+          handleTurnTimeout();
+        } else {
+          updateTurnTimerUI();
+        }
+      }, 1000);
+    }
+
+    function handleTurnTimeout() {
+      clearInterval(turnInterval);
+      if (gameOver) return;
+
+      const timedOutPlayer = turn === WHITE ? 'Hvid' : 'Sort';
+      selected = null;
+      legalMoves = [];
+      stallTurns += 1;
+
+      if (stallTurns >= MAX_STALL_TURNS) {
+        stormSecondsLeft = Math.max(1, stormSecondsLeft - 8);
+      }
+
+      playSound('timeout');
+      document.getElementById('statusNote').innerHTML =
+        `⏳ <strong>Tiden løb ud for ${timedOutPlayer}!</strong> Turen gik videre, og storm-presset steg.`;
+
+      advanceTurn(true);
+    }
+
+    function shrinkStormLayer() {
+      if (gameOver) return;
+      if (stormLayer < 3) {
+        stormLayer += 1;
+      }
+      stormSecondsLeft = STORM_SECONDS;
+      playSound('storm');
+
+      let killedKnights = 0;
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (isStormSquare(r, c) && board[r][c]) {
+            if (board[r][c].type === 'knight') killedKnights++;
+            board[r][c] = null;
+          }
+        }
+      }
+
+      if (selected && isStormSquare(selected.r, selected.c)) {
+        selected = null;
+        legalMoves = [];
+      }
+
+      document.getElementById('statusNote').innerHTML =
+        `⚡ <strong>Stormen tog ring ${stormLayer}!</strong> Alle brikker på de yderste felter døde${killedKnights ? ` (${killedKnights} springer${killedKnights > 1 ? 'e' : ''})` : ''}.`;
+
+      renderBoard();
+      updateStatusUI();
+      checkKnightVictory();
+    }
+
+    function triggerStormNow() {
+      if (gameOver) return;
+      shrinkStormLayer();
+    }
+
+    // =========================================================================
+    // INIT & NULSTIL (ALLE 6 BRIKTYPER PÅ 8x8)
+    // =========================================================================
+    function createInitialBoard() {
+      const b = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+      const backRank = ['rook', 'knight', 'bishop', 'queen', 'king', 'bishop', 'knight', 'rook'];
+
+      for (let c = 0; c < SIZE; c++) {
+        b[0][c] = { color: BLACK, type: backRank[c] };
+        b[1][c] = { color: BLACK, type: 'pawn' };
+        b[6][c] = { color: WHITE, type: 'pawn' };
+        b[7][c] = { color: WHITE, type: backRank[c] };
+      }
+      return b;
+    }
+
+    function resetGame() {
+      clearTimeout(aiTimer);
+      clearInterval(turnInterval);
+      board = createInitialBoard();
+      turn = WHITE;
+      stormLayer = 0;
+      stormSecondsLeft = STORM_SECONDS;
+      turnSecondsLeft = TURN_SECONDS;
+      stallTurns = 0;
+      selected = null;
+      legalMoves = [];
+      lastMove = null;
+      gameOver = false;
+
+      document.getElementById('winOverlay').classList.remove('show');
+      document.getElementById('statusNote').innerHTML =
+        '<strong>Regler:</strong> Alle 6 skakbrikker er med (maks. 20 sek. pr. træk). Hvert 3. minut tager stormen den yderste række felter væk – brikker dér dør. Trækker I tiden ud, speeder stormen op (3× fart). <strong>Den sidst overlevende hest/springer vinder!</strong>';
+
+      updateBoardRotation();
+      renderBoard();
+      updateStatusUI();
+      startStormTimer();
+      startTurnTimer();
+    }
+
+    function setGameMode(mode) {
+      gameMode = mode;
+      document.getElementById('mode2pBtn').classList.toggle('active', mode === '2p');
+      document.getElementById('modeAiBtn').classList.toggle('active', mode === 'ai');
+      document.getElementById('diffGroup').style.display = mode === 'ai' ? 'inline-flex' : 'none';
+      document.getElementById('rotateToggleBtn').style.display = mode === '2p' ? 'inline-flex' : 'none';
+      resetGame();
+    }
+
+    function setDifficulty(diff) {
+      difficulty = diff;
+      document.querySelectorAll('#diffGroup .seg-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.diff === diff);
+      });
+      resetGame();
+    }
+
+    function toggleAutoRotate() {
+      autoRotate = !autoRotate;
+      const btn = document.getElementById('rotateToggleBtn');
+      const txt = document.getElementById('rotateStateText');
+      btn.classList.toggle('active', autoRotate);
+      txt.textContent = autoRotate ? 'Til' : 'Fra';
+      updateBoardRotation();
+    }
+
+    function updateBoardRotation() {
+      const grid = document.getElementById('boardGrid');
+      const shouldRotate = (gameMode === '2p' && autoRotate && turn === BLACK);
+      grid.classList.toggle('rotated', shouldRotate);
+    }
+
+    // =========================================================================
+    // SKAKREGLER FOR ALLE 6 BRIKKER (RESPEKTERER STORM-FELTER)
+    // =========================================================================
+    function getMovesForPiece(b, r, c) {
+      const piece = b[r][c];
+      if (!piece || isStormSquare(r, c)) return [];
+
+      const moves = [];
+      const enemy = piece.color === WHITE ? BLACK : WHITE;
+
+      const addRay = (dirs) => {
+        for (const [dr, dc] of dirs) {
+          let nr = r + dr;
+          let nc = c + dc;
+          while (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+            if (isStormSquare(nr, nc)) break;
+            const occ = b[nr][nc];
+            if (!occ) {
+              moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, isCapture: false });
+            } else {
+              if (occ.color === enemy) {
+                moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, isCapture: true });
+              }
+              break;
+            }
+            nr += dr;
+            nc += dc;
+          }
+        }
+      };
+
+      if (piece.type === 'pawn') {
+        const dir = piece.color === WHITE ? -1 : 1;
+        const startRow = piece.color === WHITE ? 6 : 1;
+        const r1 = r + dir;
+        if (r1 >= 0 && r1 < SIZE && !isStormSquare(r1, c) && !b[r1][c]) {
+          moves.push({ fromR: r, fromC: c, toR: r1, toC: c, isCapture: false });
+          const r2 = r + dir * 2;
+          if (r === startRow && r2 >= 0 && r2 < SIZE && !isStormSquare(r2, c) && !b[r2][c]) {
+            moves.push({ fromR: r, fromC: c, toR: r2, toC: c, isCapture: false });
+          }
+        }
+        for (const dc of [-1, 1]) {
+          const nc = c + dc;
+          if (r1 >= 0 && r1 < SIZE && nc >= 0 && nc < SIZE && !isStormSquare(r1, nc)) {
+            if (b[r1][nc] && b[r1][nc].color === enemy) {
+              moves.push({ fromR: r, fromC: c, toR: r1, toC: nc, isCapture: true });
+            }
+          }
+        }
+      } else if (piece.type === 'knight') {
+        const deltas = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+        for (const [dr, dc] of deltas) {
+          const nr = r + dr, nc = c + dc;
+          if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE || isStormSquare(nr, nc)) continue;
+          const occ = b[nr][nc];
+          if (!occ || occ.color === enemy) {
+            moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, isCapture: Boolean(occ) });
+          }
+        }
+      } else if (piece.type === 'bishop') {
+        addRay([[-1,-1],[-1,1],[1,-1],[1,1]]);
+      } else if (piece.type === 'rook') {
+        addRay([[-1,0],[1,0],[0,-1],[0,1]]);
+      } else if (piece.type === 'queen') {
+        addRay([[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]]);
+      } else if (piece.type === 'king') {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (!dr && !dc) continue;
+            const nr = r + dr, nc = c + dc;
+            if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE || isStormSquare(nr, nc)) continue;
+            const occ = b[nr][nc];
+            if (!occ || occ.color === enemy) {
+              moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, isCapture: Boolean(occ) });
+            }
+          }
+        }
+      }
+
+      return moves;
+    }
+
+    function getAllMoves(b, color) {
+      const all = [];
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (b[r][c] && b[r][c].color === color) {
+            all.push(...getMovesForPiece(b, r, c));
+          }
+        }
+      }
+      return all;
+    }
+
+    function countKnights(b, color) {
+      let count = 0;
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (b[r][c] && b[r][c].color === color && b[r][c].type === 'knight') count++;
+        }
+      }
+      return count;
+    }
+
+    function checkKnightVictory() {
+      if (gameOver) return false;
+      const wK = countKnights(board, WHITE);
+      const bK = countKnights(board, BLACK);
+
+      if (wK === 0 && bK === 0) {
+        finishGame(null, 'Begge siders heste/springere er faldet – uafgjort!');
+        return true;
+      }
+      if (wK === 0) {
+        finishGame(BLACK, gameMode === 'ai' ? 'Computerens hest/springer overlevede til sidst!' : 'Sorts hest/springer overlevede til sidst!');
+        return true;
+      }
+      if (bK === 0) {
+        finishGame(WHITE, 'Hvids hest/springer overlevede til sidst!');
+        return true;
+      }
+      return false;
+    }
+
+    function finishGame(winner, reason) {
+      gameOver = true;
+      clearInterval(stormInterval);
+      clearInterval(turnInterval);
+      clearTimeout(aiTimer);
+      playSound('win');
+
+      const title = winner === null
+        ? 'Uafgjort!'
+        : winner === WHITE
+          ? 'Hvid vinder!'
+          : (gameMode === 'ai' ? 'Computeren vinder!' : 'Sort vinder!');
+
+      document.getElementById('winTitle').textContent = title;
+      document.getElementById('winReason').textContent = reason;
+      document.getElementById('winOverlay').classList.add('show');
+    }
+
+    // =========================================================================
+    // INTERAKTION & UDFØRSEL AF TRÆK
+    // =========================================================================
+    function handleSquareClick(r, c) {
+      if (gameOver || isStormSquare(r, c)) return;
+      if (gameMode === 'ai' && turn === BLACK) return;
+
+      const chosenMove = legalMoves.find(m => m.toR === r && m.toC === c);
+      if (selected && chosenMove) {
+        executeMove(chosenMove);
+        return;
+      }
+
+      const piece = board[r][c];
+      if (piece && piece.color === turn) {
+        if (selected && selected.r === r && selected.c === c) {
+          selected = null;
+          legalMoves = [];
+        } else {
+          selected = { r, c };
+          legalMoves = getMovesForPiece(board, r, c);
+        }
+        renderBoard();
+      } else {
+        selected = null;
+        legalMoves = [];
+        renderBoard();
+      }
+    }
+
+    function executeMove(move) {
+      const piece = board[move.fromR][move.fromC];
+      const captured = board[move.toR][move.toC] !== null;
+      const center = (SIZE - 1) / 2;
+      const movedCloserToCenter =
+        Math.hypot(move.toR - center, move.toC - center) <
+        Math.hypot(move.fromR - center, move.fromC - center) - 0.35;
+
+      board[move.toR][move.toC] = piece;
+      board[move.fromR][move.fromC] = null;
+      lastMove = { fromR: move.fromR, fromC: move.fromC, toR: move.toR, toC: move.toC };
+
+      // Anti-stall: trækker man tiden ud uden slag eller fremrykning, fremskyndes stormen
+      if (captured || movedCloserToCenter) {
+        stallTurns = 0;
+      } else {
+        stallTurns += 1;
+        if (stallTurns >= MAX_STALL_TURNS) {
+          stormSecondsLeft = Math.max(1, stormSecondsLeft - 8);
+          document.getElementById('statusNote').innerHTML =
+            `⚠️ <strong>Anti-træk-tid:</strong> For mange passive træk i træk – stormen speeder op (3× fart)! Slå en brik eller ryk ind mod midten for at nulstille.`;
+        }
+      }
+
+      selected = null;
+      legalMoves = [];
+
+      playSound(captured ? 'capture' : 'move');
+
+      renderBoard();
+      updateStatusUI();
+
+      advanceTurn(false);
+    }
+
+    function advanceTurn(fromTimeout) {
+      if (checkKnightVictory()) {
+        clearInterval(turnInterval);
+        return;
+      }
+
+      turn = turn === WHITE ? BLACK : WHITE;
+      updateStatusUI();
+
+      if (gameMode === '2p' && autoRotate) {
+        setTimeout(() => updateBoardRotation(), 140);
+      }
+
+      if (gameMode === 'ai' && turn === BLACK && !gameOver) {
+        clearInterval(turnInterval);
+        turnSecondsLeft = TURN_SECONDS;
+        updateTurnTimerUI();
+        aiTimer = setTimeout(() => {
+          const aiMove = chooseAiMove();
+          if (aiMove) executeMove(aiMove);
+          else {
+            turn = WHITE;
+            updateStatusUI();
+            startTurnTimer();
+          }
+        }, 420);
+      } else if (!gameOver) {
+        startTurnTimer();
+      }
+    }
+
+    // =========================================================================
+    // COMPUTER-AI (PRIORITERER SPRINGERE, SIKKER ZONE & SLAG)
+    // =========================================================================
+    function cloneBoard(b) {
+      return b.map(row => row.map(cell => cell ? { ...cell } : null));
+    }
+
+    function applyMoveCopy(b, move) {
+      const nb = cloneBoard(b);
+      nb[move.toR][move.toC] = nb[move.fromR][move.fromC];
+      nb[move.fromR][move.fromC] = null;
+      return nb;
+    }
+
+    function chooseAiMove() {
+      const moves = getAllMoves(board, BLACK);
+      if (moves.length === 0) return null;
+
+      if (difficulty === 'easy') {
+        return moves[Math.floor(Math.random() * moves.length)];
+      }
+
+      const center = (SIZE - 1) / 2;
+      let bestScore = -Infinity;
+      let bestMoves = [];
+
+      for (const m of moves) {
+        const piece = board[m.fromR][m.fromC];
+        const target = board[m.toR][m.toC];
+        let score = 0;
+
+        if (target) {
+          score += (PIECE_VALUES[target.type] || 2) * (target.type === 'knight' ? 140 : 45);
+        }
+        if (piece.type === 'knight') score += 35;
+
+        const distNow = Math.hypot(m.fromR - center, m.fromC - center);
+        const distNext = Math.hypot(m.toR - center, m.toC - center);
+        score += (distNow - distNext) * 28;
+
+        if (isNextWarningSquare(m.toR, m.toC)) score -= 35;
+        if (difficulty === 'hard') {
+          const nb = applyMoveCopy(board, m);
+          const replies = getAllMoves(nb, WHITE);
+          if (replies.some(r => r.toR === m.toR && r.toC === m.toC)) {
+            score -= (PIECE_VALUES[piece.type] || 2) * 32;
+          }
+        }
+        score += Math.random() * 14;
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestMoves = [m];
+        } else if (score === bestScore) {
+          bestMoves.push(m);
+        }
+      }
+
+      return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+    }
+
+    // =========================================================================
+    // RENDERING & UI
+    // =========================================================================
+    function renderBoard() {
+      const grid = document.getElementById('boardGrid');
+      grid.innerHTML = '';
+
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const sq = document.createElement('div');
+          const isLight = (r + c) % 2 === 0;
+          sq.className = `square ${isLight ? 'light' : 'dark'}`;
+          sq.setAttribute('role', 'gridcell');
+
+          if (isStormSquare(r, c)) sq.classList.add('storm-taken');
+          else if (isNextWarningSquare(r, c)) sq.classList.add('storm-next-warning');
+
+          if (lastMove && ((lastMove.fromR === r && lastMove.fromC === c) || (lastMove.toR === r && lastMove.toC === c))) {
+            sq.classList.add('last-move');
+          }
+          if (selected && selected.r === r && selected.c === c) {
+            sq.classList.add('selected');
+          }
+
+          if (c === 0) {
+            const rankLbl = document.createElement('span');
+            rankLbl.className = 'coord-label coord-rank';
+            rankLbl.textContent = SIZE - r;
+            sq.appendChild(rankLbl);
+          }
+          if (r === SIZE - 1) {
+            const fileLbl = document.createElement('span');
+            fileLbl.className = 'coord-label coord-file';
+            fileLbl.textContent = FILES[c];
+            sq.appendChild(fileLbl);
+          }
+
+          const piece = board[r][c];
+          if (piece) {
+            const wrap = document.createElement('div');
+            wrap.className = 'piece-wrap';
+            wrap.innerHTML = getPieceSvg(piece);
+            sq.appendChild(wrap);
+          }
+
+          const lm = legalMoves.find(m => m.toR === r && m.toC === c);
+          if (lm) {
+            const marker = document.createElement('div');
+            marker.className = lm.isCapture ? 'capture-ring' : 'move-dot';
+            sq.appendChild(marker);
+          }
+
+          sq.addEventListener('click', () => handleSquareClick(r, c));
+          grid.appendChild(sq);
+        }
+      }
+    }
+
+    function updateStormUI() {
+      const mins = String(Math.floor(stormSecondsLeft / 60)).padStart(2, '0');
+      const secs = String(stormSecondsLeft % 60).padStart(2, '0');
+      const stalling = stallTurns >= MAX_STALL_TURNS;
+      document.getElementById('stormTimer').textContent = `${mins}:${secs}${stalling ? ' 3×' : ''}`;
+      document.getElementById('stormRing').textContent = stormLayer;
+      document.getElementById('stormPill').classList.toggle('urgent', stormSecondsLeft <= 10 || stalling);
+    }
+
+    function updateTurnTimerUI() {
+      const pill = document.getElementById('turnTimerPill');
+      const label = document.getElementById('turnTimer');
+      if (gameMode === 'ai' && turn === BLACK) {
+        label.textContent = 'AI';
+        pill.classList.remove('urgent');
+        return;
+      }
+      label.textContent = `${turnSecondsLeft}s`;
+      pill.classList.toggle('urgent', turnSecondsLeft <= 3 && !gameOver);
+    }
+
+    function updateStatusUI() {
+      const dot = document.getElementById('turnDot');
+      const txt = document.getElementById('turnText');
+      dot.className = `turn-dot ${turn === WHITE ? 'white' : 'black'}`;
+
+      if (turn === WHITE) txt.textContent = 'Hvids tur';
+      else txt.textContent = gameMode === 'ai' ? 'Computeren tænker...' : 'Sorts tur';
+
+      document.getElementById('whiteKnights').textContent = countKnights(board, WHITE);
+      document.getElementById('blackKnights').textContent = countKnights(board, BLACK);
+      updateStormUI();
+      updateTurnTimerUI();
+    }
+
+    // =========================================================================
+    // WEB AUDIO LYDEFFEKTER & TEMA
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      if (type === 'move') {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.08);
+        g.gain.setValueAtTime(0.16, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.1);
+      } else if (type === 'capture') {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(310, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.14);
+        g.gain.setValueAtTime(0.12, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.16);
+      } else if (type === 'storm') {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(65, now + 0.35);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.4);
+      } else if (type === 'timeout') {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(480, now);
+        osc.frequency.setValueAtTime(320, now + 0.09);
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.22);
+      } else if (type === 'win') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = f;
+          g.gain.setValueAtTime(0.12, now + i * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.3);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.32);
+        });
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const btn = document.getElementById('themeBtn');
+      if (html.getAttribute('data-theme') === 'dark') {
+        html.removeAttribute('data-theme');
+        btn.textContent = '🌙';
+        localStorage.setItem('theme', 'light');
+      } else {
+        html.setAttribute('data-theme', 'dark');
+        btn.textContent = '☀️';
+        localStorage.setItem('theme', 'dark');
+      }
+    }
+
+    // Drys 40 blinkende stjerner ud på nattehimmelen (matcher Spil og Lær)
+    (function createStars() {
+      const nightScene = document.getElementById('nightScene');
+      if (!nightScene) return;
+      for (let i = 0; i < 40; i++) {
+        const star = document.createElement('div');
+        star.className = 'star' + (i % 5 === 0 ? ' big' : '');
+        star.style.top = (Math.random() * 88) + '%';
+        star.style.left = (Math.random() * 98) + '%';
+        star.style.animationDelay = (Math.random() * 4).toFixed(2) + 's';
+        star.style.animationDuration = (2.4 + Math.random() * 2.5).toFixed(2) + 's';
+        nightScene.appendChild(star);
+      }
+    })();
+
+    (function init() {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeBtn').textContent = '☀️';
+      }
+      resetGame();
+    })();
+  </script>
+</body>
+</html>
