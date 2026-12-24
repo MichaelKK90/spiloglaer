@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="da">
-  <link rel="stylesheet" href="../sky-theme.css">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -8,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Segoe+UI:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../sky-theme.css">
   <style>
     :root {
       --bg: #eef6ff;
@@ -137,7 +137,6 @@
       gap: 0.85rem;
     }
 
-    /* HUD + Niveau-vælger */
     .hud-bar {
       width: 100%;
       background: var(--surface);
@@ -198,7 +197,6 @@
       gap: 0.25rem;
     }
 
-    /* Spillebane (Canvas) */
     .battlefield-wrap {
       position: relative;
       width: 100%;
@@ -216,7 +214,6 @@
       aspect-ratio: 16 / 8.5;
     }
 
-    /* Start / Slut overlay */
     .board-overlay {
       position: absolute;
       inset: 0;
@@ -241,7 +238,7 @@
     .board-overlay p {
       font-size: 1.02rem;
       font-weight: 600;
-      max-width: 420px;
+      max-width: 460px;
       margin-bottom: 1.2rem;
       color: #e2e8f0;
     }
@@ -263,7 +260,6 @@
       transform: translateY(-2px);
     }
 
-    /* Kanon-kontrolpanel med 4 svarknapper */
     .cannon-panel {
       width: 100%;
       background: var(--surface);
@@ -296,6 +292,12 @@
       border-radius: 12px;
       font-size: 1.4rem;
       box-shadow: 0 3px 0 #d97706;
+    }
+
+    .prompt-hint {
+      font-size: 0.88rem;
+      color: var(--danger);
+      font-weight: 800;
     }
 
     .answers-grid {
@@ -384,14 +386,14 @@
       <a href="../index.html" class="back-btn">← Tilbage</a>
       <div class="game-title">🏰 Slotsforsvaret</div>
       <div class="header-actions">
-        <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="Lyd til/fra">🔊</button>
-        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
+        <button class="icon-btn" id="pauseBtn" onclick="togglePause()" title="Pause (P)" aria-label="Pause">⏸️</button>
+        <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="Lyd til/fra" aria-label="Lyd til eller fra">🔊</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema" aria-label="Skift tema">🌙</button>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- Topbjælke med 10 / 100 / 1000 valg og liv -->
     <section class="hud-bar">
       <div class="mode-group" role="group" aria-label="Vælg tier-venner">
         <button class="mode-btn active" data-target="10" onclick="selectMode(10, this)">🔟 10-venner</button>
@@ -403,11 +405,11 @@
         <span class="stat-pill">🌊 Bølge: <span id="waveDisplay">1</span></span>
         <span class="stat-pill">⚡ Tempo: <span id="speedDisplay">100%</span></span>
         <span class="stat-pill">💥 Ramt: <span id="scoreDisplay">0</span></span>
+        <span class="stat-pill">🏅 Rekord: <span id="bestDisplay">0</span></span>
         <span class="stat-pill">🏰 <span id="livesDisplay">❤️❤️❤️❤️❤️</span></span>
       </div>
     </section>
 
-    <!-- Spillebane -->
     <div class="battlefield-wrap">
       <canvas id="gameCanvas" width="880" height="468"></canvas>
 
@@ -419,7 +421,6 @@
       </div>
     </div>
 
-    <!-- Kanonens sigte og 4 svarknapper -->
     <section class="cannon-panel">
       <div class="target-prompt" id="targetPrompt">
         <span>Vælg niveau herover og tryk Start!</span>
@@ -432,13 +433,10 @@
       </div>
     </section>
 
-    <p class="hint-footer">Tip: Kanonen sigter altid på fjenden med den gyldne ring (tættest på slottet). Du kan også bruge tasterne 1–4.</p>
+    <p class="hint-footer">Tip: Kanonen sigter altid på fjenden med den gyldne ring (tættest på slottet). Brug tasterne 1–4 for svar og P for pause.</p>
   </main>
 
   <script>
-    // =========================================================================
-    // SPILKONFIGURATION & BANE-STIEN
-    // =========================================================================
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
@@ -452,8 +450,8 @@
     ];
 
     const TOWER_POS = { x: 340, y: 235 };
-    const START_SPEED = 32;   // Startfart (pixels pr. sekund)
-    const MIN_ENEMY_GAP = 85; // Minimumsafstand mellem to fjender, så tallene altid kan læses
+    const START_SPEED = 32;
+    const MIN_ENEMY_GAP = 85;
 
     const ENEMY_TYPES = [
       { emoji: "👾", color: "#8b5cf6", border: "#6d28d9" },
@@ -462,12 +460,16 @@
       { emoji: "🐉", color: "#f97316", border: "#c2410c" }
     ];
 
-    let targetSum = 10; // 10, 100 eller 1000
+    let targetSum = 10;
     let isRunning = false;
+    let isPaused = false;
     let score = 0;
+    let attempts = 0;
     let wave = 1;
     let lives = 5;
     let soundEnabled = true;
+    let lastHintText = '';
+    let lockedTargetId = null;
 
     let enemies = [];
     let projectiles = [];
@@ -482,9 +484,6 @@
     let lastFrameTime = 0;
     let animId = null;
 
-    // =========================================================================
-    // BEREGN SAMLET STILÆNGDE
-    // =========================================================================
     const SEGMENT_LENGTHS = [];
     let TOTAL_PATH_LEN = 0;
     for (let i = 0; i < PATH_POINTS.length - 1; i++) {
@@ -510,7 +509,6 @@
       return { ...PATH_POINTS[PATH_POINTS.length - 1] };
     }
 
-    // Beregner nuværende monster-hastighed uden loft, så tempoet bliver ved med at stige
     function getCurrentEnemySpeed() {
       const waveBonus = (wave - 1) * 6.5;
       const scoreBonus = score * 1.5;
@@ -522,9 +520,17 @@
       return Math.max(0.95, 4.1 * speedRatio);
     }
 
-    // =========================================================================
-    // GENERER TAL & TIER-VENNER (10, 100, 1000)
-    // =========================================================================
+    function getBestScore(mode) {
+      return parseInt(localStorage.getItem(`slotBest_${mode}`) || '0', 10);
+    }
+
+    function saveBestScore(mode, val) {
+      const prev = getBestScore(mode);
+      if (val > prev) {
+        localStorage.setItem(`slotBest_${mode}`, String(val));
+      }
+    }
+
     function generateNumberForMode(mode, currentWave) {
       if (mode === 10) {
         return currentWave >= 3
@@ -532,32 +538,33 @@
           : 1 + Math.floor(Math.random() * 9);
       }
       if (mode === 100) {
-        if (currentWave <= 2) {
-          return (1 + Math.floor(Math.random() * 9)) * 10;
-        }
+        if (currentWave <= 2) return (1 + Math.floor(Math.random() * 9)) * 10;
         return (1 + Math.floor(Math.random() * 19)) * 5;
       }
-      // mode === 1000
-      if (currentWave <= 2) {
-        return (1 + Math.floor(Math.random() * 9)) * 100;
-      }
+      if (currentWave <= 2) return (1 + Math.floor(Math.random() * 9)) * 100;
       return (1 + Math.floor(Math.random() * 19)) * 50;
     }
 
     function generateChoices(num, mode) {
       const correct = mode - num;
       const choices = new Set([correct]);
+      const baseStep = mode === 10 ? 1 : (mode === 100 ? (num % 10 === 0 ? 10 : 5) : (num % 100 === 0 ? 100 : 50));
+      const offsets = [-4, -3, -2, -1, 1, 2, 3, 4];
 
-      const step = mode === 10 ? 1 : (mode === 100 ? (num % 10 === 0 ? 10 : 5) : (num % 100 === 0 ? 100 : 50));
-
-      while (choices.size < 4) {
-        const offsetSteps = [-3, -2, -1, 1, 2, 3][Math.floor(Math.random() * 6)];
-        let candidate = correct + offsetSteps * step;
-        if (candidate < 0) candidate = Math.abs(candidate) + step;
-        if (candidate > mode) candidate = mode - step;
-        if (candidate !== correct) {
+      let guard = 0;
+      while (choices.size < 4 && guard < 80) {
+        guard++;
+        const step = guard > 30 ? Math.max(1, Math.floor(baseStep / 2)) : baseStep;
+        const offset = offsets[Math.floor(Math.random() * offsets.length)];
+        const candidate = correct + offset * step;
+        if (candidate >= 0 && candidate <= mode && candidate !== correct) {
           choices.add(candidate);
         }
+      }
+
+      while (choices.size < 4) {
+        const candidate = Math.floor(Math.random() * (mode + 1));
+        if (candidate !== correct) choices.add(candidate);
       }
 
       const arr = Array.from(choices);
@@ -568,27 +575,35 @@
       return arr;
     }
 
-    // =========================================================================
-    // START & NIVEAUSKIFT
-    // =========================================================================
     function selectMode(mode, btnEl) {
+      if (isRunning && mode !== targetSum) {
+        const ok = window.confirm(`Skifte til ${mode}-venner? Den nuværende runde genstartes.`);
+        if (!ok) return;
+      }
       targetSum = mode;
       document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
       btnEl.classList.add('active');
+      updateHud();
+
       if (isRunning) {
         startGame();
       } else {
         document.getElementById('overlayTitle').textContent = `Klar til ${mode}-venner?`;
         document.getElementById('overlayDesc').textContent =
-          `Find tallet, der sammen med fjendens tal giver ${mode}. Jo længere du kommer, jo hurtigere løber de!`;
+          `Find tallet, der sammen med fjendens tal giver ${mode}. Rekorden for ${mode}-venner er ${getBestScore(mode)}.`;
       }
     }
 
     function startGame() {
+      isPaused = false;
+      document.getElementById('pauseBtn').textContent = '⏸️';
       document.getElementById('boardOverlay').style.display = 'none';
       score = 0;
+      attempts = 0;
       wave = 1;
       lives = 5;
+      lastHintText = '';
+      lockedTargetId = null;
       enemies = [];
       projectiles = [];
       particles = [];
@@ -599,13 +614,34 @@
 
       updateHud();
       spawnEnemy();
-      // Vent et fuldt interval før fjende nr. 2 sendes ind, så de ikke ligger oven i hinanden
       spawnTimer = getNextSpawnInterval();
 
       isRunning = true;
       lastFrameTime = performance.now();
       cancelAnimationFrame(animId);
       animId = requestAnimationFrame(gameLoop);
+    }
+
+    function togglePause() {
+      if (!isRunning) return;
+      isPaused = !isPaused;
+      const btn = document.getElementById('pauseBtn');
+      const ov = document.getElementById('boardOverlay');
+
+      if (isPaused) {
+        btn.textContent = '▶️';
+        document.getElementById('overlayTitle').textContent = 'Spillet er på pause';
+        document.getElementById('overlayDesc').textContent = 'Tryk Fortsæt eller P for at vende tilbage til forsvaret.';
+        document.getElementById('overlayBtn').textContent = '▶ Fortsæt';
+        document.getElementById('overlayBtn').onclick = togglePause;
+        ov.style.display = 'flex';
+      } else {
+        btn.textContent = '⏸️';
+        ov.style.display = 'none';
+        document.getElementById('overlayBtn').onclick = startGame;
+        lastFrameTime = performance.now();
+        animId = requestAnimationFrame(gameLoop);
+      }
     }
 
     function spawnEnemy() {
@@ -625,9 +661,6 @@
       spawnedInWave++;
     }
 
-    // =========================================================================
-    // MÅLSØGNING & SVARKNAPPER
-    // =========================================================================
     function getPriorityEnemy() {
       const alive = enemies.filter(e => !e.targeted);
       if (alive.length === 0) return null;
@@ -649,8 +682,9 @@
         return;
       }
 
-      if (target.id === activeTargetId) return;
+      if (target.id === activeTargetId || target.id === lockedTargetId) return;
       activeTargetId = target.id;
+      lastHintText = '';
 
       const choices = generateChoices(target.num, targetSum);
       promptEl.innerHTML = `
@@ -667,15 +701,19 @@
     }
 
     function handleAnswer(chosenVal, btnEl) {
-      if (!isRunning) return;
+      if (!isRunning || isPaused) return;
       const target = enemies.find(e => e.id === activeTargetId && !e.targeted);
       if (!target) return;
 
+      attempts++;
       const expected = targetSum - target.num;
 
       if (chosenVal === expected) {
-        btnEl.classList.add('hit-flash');
         target.targeted = true;
+        lockedTargetId = target.id;
+
+        document.querySelectorAll('#answersGrid .answer-btn').forEach(b => (b.disabled = true));
+        btnEl.classList.add('hit-flash');
 
         const pos = getPointAtDistance(target.dist);
         turretAngle = Math.atan2(pos.y - TOWER_POS.y, pos.x - TOWER_POS.x);
@@ -688,32 +726,47 @@
         });
 
         playCannonSound();
-        refreshTargetAndButtons();
+
+        setTimeout(() => {
+          lockedTargetId = null;
+          refreshTargetAndButtons();
+        }, 260);
       } else {
         btnEl.classList.remove('wrong-shake');
         void btnEl.offsetWidth;
         btnEl.classList.add('wrong-shake');
         target.dist += 14;
+        lastHintText = chosenVal < expected ? 'Prøv en større ven!' : 'Prøv en mindre ven!';
+
+        const promptEl = document.getElementById('targetPrompt');
+        const existingHint = promptEl.querySelector('.prompt-hint');
+        if (existingHint) {
+          existingHint.textContent = lastHintText;
+        } else {
+          const span = document.createElement('span');
+          span.className = 'prompt-hint';
+          span.textContent = lastHintText;
+          promptEl.appendChild(span);
+        }
         playWrongSound();
       }
     }
 
     window.addEventListener('keydown', e => {
-      if (!isRunning) return;
+      if (e.key.toLowerCase() === 'p') {
+        togglePause();
+        return;
+      }
+      if (!isRunning || isPaused) return;
       const idx = ['1', '2', '3', '4'].indexOf(e.key);
       if (idx !== -1) {
         const btns = document.querySelectorAll('#answersGrid .answer-btn');
-        if (btns[idx] && !btns[idx].disabled) {
-          btns[idx].click();
-        }
+        if (btns[idx] && !btns[idx].disabled) btns[idx].click();
       }
     });
 
-    // =========================================================================
-    // SPIL-LOOP (OPDATERING & TEGNING)
-    // =========================================================================
     function gameLoop(now) {
-      if (!isRunning) return;
+      if (!isRunning || isPaused) return;
       const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
       lastFrameTime = now;
 
@@ -724,7 +777,6 @@
     }
 
     function update(dt) {
-      // Spawn nye fjender i bølgen – og sikre at der altid er fri plads ved indgangen
       if (spawnedInWave < enemiesPerWave) {
         spawnTimer -= dt;
         const lastEnemy = enemies[enemies.length - 1];
@@ -735,7 +787,6 @@
           spawnTimer = getNextSpawnInterval();
         }
       } else if (enemies.length === 0 && projectiles.length === 0) {
-        // Bølge klaret!
         wave++;
         spawnedInWave = 0;
         enemiesPerWave = 6 + Math.min(8, wave);
@@ -751,7 +802,6 @@
         playWaveSound();
       }
 
-      // Opdater fjender – alle aktive fjender følger med den stigende hastighed
       const liveSpeed = getCurrentEnemySpeed();
       for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
@@ -781,7 +831,6 @@
       }
       refreshTargetAndButtons();
 
-      // Opdater kanonkugler
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const p = projectiles[i];
         const target = enemies.find(e => e.id === p.targetId);
@@ -811,6 +860,7 @@
           projectiles.splice(i, 1);
 
           score++;
+          saveBestScore(targetSum, score);
           updateHud();
           playBoomSound();
         } else {
@@ -819,7 +869,6 @@
         }
       }
 
-      // Opdater partikler
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
         pt.x += pt.vx * dt;
@@ -828,7 +877,6 @@
         if (pt.life <= 0) particles.splice(i, 1);
       }
 
-      // Opdater svævende regnestykke-tekst
       for (let i = floatingTexts.length - 1; i >= 0; i--) {
         const ft = floatingTexts[i];
         ft.y -= 32 * dt;
@@ -856,12 +904,19 @@
 
     function endGame() {
       isRunning = false;
+      isPaused = false;
+      document.getElementById('pauseBtn').textContent = '⏸️';
       cancelAnimationFrame(animId);
+      saveBestScore(targetSum, score);
+
+      const acc = attempts === 0 ? 100 : Math.round((score / attempts) * 100);
       const ov = document.getElementById('boardOverlay');
       document.getElementById('overlayTitle').textContent = 'Slottet blev indtaget!';
       document.getElementById('overlayDesc').textContent =
-        `Flot kæmpet! Du ramte ${score} fjender med ${targetSum}-venner og nåede til bølge ${wave}.`;
-      document.getElementById('overlayBtn').textContent = '🔄 Spil igen';
+        `Flot kæmpet! Du ramte ${score} fjender (${acc}% træf) med ${targetSum}-venner og nåede til bølge ${wave}. Rekord: ${getBestScore(targetSum)}.`;
+      const btn = document.getElementById('overlayBtn');
+      btn.textContent = '🔄 Spil igen';
+      btn.onclick = startGame;
       ov.style.display = 'flex';
     }
 
@@ -870,12 +925,10 @@
       document.getElementById('waveDisplay').textContent = wave;
       document.getElementById('speedDisplay').textContent = `${pct}%`;
       document.getElementById('scoreDisplay').textContent = score;
+      document.getElementById('bestDisplay').textContent = getBestScore(targetSum);
       document.getElementById('livesDisplay').textContent = lives > 0 ? '❤️'.repeat(lives) : '💔';
     }
 
-    // =========================================================================
-    // TEGN LANDSKAB, STI, SLOT, KANON & FJENDER
-    // =========================================================================
     function draw() {
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -1066,9 +1119,6 @@
       ctx.fillText('🏰', x + 10, y);
     }
 
-    // =========================================================================
-    // LYDEFFEKTER & TEMA
-    // =========================================================================
     let sharedCtx = null;
     function getCtx() {
       if (!sharedCtx) {
@@ -1170,10 +1220,10 @@
         document.documentElement.setAttribute('data-theme', 'dark');
         document.getElementById('themeBtn').textContent = '☀️';
       }
+      updateHud();
       draw();
     })();
   </script>
   <script src="../sky-theme.js"></script>
 </body>
 </html>
-```[cite: 8]
