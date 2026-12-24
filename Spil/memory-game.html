@@ -383,11 +383,14 @@
       min-height: 0;
     }
 
-    .animal-svg {
+    .animal-img {
       width: 82%;
       height: 82%;
       max-width: 96px;
       max-height: 96px;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.22));
     }
 
     .word-label {
@@ -543,186 +546,18 @@
 
   <script>
     const ANIMALS = [
-      {
-        id: 'dog', word: 'dog',
-        svg: `<svg class="animal-svg" viewBox="0 0 120 120">
-          <ellipse cx="28" cy="56" rx="13" ry="26" transform="rotate(18 28 56)" fill="#92400e" stroke="#1e293b" stroke-width="3"/>
-          <ellipse cx="92" cy="56" rx="13" ry="26" transform="rotate(-18 92 56)" fill="#92400e" stroke="#1e293b" stroke-width="3"/>
-          <circle cx="60" cy="62" r="36" fill="#d97706" stroke="#1e293b" stroke-width="3"/>
-          <ellipse cx="60" cy="74" rx="20" ry="15" fill="#fef3c7" stroke="#1e293b" stroke-width="2.5"/>
-          <circle cx="47" cy="54" r="5" fill="#0f172a"/><circle cx="49" cy="52" r="1.8" fill="#fff"/>
-          <circle cx="73" cy="54" r="5" fill="#0f172a"/><circle cx="75" cy="52" r="1.8" fill="#fff"/>
-          <ellipse cx="60" cy="68" rx="7" ry="5" fill="#1e293b"/>
-          <path d="M52 77 Q60 85 68 77" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
-          <path d="M56 80 Q60 91 64 80 Z" fill="#f43f5e"/>
-        </svg>`
-      },
-      {
-        id: 'cat', word: 'cat',
-        svg: `<svg class="animal-svg" viewBox="0 0 120 120">
-          <polygon points="26,52 24,18 52,38" fill="#fb923c" stroke="#1e293b" stroke-width="3"/>
-          <polygon points="94,52 96,18 68,38" fill="#fb923c" stroke="#1e293b" stroke-width="3"/>
-          <polygon points="30,46 29,26 46,39" fill="#fbcfe8"/>
-          <polygon points="90,46 91,26 74,39" fill="#fbcfe8"/>
-          <circle cx="60" cy="66" r="35" fill="#fdba74" stroke="#1e293b" stroke-width="3"/>
-          <circle cx="47" cy="59" r="5" fill="#0f172a"/><circle cx="49" cy="57" r="1.8" fill="#fff"/>
-          <circle cx="73" cy="59" r="5" fill="#0f172a"/><circle cx="75" cy="57" r="1.8" fill="#fff"/>
-          <polygon points="55,69 65,69 60,75" fill="#f472b6" stroke="#1e293b" stroke-width="2"/>
-          <path d="M50 79 Q55 84 60 76 Q65 84 70 79" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
-          <line x1="18" y1="68" x2="40" y2="71" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
-          <line x1="18" y1="77" x2="40" y2="76" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
-          <line x1="102" y1="68" x2="80" y2="71" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
-          <line x1="102" y1="77" x2="80" y2="76" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>`
-      },
-      {
-        id: 'horse', word: 'horse',
-        svg: `<svg class="animal-svg" viewBox="0 0 120 120">
-          <polygon points="36,42 32,14 50,32" fill="#92400e" stroke="#1e293b" stroke-width="3"/>
-          <polygon points="84,42 88,14 70,32" fill="#92400e" stroke="#1e293b" stroke-width="3"/>
-          <path d="M52 24 Q60 12 68 24 L65 38 L55 38 Z" fill="#451a03"/>
-          <rect x="36" y="32" width="48" height="68" rx="24" fill="#b45309" stroke="#1e293b" stroke-width="3"/>
-          <ellipse cx="60" cy="82" rx="22" ry="18" fill="#fde68a" stroke="#1e293b" stroke-width="2.5"/>
-          <circle cx="47" cy="52" r="4.8" fill="#0f172a"/><circle cx="48.5" cy="50.5" r="1.6" fill="#fff"/>
-          <circle cx="73" cy="52" r="4.8" fill="#0f172a"/><circle cx="74.5" cy="50.5" r="1.6" fill="#fff"/>
-          <circle cx="52" cy="79" r="3" fill="#451a03"/>
-          <circle cx="68" cy="79" r="3" fill="#451a03"/>
-          <path d="M51 90 Q60 96 69 90" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>`
-      },
-      {
-        id: 'stick-insect', word: 'stick insect',
-        svg: `<svg class="animal-svg" viewBox="0 0 120 120">
-          <line x1="60" y1="22" x2="46" y2="8" stroke="#365314" stroke-width="2.5" stroke-linecap="round"/>
-          <line x1="60" y1="22" x2="74" y2="8" stroke="#365314" stroke-width="2.5" stroke-linecap="round"/>
-          <polyline points="56,42 26,32 16,46" fill="none" stroke="#4d7c0f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <polyline points="64,42 94,32 104,46" fill="none" stroke="#4d7c0f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <polyline points="56,64 22,64 14,82" fill="none" stroke="#4d7c0f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <polyline points="64,64 98,64 106,82" fill="none" stroke="#4d7c0f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <polyline points="56,86 28,96 20,112" fill="none" stroke="#4d7c0f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <polyline points="64,86 92,96 100,112" fill="none" stroke="#4d7c0f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <rect x="53" y="20" width="14" height="86" rx="7" fill="#84cc16" stroke="#1e293b" stroke-width="3"/>
-          <line x1="54" y1="48" x2="66" y2="48" stroke="#365314" stroke-width="2"/>
-          <line x1="54" y1="72" x2="66" y2="72" stroke="#365314" stroke-width="2"/>
-          <circle cx="56" cy="27" r="2.5" fill="#0f172a"/>
-          <circle cx="64" cy="27" r="2.5" fill="#0f172a"/>
-        </svg>`
-      },
-      {
-        id: 'guinea-pig', word: 'guinea pig',
-        svg: `<svg class="animal-svg" viewBox="0 0 120 120">
-          <ellipse cx="28" cy="52" rx="10" ry="7" transform="rotate(-25 28 52)" fill="#92400e" stroke="#1e293b" stroke-width="2.5"/>
-          <ellipse cx="92" cy="52" rx="10" ry="7" transform="rotate(25 92 52)" fill="#92400e" stroke="#1e293b" stroke-width="2.5"/>
-          <ellipse cx="60" cy="68" rx="42" ry="33" fill="#f59e0b" stroke="#1e293b" stroke-width="3"/>
-          <path d="M46 37 Q60 66 44 98 Q60 102 76 98 Q60 66 74 37 Z" fill="#ffffff"/>
-          <ellipse cx="60" cy="68" rx="42" ry="33" fill="none" stroke="#1e293b" stroke-width="3"/>
-          <circle cx="43" cy="60" r="4.8" fill="#0f172a"/><circle cx="44.5" cy="58.5" r="1.6" fill="#fff"/>
-          <circle cx="77" cy="60" r="4.8" fill="#0f172a"/><circle cx="78.5" cy="58.5" r="1.6" fill="#fff"/>
-          <ellipse cx="60" cy="71" rx="5" ry="3.5" fill="#f472b6"/>
-          <path d="M54 78 Q60 83 66 78" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>`
-      },
-      {
-        id: 'spider', word: 'spider',
-        svg: `<svg class="animal-svg" viewBox="0 0 120 120">
-          <polyline points="42,56 18,34 10,54" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-          <polyline points="78,56 102,34 110,54" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-          <polyline points="40,66 12,56 8,78" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-          <polyline points="80,66 108,56 112,78" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-          <polyline points="42,76 14,80 14,102" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-          <polyline points="78,76 106,80 106,102" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-          <polyline points="46,84 26,98 28,114" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-          <polyline points="74,84 94,98 92,114" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="60" cy="68" r="26" fill="#334155" stroke="#0f172a" stroke-width="3"/>
-          <circle cx="51" cy="64" r="5.5" fill="#ffffff"/><circle cx="52" cy="64" r="2.8" fill="#0f172a"/>
-          <circle cx="69" cy="64" r="5.5" fill="#ffffff"/><circle cx="68" cy="64" r="2.8" fill="#0f172a"/>
-          <path d="M53 76 Q60 82 67 76" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>`
-      },
-      {
-        id: 'rabbit', word: 'rabbit',
-        svg: `<svg class="animal-svg" viewBox="0 0 120 120">
-          <ellipse cx="45" cy="32" rx="9" ry="26" transform="rotate(-8 45 32)" fill="#e2e8f0" stroke="#1e293b" stroke-width="3"/>
-          <ellipse cx="75" cy="32" rx="9" ry="26" transform="rotate(8 75 32)" fill="#e2e8f0" stroke="#1e293b" stroke-width="3"/>
-          <ellipse cx="45" cy="33" rx="4.5" ry="18" transform="rotate(-8 45 33)" fill="#fbcfe8"/>
-          <ellipse cx="75" cy="33" rx="4.5" ry="18" transform="rotate(8 75 33)" fill="#fbcfe8"/>
-          <circle cx="60" cy="74" r="32" fill="#f1f5f9" stroke="#1e293b" stroke-width="3"/>
-          <circle cx="48" cy="68" r="4.8" fill="#0f172a"/><circle cx="49.5" cy="66.5" r="1.6" fill="#fff"/>
-          <circle cx="72" cy="68" r="4.8" fill="#0f172a"/><circle cx="73.5" cy="66.5" r="1.6" fill="#fff"/>
-          <ellipse cx="60" cy="78" rx="5.5" ry="4" fill="#f472b6"/>
-          <rect x="55" y="84" width="4.5" height="6" rx="1" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
-          <rect x="60.5" y="84" width="4.5" height="6" rx="1" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
-        </svg>`
-      },
-      {
-        id: 'fish', word: 'fish',
-        svg: `<svg class="animal-svg" viewBox="0 0 120 120">
-          <polygon points="84,60 112,36 112,84" fill="#f97316" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M44 34 Q58 16 70 36" fill="#fb923c" stroke="#1e293b" stroke-width="3"/>
-          <ellipse cx="52" cy="60" rx="38" ry="26" fill="#38bdf8" stroke="#1e293b" stroke-width="3"/>
-          <path d="M52 35 Q62 60 52 85" fill="none" stroke="#0284c7" stroke-width="3"/>
-          <circle cx="32" cy="54" r="5.5" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
-          <circle cx="31" cy="54" r="2.8" fill="#0f172a"/>
-          <path d="M18 65 Q25 71 32 66" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
-          <circle cx="14" cy="36" r="4" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
-          <circle cx="22" cy="24" r="3" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
-        </svg>`
-      },
-      {
-        id: 'parrot', word: 'parrot',
-        svg: `<svg class="animal-svg" viewBox="0 0 120 120">
-          <path d="M52 24 Q60 10 68 24" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
-          <ellipse cx="60" cy="66" rx="28" ry="38" fill="#ef4444" stroke="#1e293b" stroke-width="3"/>
-          <path d="M33 62 Q22 78 36 92" fill="#22c55e" stroke="#1e293b" stroke-width="3"/>
-          <path d="M87 62 Q98 78 84 92" fill="#3b82f6" stroke="#1e293b" stroke-width="3"/>
-          <circle cx="48" cy="46" r="7.5" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
-          <circle cx="49" cy="46" r="3.5" fill="#0f172a"/>
-          <circle cx="72" cy="46" r="7.5" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
-          <circle cx="71" cy="46" r="3.5" fill="#0f172a"/>
-          <path d="M51 54 Q60 50 69 54 Q67 70 60 72 Q53 70 51 54 Z" fill="#facc15" stroke="#1e293b" stroke-width="2.5"/>
-        </svg>`
-      },
-      {
-        id: 'turtle', word: 'turtle',
-        svg: `<svg class="animal-svg" viewBox="0 0 120 120">
-          <ellipse cx="34" cy="84" rx="9" ry="12" fill="#4ade80" stroke="#1e293b" stroke-width="3"/>
-          <ellipse cx="82" cy="84" rx="9" ry="12" fill="#4ade80" stroke="#1e293b" stroke-width="3"/>
-          <ellipse cx="96" cy="66" rx="14" ry="11" fill="#4ade80" stroke="#1e293b" stroke-width="3"/>
-          <circle cx="100" cy="63" r="2.8" fill="#0f172a"/>
-          <path d="M22 76 A36 34 0 0 1 92 76 Z" fill="#15803d" stroke="#1e293b" stroke-width="3"/>
-          <path d="M38 74 L48 54 L66 54 L76 74" fill="none" stroke="#86efac" stroke-width="2.5"/>
-          <rect x="18" y="74" width="78" height="8" rx="4" fill="#facc15" stroke="#1e293b" stroke-width="2.5"/>
-        </svg>`
-      },
-      {
-        id: 'bird', word: 'bird',
-        svg: `<svg class="animal-svg" viewBox="0 0 120 120">
-          <polygon points="22,68 8,56 14,76" fill="#0284c7" stroke="#1e293b" stroke-width="2.5"/>
-          <circle cx="62" cy="62" r="32" fill="#38bdf8" stroke="#1e293b" stroke-width="3"/>
-          <path d="M44 64 Q58 52 68 68 Q56 80 44 64 Z" fill="#0284c7" stroke="#1e293b" stroke-width="2.5"/>
-          <circle cx="74" cy="52" r="5" fill="#0f172a"/><circle cx="75.5" cy="50.5" r="1.8" fill="#fff"/>
-          <polygon points="91,56 108,62 91,68" fill="#facc15" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
-          <line x1="54" y1="93" x2="54" y2="106" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
-          <line x1="68" y1="93" x2="68" y2="106" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
-        </svg>`
-      },
-      {
-        id: 'hamster', word: 'hamster',
-        svg: `<svg class="animal-svg" viewBox="0 0 120 120">
-          <circle cx="34" cy="38" r="11" fill="#fb923c" stroke="#1e293b" stroke-width="3"/>
-          <circle cx="86" cy="38" r="11" fill="#fb923c" stroke="#1e293b" stroke-width="3"/>
-          <circle cx="34" cy="38" r="5.5" fill="#fbcfe8"/>
-          <circle cx="86" cy="38" r="5.5" fill="#fbcfe8"/>
-          <path d="M26 68 C26 42, 94 42, 94 68 C99 86, 86 98, 60 98 C34 98, 21 86, 26 68 Z" fill="#fdba74" stroke="#1e293b" stroke-width="3"/>
-          <ellipse cx="60" cy="80" rx="22" ry="15" fill="#ffffff"/>
-          <circle cx="36" cy="74" r="7" fill="#fda4af" opacity="0.75"/>
-          <circle cx="84" cy="74" r="7" fill="#fda4af" opacity="0.75"/>
-          <circle cx="46" cy="60" r="5" fill="#0f172a"/><circle cx="47.5" cy="58.5" r="1.8" fill="#fff"/>
-          <circle cx="74" cy="60" r="5" fill="#0f172a"/><circle cx="75.5" cy="58.5" r="1.8" fill="#fff"/>
-          <ellipse cx="60" cy="69" rx="4.5" ry="3.5" fill="#f472b6"/>
-          <path d="M53 76 Q60 82 67 76" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>`
-      }
+      { id: 'dog', word: 'dog', img: 'animal-billed/dog.webp' },
+      { id: 'cat', word: 'cat', img: 'animal-billed/cat.webp' },
+      { id: 'horse', word: 'horse', img: 'animal-billed/horse.webp' },
+      { id: 'stick-insect', word: 'stick insect', img: 'animal-billed/stick-insect.webp' },
+      { id: 'guinea-pig', word: 'guinea pig', img: 'animal-billed/guinea-pig.webp' },
+      { id: 'spider', word: 'spider', img: 'animal-billed/spider.webp' },
+      { id: 'rabbit', word: 'rabbit', img: 'animal-billed/rabbit.webp' },
+      { id: 'fish', word: 'fish', img: 'animal-billed/fish.webp' },
+      { id: 'parrot', word: 'parrot', img: 'animal-billed/parrot.webp' },
+      { id: 'turtle', word: 'turtle', img: 'animal-billed/turtle.webp' },
+      { id: 'bird', word: 'bird', img: 'animal-billed/bird.webp' },
+      { id: 'hamster', word: 'hamster', img: 'animal-billed/hamster.webp' }
     ];
 
     let pairCount = 12;
@@ -814,7 +649,7 @@
 
       const deck = [];
       selectedAnimals.forEach(animal => {
-        deck.push({ pairId: animal.id, type: 'image', word: animal.word, svg: animal.svg });
+        deck.push({ pairId: animal.id, type: 'image', word: animal.word, img: animal.img });
         deck.push({ pairId: animal.id, type: 'word', word: animal.word });
       });
 
@@ -835,7 +670,7 @@
         card.setAttribute('aria-label', cardData.type === 'image' ? `DYREKORT ${idx + 1}` : `ORDKORT ${idx + 1}`);
 
         const frontContent = cardData.type === 'image'
-          ? cardData.svg
+          ? `<img src="${cardData.img}" alt="${cardData.word}" class="animal-img" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'), {textContent:'🐾', style:'font-size:2.4rem'}))">`
           : `<div class="word-label">${cardData.word}</div><span class="word-sub-hint">WORD</span>`;
 
         card.innerHTML = `
@@ -1094,3 +929,4 @@
   <script src="../sky-theme.js"></script>
 </body>
 </html>
+```[cite: 9]
