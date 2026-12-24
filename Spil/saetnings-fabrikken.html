@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="da">
-  <link rel="stylesheet" href="../sky-theme.css">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sætnings-fabrikken – Spil og Lær</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #eef4fb;
@@ -56,11 +58,12 @@
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
+    h1, h2, h3, .game-title, .btn-primary, .btn-success, .btn-secondary, .level-name, .cheat-title, .placed-word-text, .word-chip {
+      font-family: 'Fredoka', ui-rounded, 'Segoe UI', system-ui, sans-serif;
+    }
+
     body {
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.08), transparent 35%),
-        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.08), transparent 35%);
+      background: transparent;
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -69,7 +72,6 @@
       overflow-x: hidden;
     }
 
-    /* Topbar */
     header {
       background-color: var(--surface);
       border-bottom: 2px solid var(--border);
@@ -115,7 +117,7 @@
 
     .game-title {
       font-size: 1.35rem;
-      font-weight: 900;
+      font-weight: 700;
       letter-spacing: 0.02em;
       display: flex;
       align-items: center;
@@ -156,7 +158,6 @@
       font-size: 1.15rem;
     }
 
-    /* Main Container */
     main {
       max-width: 1020px;
       width: 100%;
@@ -176,9 +177,6 @@
       overflow: hidden;
     }
 
-    /* =====================================================================
-       VELKOMSTSKÆRM
-       ===================================================================== */
     .welcome-screen {
       padding: 2rem 1.75rem;
       text-align: center;
@@ -200,7 +198,7 @@
 
     .welcome-screen h1 {
       font-size: 2.2rem;
-      font-weight: 900;
+      font-weight: 700;
       margin-bottom: 0.6rem;
     }
 
@@ -212,7 +210,6 @@
       line-height: 1.5;
     }
 
-    /* Snydeseddel-boks */
     .cheat-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -242,8 +239,8 @@
     }
 
     .cheat-title {
-      font-weight: 800;
-      font-size: 1.05rem;
+      font-weight: 700;
+      font-size: 1.08rem;
     }
 
     .symbol-pill {
@@ -274,7 +271,6 @@
       color: var(--text);
     }
 
-    /* Level-vælger */
     .level-section-title {
       font-weight: 800;
       font-size: 1.1rem;
@@ -318,7 +314,7 @@
 
     .level-name {
       font-size: 1.18rem;
-      font-weight: 800;
+      font-weight: 700;
     }
 
     .level-desc {
@@ -327,15 +323,18 @@
       line-height: 1.38;
     }
 
-    /* =====================================================================
-       SPIL-SKÆRM (ORD-FABRIKKEN)
-       ===================================================================== */
+    .level-record {
+      margin-top: 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
     .game-screen {
       display: none;
       flex-direction: column;
     }
 
-    /* Status & Progress bar */
     .hud-bar {
       background: var(--panel);
       border-bottom: 2px solid var(--border);
@@ -407,7 +406,6 @@
       transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    /* Fabrikshal & Skabelon-slots */
     .assembly-zone {
       padding: 1.6rem 1.4rem 1.4rem;
       display: flex;
@@ -451,6 +449,7 @@
       position: relative;
       transition: all 0.18s ease;
       text-align: center;
+      color: var(--text);
     }
 
     .slot-box:hover {
@@ -502,7 +501,7 @@
 
     .placed-word-text {
       font-size: 1.18rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text);
       line-height: 1.25;
     }
@@ -517,7 +516,16 @@
       opacity: 0.65;
     }
 
-    /* Grammatisk label & symbol under hvert slot */
+    .slot-key-hint {
+      position: absolute;
+      top: 6px;
+      left: 9px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      opacity: 0.55;
+    }
+
     .slot-label {
       display: flex;
       flex-direction: column;
@@ -543,7 +551,6 @@
       justify-content: center;
     }
 
-    /* Feedback-boks */
     .feedback-panel {
       display: none;
       width: 100%;
@@ -585,7 +592,6 @@
       line-height: 1.45;
     }
 
-    /* Handlingsknapper */
     .action-bar {
       display: flex;
       gap: 0.8rem;
@@ -601,7 +607,7 @@
       padding: 0.8rem 1.8rem;
       border-radius: 14px;
       font-size: 1.08rem;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
       transition: transform 0.12s, background-color 0.15s;
     }
@@ -625,7 +631,7 @@
       padding: 0.8rem 1.8rem;
       border-radius: 14px;
       font-size: 1.08rem;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -640,9 +646,6 @@
       cursor: pointer;
     }
 
-    /* =====================================================================
-       SAMLEBÅND / ORDBANK
-       ===================================================================== */
     .conveyor-section {
       background: var(--conveyor);
       border-top: 3px solid var(--border);
@@ -660,6 +663,8 @@
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
+      flex-wrap: wrap;
+      gap: 0.4rem;
     }
 
     .word-bank {
@@ -678,7 +683,7 @@
       border-radius: 14px;
       padding: 0.55rem 0.95rem;
       font-size: 1.08rem;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -687,9 +692,11 @@
       user-select: none;
     }
 
-    .word-chip:hover:not(.used) {
+    .word-chip:hover:not(.used),
+    .word-chip:focus-visible:not(.used) {
       transform: translateY(-3px);
       border-color: var(--primary);
+      outline: none;
     }
 
     .word-chip.used {
@@ -719,9 +726,6 @@
       border-color: var(--primary);
     }
 
-    /* =====================================================================
-       SLUTSKÆRM
-       ===================================================================== */
     .end-screen {
       display: none;
       padding: 2.25rem 1.75rem;
@@ -735,7 +739,7 @@
 
     .end-screen h2 {
       font-size: 2rem;
-      font-weight: 900;
+      font-weight: 700;
       margin-bottom: 0.4rem;
     }
 
@@ -766,7 +770,6 @@
       color: var(--text-muted);
     }
 
-    /* Modal til Snydeseddel undervejs */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -789,7 +792,6 @@
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
     }
 
-    /* Konfetti */
     .confetti-piece {
       position: fixed;
       width: 10px;
@@ -815,6 +817,7 @@
       .slot-box { min-height: 70px; }
     }
   </style>
+  <link rel="stylesheet" href="../sky-theme.css">
 </head>
 <body>
 
@@ -826,9 +829,9 @@
       </div>
 
       <div class="header-controls">
-        <button class="tool-btn" onclick="openCheatModal()">📘 Snydeseddel</button>
-        <button class="tool-btn icon-only" id="soundToggleBtn" onclick="toggleSound()" title="Slå lyd/oplæsning til eller fra">🔊</button>
-        <button class="tool-btn icon-only" id="themeToggleBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
+        <button type="button" class="tool-btn" onclick="openCheatModal()">📘 Snydeseddel</button>
+        <button type="button" class="tool-btn icon-only" id="soundToggleBtn" onclick="toggleSound()" title="Slå lyd/oplæsning til eller fra">🔊</button>
+        <button type="button" class="tool-btn icon-only" id="themeToggleBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
       </div>
     </div>
   </header>
@@ -836,9 +839,7 @@
   <main>
     <div class="card-shell">
 
-      <!-- =================================================================
-           1) VELKOMSTSKÆRM & SNYDESEDDEL
-           ================================================================= -->
+      <!-- 1) VELKOMSTSKÆRM & SNYDESEDDEL -->
       <section class="welcome-screen" id="welcomeScreen">
         <span class="factory-badge">Dansk Grammatik • 6. Klasse</span>
         <h1>Velkommen til Sætnings-fabrikken!</h1>
@@ -877,34 +878,35 @@
 
         <div class="level-section-title">Vælg dit fabriks-level for at starte:</div>
         <div class="level-grid">
-          <button class="level-btn" onclick="startGame(1)">
+          <button type="button" class="level-btn" onclick="startGame(1)">
             <span class="level-tag">Level 1 • Start</span>
             <span class="level-name">Korte sætninger</span>
             <span class="level-desc">Enkle grundled, udsagnsled og genstandsled med hurtigt tempo.</span>
+            <span class="level-record" id="record-lvl-1">Rekord: 0 pt • Streak: 0</span>
           </button>
 
-          <button class="level-btn" onclick="startGame(2)">
+          <button type="button" class="level-btn" onclick="startGame(2)">
             <span class="level-tag">Level 2 • Udvidet</span>
             <span class="level-name">Tillægsord & fælder</span>
             <span class="level-desc">Længere led med tillægsord og drilske løse ord på båndet.</span>
+            <span class="level-record" id="record-lvl-2">Rekord: 0 pt • Streak: 0</span>
           </button>
 
-          <button class="level-btn" onclick="startGame(3)">
+          <button type="button" class="level-btn" onclick="startGame(3)">
             <span class="level-tag">Level 3 • Mester</span>
             <span class="level-name">Sammensatte udsagnsled</span>
             <span class="level-desc">Udsagnsled med to verber (f.eks. "har slugt") og svære fælder.</span>
+            <span class="level-record" id="record-lvl-3">Rekord: 0 pt • Streak: 0</span>
           </button>
         </div>
       </section>
 
-      <!-- =================================================================
-           2) SELVE SPILLET
-           ================================================================= -->
+      <!-- 2) SELVE SPILLET -->
       <section class="game-screen" id="gameScreen">
         <div class="hud-bar">
           <div class="hud-top">
             <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
-              <button class="tool-btn" onclick="returnToMenu()">☰ Skift level</button>
+              <button type="button" class="tool-btn" onclick="returnToMenu()">☰ Skift level</button>
               <span class="level-indicator" id="hudLevelLabel">Level 1</span>
               <span class="level-indicator" id="hudProgressText">Sætning 1 / 10</span>
             </div>
@@ -921,15 +923,15 @@
 
         <div class="assembly-zone">
           <div class="instruction-banner" id="instructionText">
-            Klik på ord-brikkerne på samlebåndet for at placere dem i de rigtige led:
+            Klik på ord-brikkerne på samlebåndet for at placere dem i de rigtige led (eller tryk 1–3 for at vælge plads):
           </div>
 
-          <!-- De 3 grammatiske slots -->
           <div class="slots-container">
             <div class="slot-wrapper">
-              <div class="slot-box" id="slot-x" data-role="x" onclick="handleSlotClick('x')">
+              <button type="button" class="slot-box" id="slot-x" data-role="x" onclick="handleSlotClick('x')" aria-label="Grundled (x)">
+                <span class="slot-key-hint">1</span>
                 <span class="slot-placeholder">Klik for at vælge</span>
-              </div>
+              </button>
               <div class="slot-label">
                 <span class="role-symbol x-pill">x</span>
                 <span class="role-name">Grundled</span>
@@ -937,9 +939,10 @@
             </div>
 
             <div class="slot-wrapper">
-              <div class="slot-box" id="slot-o" data-role="o" onclick="handleSlotClick('o')">
+              <button type="button" class="slot-box" id="slot-o" data-role="o" onclick="handleSlotClick('o')" aria-label="Udsagnsled (o)">
+                <span class="slot-key-hint">2</span>
                 <span class="slot-placeholder">Klik for at vælge</span>
-              </div>
+              </button>
               <div class="slot-label">
                 <span class="role-symbol o-pill">o</span>
                 <span class="role-name">Udsagnsled</span>
@@ -947,9 +950,10 @@
             </div>
 
             <div class="slot-wrapper">
-              <div class="slot-box" id="slot-tri" data-role="tri" onclick="handleSlotClick('tri')">
+              <button type="button" class="slot-box" id="slot-tri" data-role="tri" onclick="handleSlotClick('tri')" aria-label="Genstandsled (trekant)">
+                <span class="slot-key-hint">3</span>
                 <span class="slot-placeholder">Klik for at vælge</span>
-              </div>
+              </button>
               <div class="slot-label">
                 <span class="role-symbol tri-pill">△</span>
                 <span class="role-name">Genstandsled</span>
@@ -957,24 +961,21 @@
             </div>
           </div>
 
-          <!-- Feedback-område -->
           <div class="feedback-panel" id="feedbackPanel">
             <div>
               <div class="feedback-title" id="feedbackTitle"></div>
               <div class="feedback-text" id="feedbackText"></div>
             </div>
-            <button class="tool-btn" id="readSentenceBtn" onclick="speakCurrentSentence()">🔊 Hør sætningen</button>
+            <button type="button" class="tool-btn" id="readSentenceBtn" onclick="speakCurrentSentence()">🔊 Hør sætningen</button>
           </div>
 
-          <!-- Knapper -->
           <div class="action-bar">
-            <button class="btn-secondary" id="clearBtn" onclick="clearSlots()">↺ Ryd slots</button>
-            <button class="btn-primary" id="checkBtn" onclick="checkSentence()" disabled>Tjek sætning ✓</button>
-            <button class="btn-success" id="nextBtn" onclick="nextSentence()" style="display:none;">Næste sætning ▶</button>
+            <button type="button" class="btn-secondary" id="clearBtn" onclick="clearSlots()">↺ Ryd slots</button>
+            <button type="button" class="btn-primary" id="checkBtn" onclick="checkSentence()" disabled>Tjek sætning ✓</button>
+            <button type="button" class="btn-success" id="nextBtn" onclick="nextSentence()" style="display:none;">Næste sætning ▶</button>
           </div>
         </div>
 
-        <!-- Samlebånd / Ordbank -->
         <div class="conveyor-section">
           <div class="conveyor-header">
             <span>🏭 Samlebånd (Ordbank – pas på fælderne!)</span>
@@ -984,9 +985,7 @@
         </div>
       </section>
 
-      <!-- =================================================================
-           3) SLUTSKÆRM
-           ================================================================= -->
+      <!-- 3) SLUTSKÆRM -->
       <section class="end-screen" id="endScreen">
         <div class="end-emoji" id="endEmoji">🏆</div>
         <h2 id="endTitle">Fabriks-skift gennemført!</h2>
@@ -1008,8 +1007,8 @@
         </div>
 
         <div class="action-bar">
-          <button class="btn-primary" onclick="startGame(currentLevel)">🔄 Spil samme level igen</button>
-          <button class="btn-secondary" onclick="returnToMenu()">Vælg et andet level</button>
+          <button type="button" class="btn-primary" onclick="startGame(currentLevel)">🔄 Spil samme level igen</button>
+          <button type="button" class="btn-secondary" onclick="returnToMenu()">Vælg et andet level</button>
         </div>
       </section>
 
@@ -1017,11 +1016,11 @@
   </main>
 
   <!-- Snydeseddel Pop-up -->
-  <div class="modal-backdrop" id="cheatModal" onclick="if(event.target===this) closeCheatModal()">
+  <div class="modal-backdrop" id="cheatModal" role="dialog" aria-modal="true" aria-labelledby="cheatModalTitle" onclick="if(event.target===this) closeCheatModal()">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-        <h2 style="font-size:1.4rem; font-weight:900;">📘 Snydeseddel: De 3 kerneled</h2>
-        <button class="tool-btn" onclick="closeCheatModal()">✕ Luk</button>
+        <h2 id="cheatModalTitle" style="font-size:1.4rem; font-weight:700;">📘 Snydeseddel: De 3 kerneled</h2>
+        <button type="button" class="tool-btn" onclick="closeCheatModal()">✕ Luk</button>
       </div>
       <div class="cheat-grid" style="margin-bottom:0;">
         <div class="cheat-box x-box">
@@ -1055,10 +1054,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // SÆTNINGSDATABASE (36 SÆTNINGER – 12 PR. LEVEL)
-    // Understøtter både nutid og datid i Level 1 og 2 uden falske fejl
-    // =========================================================================
     const SENTENCE_BANK = {
       1: [
         { x: "En sur agurk", o: ["spiste", "spiser"], tri: "min lektiebog", distractors: ["hurtigt", "lilla", "under"] },
@@ -1119,9 +1114,6 @@
       }
     };
 
-    // =========================================================================
-    // SPILTILSTAND
-    // =========================================================================
     let currentLevel = 1;
     let roundQueue = [];
     let currentIndex = 0;
@@ -1131,16 +1123,30 @@
     let firstTryCount = 0;
     let attemptedCurrent = false;
     let roundLocked = false;
-    let selectedSlot = null; // 'x', 'o', eller 'tri'
+    let selectedSlot = null;
     let placedChips = { x: null, o: null, tri: null };
     let currentChips = [];
     let soundEnabled = true;
     let availableVoices = [];
 
+    function renderRecords() {
+      [1, 2, 3].forEach(lvl => {
+        const bestScore = parseInt(localStorage.getItem(`sf_best_score_${lvl}`) || '0', 10);
+        const bestSt = parseInt(localStorage.getItem(`sf_best_streak_${lvl}`) || '0', 10);
+        const el = document.getElementById(`record-lvl-${lvl}`);
+        if (el) el.textContent = `Rekord: ${bestScore} pt • Streak: ${bestSt}`;
+      });
+    }
+
+    function saveRecords() {
+      const prevScore = parseInt(localStorage.getItem(`sf_best_score_${currentLevel}`) || '0', 10);
+      const prevStreak = parseInt(localStorage.getItem(`sf_best_streak_${currentLevel}`) || '0', 10);
+      if (score > prevScore) localStorage.setItem(`sf_best_score_${currentLevel}`, String(score));
+      if (bestStreak > prevStreak) localStorage.setItem(`sf_best_streak_${currentLevel}`, String(bestStreak));
+    }
+
     function loadVoices() {
-      if ('speechSynthesis' in window) {
-        availableVoices = window.speechSynthesis.getVoices();
-      }
+      if ('speechSynthesis' in window) availableVoices = window.speechSynthesis.getVoices();
     }
     if ('speechSynthesis' in window) {
       loadVoices();
@@ -1156,9 +1162,6 @@
       return copy;
     }
 
-    // =========================================================================
-    // START & NAVIGATION
-    // =========================================================================
     function startGame(level) {
       currentLevel = level;
       roundQueue = shuffle(SENTENCE_BANK[level]).slice(0, 10);
@@ -1185,6 +1188,7 @@
 
     function returnToMenu() {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      renderRecords();
       document.getElementById('gameScreen').style.display = 'none';
       document.getElementById('endScreen').style.display = 'none';
       document.getElementById('welcomeScreen').style.display = 'block';
@@ -1197,16 +1201,10 @@
       document.getElementById('hudStreak').textContent = streak;
 
       const streakChip = document.getElementById('streakChip');
-      if (streak >= 3) {
-        streakChip.classList.add('streak-hot');
-      } else {
-        streakChip.classList.remove('streak-hot');
-      }
+      if (streak >= 3) streakChip.classList.add('streak-hot');
+      else streakChip.classList.remove('streak-hot');
     }
 
-    // =========================================================================
-    // OPBYG RUNDE & INTERAKTION
-    // =========================================================================
     function loadRound() {
       attemptedCurrent = false;
       roundLocked = false;
@@ -1242,6 +1240,7 @@
     }
 
     function renderSlots() {
+      const keyMap = { x: '1', o: '2', tri: '3' };
       ['x', 'o', 'tri'].forEach(role => {
         const box = document.getElementById(`slot-${role}`);
         const chip = placedChips[role];
@@ -1254,11 +1253,15 @@
         if (chip) {
           box.classList.add('filled');
           box.innerHTML = `
+            <span class="slot-key-hint">${keyMap[role]}</span>
             <span class="remove-hint">✕</span>
             <span class="placed-word-text">${chip.text}</span>
           `;
         } else {
-          box.innerHTML = `<span class="slot-placeholder">${selectedSlot === role ? 'Vælg et ord nedenfor...' : 'Tom plads'}</span>`;
+          box.innerHTML = `
+            <span class="slot-key-hint">${keyMap[role]}</span>
+            <span class="slot-placeholder">${selectedSlot === role ? 'Vælg et ord nedenfor...' : 'Tom plads'}</span>
+          `;
         }
       });
 
@@ -1277,6 +1280,8 @@
       currentChips.forEach(chip => {
         const el = document.createElement('div');
         el.className = 'word-chip' + (usedIds.has(chip.id) ? ' used' : '');
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', usedIds.has(chip.id) ? '-1' : '0');
 
         const labelSpan = document.createElement('span');
         labelSpan.textContent = chip.text;
@@ -1294,6 +1299,12 @@
         el.appendChild(labelSpan);
         el.appendChild(ttsBtn);
         el.onclick = () => handleChipClick(chip);
+        el.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleChipClick(chip);
+          }
+        };
 
         bank.appendChild(el);
       });
@@ -1313,9 +1324,7 @@
       playClickSound(480);
 
       const panel = document.getElementById('feedbackPanel');
-      if (panel.classList.contains('error')) {
-        panel.style.display = 'none';
-      }
+      if (panel.classList.contains('error')) panel.style.display = 'none';
 
       renderSlots();
       renderWordBank();
@@ -1329,9 +1338,7 @@
         selectedSlot = role;
         playClickSound(320);
         const panel = document.getElementById('feedbackPanel');
-        if (panel.classList.contains('error')) {
-          panel.style.display = 'none';
-        }
+        if (panel.classList.contains('error')) panel.style.display = 'none';
         renderSlots();
         renderWordBank();
       } else {
@@ -1349,9 +1356,6 @@
       renderWordBank();
     }
 
-    // =========================================================================
-    // TJEK SÆTNING & PÆDAGOGISK FEEDBACK
-    // =========================================================================
     function checkSentence() {
       if (roundLocked) return;
       const item = roundQueue[currentIndex];
@@ -1399,9 +1403,7 @@
         document.getElementById('nextBtn').style.display = 'inline-block';
 
         playSuccessFanfare();
-        if (streak === 3 || streak === 5 || streak === 10) {
-          launchConfetti();
-        }
+        if (streak === 3 || streak === 5 || streak === 10) launchConfetti();
         speakDanish(fullSentence);
       } else {
         attemptedCurrent = true;
@@ -1411,30 +1413,32 @@
 
         const wrongRoles = ['x', 'o', 'tri'].filter(r => !slotResults[r]);
         const firstWrong = wrongRoles[0];
-        const hasDistractor = wrongRoles.some(r => placedChips[r].role === 'distractor');
+        const distractorRoles = wrongRoles.filter(r => placedChips[r].role === 'distractor');
 
         panel.className = 'feedback-panel error';
         panel.style.display = 'block';
         readBtn.style.display = 'none';
 
         titleEl.textContent = `Hov! ${wrongRoles.length === 1 ? 'Ét led driller' : `${wrongRoles.length} led driller`} – prøv igen:`;
-        textEl.textContent = hasDistractor
-          ? `Du har fået fat i en grammatisk fælde fra samlebåndet! ${ROLE_META[firstWrong].tip}`
-          : ROLE_META[firstWrong].tip;
+        if (distractorRoles.length > 0) {
+          const trappedWords = distractorRoles.map(r => `"${placedChips[r].text}"`).join(' og ');
+          textEl.textContent = `Pas på – ${trappedWords} er en grammatisk fælde fra samlebåndet! ${ROLE_META[firstWrong].tip}`;
+        } else {
+          textEl.textContent = ROLE_META[firstWrong].tip;
+        }
       }
     }
 
     function nextSentence() {
       currentIndex++;
-      if (currentIndex >= 10) {
-        showEndScreen();
-      } else {
-        loadRound();
-      }
+      if (currentIndex >= 10) showEndScreen();
+      else loadRound();
     }
 
     function showEndScreen() {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      saveRecords();
+
       document.getElementById('gameScreen').style.display = 'none';
       document.getElementById('endScreen').style.display = 'block';
 
@@ -1459,14 +1463,10 @@
       }
     }
 
-    // =========================================================================
-    // ROBUST OPLÆSNING (TEXT-TO-SPEECH) & LYDEFFEKTER
-    // =========================================================================
     let activeUtterance = null;
     function speakDanish(text) {
       if (!soundEnabled || !('speechSynthesis' in window)) return;
       const synth = window.speechSynthesis;
-
       if (synth.paused) synth.resume();
       synth.cancel();
 
@@ -1482,7 +1482,6 @@
 
         activeUtterance.onend = () => { activeUtterance = null; };
         activeUtterance.onerror = () => { synth.cancel(); activeUtterance = null; };
-
         synth.speak(activeUtterance);
       }, 45);
     }
@@ -1551,9 +1550,6 @@
       } catch (e) {}
     }
 
-    // =========================================================================
-    // KONFETTI, MODAL & TEMA
-    // =========================================================================
     function launchConfetti() {
       const colors = ['#2563eb', '#10b981', '#f59e0b', '#e11d48', '#8b5cf6'];
       for (let i = 0; i < 45; i++) {
@@ -1576,35 +1572,45 @@
       document.getElementById('cheatModal').style.display = 'none';
     }
 
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeCheatModal();
+        return;
+      }
+      if (document.getElementById('gameScreen').style.display === 'flex') {
+        if (e.key === '1') handleSlotClick('x');
+        else if (e.key === '2') handleSlotClick('o');
+        else if (e.key === '3') handleSlotClick('tri');
+      }
+    });
+
     function toggleSound() {
       soundEnabled = !soundEnabled;
       document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
-      if (!soundEnabled && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
+      if (!soundEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function applyTheme(isDark) {
+      const html = document.documentElement;
+      const btn = document.getElementById('themeToggleBtn');
+      if (isDark) {
+        html.setAttribute('data-theme', 'dark');
+        btn.textContent = '☀️';
+      } else {
+        html.removeAttribute('data-theme');
+        btn.textContent = '🌙';
       }
     }
 
     function toggleTheme() {
-      const html = document.documentElement;
-      const btn = document.getElementById('themeToggleBtn');
-      const isDark = html.getAttribute('data-theme') === 'dark';
-
-      if (isDark) {
-        html.removeAttribute('data-theme');
-        btn.textContent = '🌙';
-        localStorage.setItem('theme', 'light');
-      } else {
-        html.setAttribute('data-theme', 'dark');
-        btn.textContent = '☀️';
-        localStorage.setItem('theme', 'dark');
-      }
+      const isDark = document.documentElement.getAttribute('data-theme') !== 'dark';
+      applyTheme(isDark);
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
     }
 
-    (function initTheme() {
-      if (localStorage.getItem('theme') === 'dark') {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        document.getElementById('themeToggleBtn').textContent = '☀️';
-      }
+    (function init() {
+      if (localStorage.getItem('theme') === 'dark') applyTheme(true);
+      renderRecords();
     })();
   </script>
   <script src="../sky-theme.js"></script>
