@@ -1,21 +1,15 @@
 <!DOCTYPE html>
 <html lang="da">
-  <link rel="stylesheet" href="../sky-theme.css">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Ordklasse Basket – Træn danske ordklasser</title>
-  <!-- Google Fonts: Fredoka til sporty overskrifter & Inter til skarp læsbarhed -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Tailwind CSS til responsivt layout -->
   <script src="https://cdn.tailwindcss.com"></script>
 
   <style>
-    /* ==========================================================================
-       DESIGN TOKENS & TEMA-VARIABLER (DAG / NAT ARENA)
-       ========================================================================== */
     :root {
       --bg-sky-top: #38bdf8;
       --bg-sky-mid: #7dd3fc;
@@ -36,7 +30,8 @@
       --sun-opacity: 1;
     }
 
-    body.dark-theme {
+    body.dark-theme,
+    [data-theme="dark"] body {
       --bg-sky-top: #090d16;
       --bg-sky-mid: #111827;
       --bg-sky-bot: #1e1b4b;
@@ -76,9 +71,6 @@
       font-family: 'Fredoka', sans-serif;
     }
 
-    /* ==========================================================================
-       BAGGRUNDSDETALJER (STJERNER, SOL/MÅNE, BANE-STREGER)
-       ========================================================================== */
     .arena-bg {
       position: fixed;
       inset: 0;
@@ -138,9 +130,6 @@
       border-bottom: none;
     }
 
-    /* ==========================================================================
-       GLAS-PANELER & KNAPPER
-       ========================================================================== */
     .glass-panel {
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
@@ -160,9 +149,6 @@
       transform: translateY(1px) scale(0.97);
     }
 
-    /* ==========================================================================
-       BASKETBALLKURVE (7 STK)
-       ========================================================================== */
     .hoop-card {
       position: relative;
       display: flex;
@@ -199,7 +185,6 @@
       box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
     }
 
-    /* Den klassiske firkant bag kurven */
     .backboard-inner-box {
       position: absolute;
       bottom: 4px;
@@ -247,7 +232,6 @@
       background: #f97316;
     }
 
-    /* Kurvens orange ring + SVG net */
     .rim-assembly {
       position: relative;
       width: 68px;
@@ -277,7 +261,6 @@
       z-index: 4;
     }
 
-    /* Swish & Rim-bounce animationer */
     @keyframes netSwish {
       0% { transform: scaleY(1) scaleX(1); }
       30% { transform: scaleY(1.26) scaleX(0.84); }
@@ -294,17 +277,9 @@
       80% { transform: translateX(3px); }
     }
 
-    .swish-anim .net-svg {
-      animation: netSwish 0.55s ease-out;
-    }
+    .swish-anim .net-svg { animation: netSwish 0.55s ease-out; }
+    .miss-anim .rim-assembly { animation: rimShake 0.4s ease-in-out; }
 
-    .miss-anim .rim-assembly {
-      animation: rimShake 0.4s ease-in-out;
-    }
-
-    /* ==========================================================================
-       BASKETBALLEN & ORD-SKILT
-       ========================================================================== */
     .ball-dock {
       position: relative;
       display: flex;
@@ -332,11 +307,8 @@
       transition: transform 0.15s ease;
     }
 
-    .basketball:active {
-      cursor: grabbing;
-    }
+    .basketball:active { cursor: grabbing; }
 
-    /* Basketballens sorte linjer */
     .basketball::before {
       content: '';
       position: absolute;
@@ -361,7 +333,6 @@
     .basketball-curve-l { left: 10px; border-left: none; }
     .basketball-curve-r { right: 10px; border-right: none; }
 
-    /* Ord-badge midt på bolden for maksimal læsbarhed */
     .word-pill {
       position: relative;
       z-index: 5;
@@ -380,7 +351,6 @@
       line-height: 1.15;
     }
 
-    /* Flyvende klon af bolden under kast */
     .flying-ball {
       position: fixed;
       width: 120px;
@@ -397,7 +367,6 @@
       transform: translate(-50%, -50%);
     }
 
-    /* Flyvende point-tekst (+10, SWISH!) */
     @keyframes floatUpFade {
       0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
       40% { opacity: 1; transform: translate(-50%, -26px) scale(1.1); }
@@ -415,7 +384,6 @@
       animation: floatUpFade 0.95s ease-out forwards;
     }
 
-    /* Sigte-linje (SVG overlay ved træk med mus/touch) */
     #aim-svg {
       position: fixed;
       inset: 0;
@@ -425,10 +393,10 @@
       z-index: 30;
     }
   </style>
+  <link rel="stylesheet" href="../sky-theme.css">
 </head>
 <body>
 
-  <!-- Baggrunds-elementer (stjerner, sol, banestreger) -->
   <div class="arena-bg">
     <div class="stars-layer"></div>
     <div class="sun-orb"></div>
@@ -436,21 +404,18 @@
     <div class="court-key"></div>
   </div>
 
-  <!-- Sigte-linje ved træk -->
   <svg id="aim-svg" class="hidden">
     <line id="aim-line" x1="0" y1="0" x2="0" y2="0" stroke="#f97316" stroke-width="5" stroke-dasharray="10,8" stroke-linecap="round" />
     <circle id="aim-dot" cx="0" cy="0" r="8" fill="#f97316" />
   </svg>
 
-  <!-- Hovedcontainer -->
   <div class="relative z-10 max-w-6xl mx-auto px-3 sm:px-5 py-3 min-h-screen flex flex-col justify-between">
 
-    <!-- ======================================================================
-         TOP-BAR: TITEL, SCOREBOARD & KONTROLLER
-         ====================================================================== -->
     <header class="glass-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <!-- Logo & Titel -->
       <div class="flex items-center gap-2.5">
+        <a href="../index.html" class="btn-sport px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/80 dark:bg-slate-800 border border-[var(--panel-border)]">
+          ← Tilbage
+        </a>
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center text-white font-sport text-xl shadow">
           🏀
         </div>
@@ -460,7 +425,6 @@
         </div>
       </div>
 
-      <!-- Scoreboard -->
       <div class="flex items-center gap-2 sm:gap-4 bg-slate-900/5 dark:bg-white/5 px-3 py-1.5 rounded-xl border border-[var(--panel-border)]">
         <div class="text-center">
           <div class="text-[10px] uppercase tracking-wider font-bold text-[var(--text-muted)]">Point</div>
@@ -485,57 +449,41 @@
         </div>
       </div>
 
-      <!-- Handlingsknapper -->
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <!-- Spiltilstand -->
-        <button id="mode-btn" class="btn-sport px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm" title="Skift mellem Fri træning og 90 sekunders tidsudfordring">
+        <button type="button" id="mode-btn" class="btn-sport px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm" title="Skift mellem Fri træning og 90 sekunders tidsudfordring">
           ⏱️ 90 sek.
         </button>
 
-        <!-- Samlet Ordklasse-guide -->
-        <button id="guide-btn" class="btn-sport px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-600 text-white shadow-sm flex items-center gap-1">
+        <button type="button" id="guide-btn" class="btn-sport px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-600 text-white shadow-sm flex items-center gap-1">
           <span>📖</span> <span class="hidden md:inline">Ordklasse-guide</span><span class="md:hidden">Hjælp</span>
         </button>
 
-        <!-- Lyd til/fra -->
-        <button id="sound-btn" class="btn-sport p-2 rounded-xl glass-panel text-base" title="Slå lydeffekter til/fra" aria-label="Lyd til eller fra">
+        <button type="button" id="sound-btn" class="btn-sport p-2 rounded-xl glass-panel text-base" title="Slå lydeffekter og oplæsning til/fra" aria-label="Lyd til eller fra">
           🔊
         </button>
 
-        <!-- Dag / Nat tema -->
-        <button id="theme-btn" class="btn-sport p-2 rounded-xl glass-panel text-base" title="Skift mellem Dag- og Nat-arena" aria-label="Skift tema">
+        <button type="button" id="theme-btn" class="btn-sport p-2 rounded-xl glass-panel text-base" title="Skift mellem Dag- og Nat-arena" aria-label="Skift tema">
           🌙
         </button>
       </div>
     </header>
 
-    <!-- ======================================================================
-         KURVE-RÆKKE (DE 7 ORDKLASSER)
-         ====================================================================== -->
     <main class="my-auto py-3 flex flex-col justify-between gap-6">
-      <div id="hoops-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3 pt-2">
-        <!-- Genereres dynamisk af JavaScript for alle 7 ordklasser -->
-      </div>
+      <div id="hoops-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3 pt-2"></div>
 
-      <!-- Feedback-banner mellem skud -->
       <div class="min-h-[54px] flex items-center justify-center px-2">
         <div id="feedback-box" class="glass-panel rounded-2xl px-4 py-2.5 text-center text-sm sm:text-base font-medium max-w-2xl w-full transition-all duration-200">
           Klik på den rigtige kurv – eller træk basketballen op mod kurven! 🏀
         </div>
       </div>
 
-      <!-- ====================================================================
-           BUND-SEKTION: BASKETBALLEN MED ORD & OPLÆSNING
-           ==================================================================== -->
       <div class="flex flex-col items-center justify-center pb-2">
         <div class="ball-dock">
-          <!-- Lille højttaler-knap til oplæsning af ordet -->
-          <button id="speak-btn" class="btn-sport mb-2 px-3 py-1 rounded-full glass-panel text-xs font-semibold flex items-center gap-1.5 text-[var(--text-main)]" title="Hør ordet læst højt">
+          <button type="button" id="speak-btn" class="btn-sport mb-2 px-3 py-1 rounded-full glass-panel text-xs font-semibold flex items-center gap-1.5 text-[var(--text-main)]" title="Hør ordet læst højt">
             <span>🔈</span> <span>Læs ord højt</span>
           </button>
 
-          <!-- Selve Basketballen -->
-          <div id="basketball" class="basketball" role="button" tabindex="0" aria-label="Basketball med ord">
+          <div id="basketball" class="basketball" role="button" tabindex="0" aria-label="Basketball med ord – tryk for oplæsning eller træk til kurv">
             <div class="basketball-curve-l"></div>
             <div class="basketball-curve-r"></div>
             <div id="current-word" class="word-pill">cykel</div>
@@ -549,13 +497,9 @@
     </main>
   </div>
 
-  <!-- ========================================================================
-       MODAL: ORDKLASSE-GUIDE / HINT-BOKS
-       ======================================================================== -->
-  <div id="hint-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
-    <div class="glass-panel rounded-3xl max-w-xl w-full p-5 sm:p-6 relative animate-[fadeIn_0.2s_ease-out]">
-      <!-- Luk-knap -->
-      <button id="close-hint-btn" class="btn-sport absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-white font-bold flex items-center justify-center">
+  <div id="hint-modal" role="dialog" aria-modal="true" aria-label="Ordklasse-guide" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl max-w-xl w-full p-5 sm:p-6 relative">
+      <button type="button" id="close-hint-btn" class="btn-sport absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-white font-bold flex items-center justify-center">
         ✕
       </button>
 
@@ -563,28 +507,18 @@
         <span>📖 Ordklasse-guide</span>
       </div>
 
-      <!-- Faner til at skifte mellem alle 7 ordklasser -->
-      <div id="hint-tabs" class="flex flex-wrap gap-1.5 my-3">
-        <!-- Genereres i JS -->
-      </div>
-
-      <!-- Indhold for valgt ordklasse -->
-      <div id="hint-content" class="mt-3 space-y-3">
-        <!-- Udfyldes i JS -->
-      </div>
+      <div id="hint-tabs" class="flex flex-wrap gap-1.5 my-3"></div>
+      <div id="hint-content" class="mt-3 space-y-3"></div>
 
       <div class="mt-5 flex justify-end">
-        <button id="resume-play-btn" class="btn-sport px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-sport font-semibold text-base shadow">
+        <button type="button" id="resume-play-btn" class="btn-sport px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-sport font-semibold text-base shadow">
           Tilbage til banen 🏀
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ========================================================================
-       MODAL: TIDSUDFORDRING SLUT (GAME OVER / RESULTAT)
-       ======================================================================== -->
-  <div id="gameover-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+  <div id="gameover-modal" role="dialog" aria-modal="true" aria-label="Resultat" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="glass-panel rounded-3xl max-w-md w-full p-6 text-center space-y-4">
       <div class="text-5xl">🏆</div>
       <h2 class="text-2xl sm:text-3xl font-bold">Tiden er gået!</h2>
@@ -600,29 +534,23 @@
           <div id="final-streak" class="font-sport text-2xl font-bold text-emerald-500">0</div>
         </div>
         <div>
-          <div class="text-xs text-[var(--text-muted)] font-semibold">Træfsikkerhed</div>
-          <div id="final-acc" class="font-sport text-2xl font-bold">0%</div>
+          <div class="text-xs text-[var(--text-muted)] font-semibold">Rekord (90s)</div>
+          <div id="final-best" class="font-sport text-2xl font-bold text-sky-500">0</div>
         </div>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
-        <button id="play-again-timed-btn" class="btn-sport flex-1 py-3 rounded-xl bg-orange-500 text-white font-sport font-semibold shadow">
+        <button type="button" id="play-again-timed-btn" class="btn-sport flex-1 py-3 rounded-xl bg-orange-500 text-white font-sport font-semibold shadow">
           Prøv 90 sek. igen 🔄
         </button>
-        <button id="switch-free-btn" class="btn-sport flex-1 py-3 rounded-xl bg-slate-700 text-white font-sport font-semibold">
+        <button type="button" id="switch-free-btn" class="btn-sport flex-1 py-3 rounded-xl bg-slate-700 text-white font-sport font-semibold">
           Fri træning 🏀
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ========================================================================
-       JAVASCRIPT: SPILMOTOR, DATA, LYD & ANIMATION
-       ======================================================================== -->
   <script>
-    // ------------------------------------------------------------------------
-    // 1. DATA: DE 7 ORDKLASSER MED FORKLARINGER, KENDETEGN OG EKSEMPLER
-    // ------------------------------------------------------------------------
     const WORD_CLASSES = [
       {
         id: 'navneord',
@@ -689,11 +617,7 @@
       }
     ];
 
-    // ------------------------------------------------------------------------
-    // 2. ORDBANK: 84 ALDERSVARENDE DANSKE ORD (12 PR. ORDKLASSE)
-    // ------------------------------------------------------------------------
     const WORD_BANK = [
-      // Navneord (12)
       { word: 'rygsæk', cat: 'navneord', hint: 'Man kan sige "en rygsæk" – det er en ting.' },
       { word: 'frihed', cat: 'navneord', hint: 'Man kan sige "friheden" – et abstrakt navneord.' },
       { word: 'tordenvejr', cat: 'navneord', hint: 'Man kan sige "et tordenvejr" – et vejrfænomen.' },
@@ -707,7 +631,6 @@
       { word: 'midnat', cat: 'navneord', hint: 'Et tidspunkt man kan sætte i bestemt form (midnatten).' },
       { word: 'astronaut', cat: 'navneord', hint: 'Man kan sige "en astronaut" – en person.' },
 
-      // Udsagnsord (12)
       { word: 'spurter', cat: 'udsagnsord', hint: 'Noget man gør: at spurte, jeg spurter.' },
       { word: 'hviskede', cat: 'udsagnsord', hint: 'Datid af "at hviske" – en handling.' },
       { word: 'undersøge', cat: 'udsagnsord', hint: 'Man kan sætte "at" foran: at undersøge.' },
@@ -721,7 +644,6 @@
       { word: 'griner', cat: 'udsagnsord', hint: 'Noget man gør: at grine, vi griner.' },
       { word: 'kæmpede', cat: 'udsagnsord', hint: 'Datid af "at kæmpe".' },
 
-      // Tillægsord (12)
       { word: 'lynhurtig', cat: 'tillaegsord', hint: 'Beskriver hvordan nogen er: "Han er lynhurtig".' },
       { word: 'gennemsigtig', cat: 'tillaegsord', hint: 'Beskriver hvordan noget ser ud: "En gennemsigtig rude".' },
       { word: 'mystisk', cat: 'tillaegsord', hint: 'Beskriver noget: "Et mystisk brev".' },
@@ -735,7 +657,6 @@
       { word: 'skarp', cat: 'tillaegsord', hint: 'Kan gradbøjes: skarp, skarpere, skarpest.' },
       { word: 'venlig', cat: 'tillaegsord', hint: 'Beskriver en person: "En venlig klassekammerat".' },
 
-      // Forholdsord (12)
       { word: 'under', cat: 'forholdsord', hint: 'Viser placering: "Bolden ligger under sengen".' },
       { word: 'mellem', cat: 'forholdsord', hint: 'Viser placering: "Mellem to træer".' },
       { word: 'igennem', cat: 'forholdsord', hint: 'Viser bevægelse/retning: "Bolden røg igennem nettet".' },
@@ -749,7 +670,6 @@
       { word: 'langs', cat: 'forholdsord', hint: 'Viser placering: "Vi gik langs stranden".' },
       { word: 'indenfor', cat: 'forholdsord', hint: 'Viser placering: "Kom indenfor døren".' },
 
-      // Stedord (12)
       { word: 'hun', cat: 'stedord', hint: 'Står i stedet for et pigenavn.' },
       { word: 'deres', cat: 'stedord', hint: 'Ejestedord – viser hvem der ejer noget.' },
       { word: 'hinanden', cat: 'stedord', hint: 'Gensidigt stedord: "De hjalp hinanden".' },
@@ -763,7 +683,6 @@
       { word: 'denne', cat: 'stedord', hint: 'Påpegende stedord: "Denne bold er tung".' },
       { word: 'alle', cat: 'stedord', hint: 'Ubestemt stedord: "Alle klappede".' },
 
-      // Talord (12)
       { word: 'sytten', cat: 'talord', hint: 'Et præcist antal (17).' },
       { word: 'tredje', cat: 'talord', hint: 'Et ordenstal – viser pladsen i rækken (3.).' },
       { word: 'hundrede', cat: 'talord', hint: 'Et præcist antal (100).' },
@@ -777,7 +696,6 @@
       { word: 'million', cat: 'talord', hint: 'Et stort præcist antal (1.000.000).' },
       { word: 'nitten', cat: 'talord', hint: 'Et præcist antal (19).' },
 
-      // Lydord (12)
       { word: 'bang', cat: 'lydord', hint: 'Efterligner lyden af et højt brag eller skud.' },
       { word: 'plask', cat: 'lydord', hint: 'Efterligner lyden af noget der rammer vand.' },
       { word: 'knirk', cat: 'lydord', hint: 'Efterligner lyden af en gammel dør eller et gulvbræt.' },
@@ -786,15 +704,12 @@
       { word: 'tik-tak', cat: 'lydord', hint: 'Efterligner lyden af et ur.' },
       { word: 'bum', cat: 'lydord', hint: 'Efterligner lyden af et tungt fald eller slag.' },
       { word: 'klir', cat: 'lydord', hint: 'Efterligner lyden af glas eller nøgler der støder sammen.' },
-      { word: 'summe-lyd', cat: 'lydord', hint: 'Efterligner lyden af bier eller elektronik.' },
+      { word: 'brum', cat: 'lydord', hint: 'Efterligner en dyb, vedvarende lyd fra en motor eller humlebi.' },
       { word: 'mjau', cat: 'lydord', hint: 'Efterligner lyden af en kat.' },
-      { word: 'splash', cat: 'lydord', hint: 'Efterligner lyden af et stort vandplask.' },
+      { word: 'sjask', cat: 'lydord', hint: 'Efterligner lyden af våde sko i mudder eller vand.' },
       { word: 'zapp', cat: 'lydord', hint: 'Efterligner lyden af elektricitet eller en fjernbetjening.' }
     ];
 
-    // ------------------------------------------------------------------------
-    // 3. SPIL-TILSTAND (STATE)
-    // ------------------------------------------------------------------------
     const state = {
       score: 0,
       streak: 0,
@@ -811,9 +726,6 @@
       timerInterval: null
     };
 
-    // ------------------------------------------------------------------------
-    // 4. WEB AUDIO API (SYNTETISEREDE BASKETBALL-LYDE UDEN EKSTERNE FILER)
-    // ------------------------------------------------------------------------
     let audioCtx = null;
 
     function getAudioCtx() {
@@ -821,9 +733,7 @@
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (AudioContext) audioCtx = new AudioContext();
       }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
     }
 
@@ -835,7 +745,6 @@
       const now = ctx.currentTime;
 
       if (type === 'shoot') {
-        // Blød luft-susen når bolden kastes
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
@@ -849,7 +758,6 @@
       }
 
       if (type === 'swish') {
-        // Hvid støj filtreret som net-swish + glad akkord
         const bufferSize = ctx.sampleRate * 0.28;
         const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
         const data = buffer.getChannelData(0);
@@ -871,7 +779,6 @@
         noise.connect(filter).connect(noiseGain).connect(ctx.destination);
         noise.start(now);
 
-        // Positiv "ding"-tone
         [523.25, 659.25, 783.99].forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -886,7 +793,6 @@
       }
 
       if (type === 'miss') {
-        // Metallisk "klonk" mod kurvens kant
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sawtooth';
@@ -900,9 +806,9 @@
       }
     }
 
-    // Dansk oplæsning af ordet via Web Speech API
-    function speakCurrentWord() {
+    function speakCurrentWord(force = false) {
       if (!state.currentWordObj) return;
+      if (!state.soundEnabled && !force) return;
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(state.currentWordObj.word);
@@ -912,9 +818,6 @@
       }
     }
 
-    // ------------------------------------------------------------------------
-    // 5. INITIALISERING AF KURVE & ORDBUNKE
-    // ------------------------------------------------------------------------
     const hoopsGrid = document.getElementById('hoops-grid');
 
     function renderHoops() {
@@ -941,23 +844,16 @@
           </div>
         `;
 
-        // Klik på hint-knap (?) åbner ordklasse-guiden direkte på den valgte ordklasse
-        const hintBtn = hoop.querySelector('.hint-badge');
-        hintBtn.addEventListener('click', (e) => {
+        hoop.querySelector('.hint-badge').addEventListener('click', (e) => {
           e.stopPropagation();
           openHintModal(wc.id);
         });
 
-        // Klik på selve kurven skyder bolden mod kurven
-        hoop.addEventListener('click', () => {
-          shootAtHoop(wc.id, hoop);
-        });
-
+        hoop.addEventListener('click', () => shootAtHoop(wc.id, hoop));
         hoopsGrid.appendChild(hoop);
       });
     }
 
-    // Fisher-Yates blanding af ordene, så alle 84 ord kommer i tilfældig rækkefølge før gentagelse
     function refillDeck() {
       const copy = [...WORD_BANK];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -968,9 +864,7 @@
     }
 
     function nextWord() {
-      if (state.deck.length === 0) {
-        refillDeck();
-      }
+      if (state.deck.length === 0) refillDeck();
       state.currentWordObj = state.deck.pop();
       const wordEl = document.getElementById('current-word');
       const ballEl = document.getElementById('basketball');
@@ -983,9 +877,6 @@
       });
     }
 
-    // ------------------------------------------------------------------------
-    // 6. SKUD-MEKANIK & PARABEL-ANIMATION
-    // ------------------------------------------------------------------------
     function shootAtHoop(targetCatId, hoopEl) {
       if (state.isAnimating || !state.currentWordObj) return;
       if (state.timedMode && state.timeLeft <= 0) return;
@@ -1005,7 +896,6 @@
       const endX = targetRect.left + targetRect.width / 2;
       const endY = targetRect.top + targetRect.height / 2;
 
-      // Skjul den stationære bold og opret en flyvende bold til buekastet
       ballEl.style.visibility = 'hidden';
       const flyer = document.createElement('div');
       flyer.className = 'flying-ball';
@@ -1014,22 +904,19 @@
 
       playSound('shoot');
 
-      const duration = 520; // ms
+      const duration = 520;
       const startTime = performance.now();
-      // Højden på parabel-buen (jo længere væk, jo højere bue)
       const arcHeight = Math.max(110, Math.abs(startY - endY) * 0.42);
 
       function animateShot(now) {
         const elapsed = now - startTime;
         const t = Math.min(elapsed / duration, 1);
 
-        // Lineær X-bevægelse + parabel Y-bue
         const x = startX + (endX - startX) * t;
         const linearY = startY + (endY - startY) * t;
         const parabolaOffset = -4 * arcHeight * t * (1 - t);
         const y = linearY + parabolaOffset;
 
-        // Bolden bliver perspektivisk mindre mod kurven og roterer
         const scale = 1 - 0.56 * t;
         const rotate = t * 540;
 
@@ -1037,11 +924,8 @@
         flyer.style.top = `${y}px`;
         flyer.style.transform = `translate(-50%, -50%) scale(${scale}) rotate(${rotate}deg)`;
 
-        if (t < 1) {
-          requestAnimationFrame(animateShot);
-        } else {
-          handleShotImpact(isCorrect, targetCatId, hoopEl, flyer, endX, endY);
-        }
+        if (t < 1) requestAnimationFrame(animateShot);
+        else handleShotImpact(isCorrect, targetCatId, hoopEl, flyer, endX, endY);
       }
 
       requestAnimationFrame(animateShot);
@@ -1053,7 +937,6 @@
       const chosenClassObj = WORD_CLASSES.find(c => c.id === targetCatId);
 
       if (isCorrect) {
-        // SCORING!
         state.hits++;
         state.streak++;
         if (state.streak > state.bestStreak) state.bestStreak = state.streak;
@@ -1066,7 +949,6 @@
         hoopEl.classList.add('swish-anim');
         setTimeout(() => hoopEl.classList.remove('swish-anim'), 600);
 
-        // Lad bolden falde ned gennem nettet
         flyer.style.transition = 'top 0.22s ease-in, opacity 0.22s ease-in';
         flyer.style.top = `${endY + 34}px`;
         flyer.style.opacity = '0';
@@ -1086,15 +968,12 @@
           state.isAnimating = false;
           nextWord();
         }, 650);
-
       } else {
-        // FORBIER (RIM BOUNCE)!
         state.streak = 0;
         playSound('miss');
         hoopEl.classList.add('miss-anim');
         setTimeout(() => hoopEl.classList.remove('miss-anim'), 450);
 
-        // Bolden preller af på kanten og falder ned til siden
         const bounceDir = Math.random() > 0.5 ? 65 : -65;
         flyer.style.transition = 'all 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
         flyer.style.left = `${endX + bounceDir}px`;
@@ -1103,6 +982,10 @@
         setTimeout(() => flyer.remove(), 430);
 
         spawnFloatingText('Klonk! ❌', endX, endY - 15, '#ef4444');
+
+        // Læg det forkerte ord et par pladser fremme i bunken til repetition
+        const reinsertAt = Math.max(0, state.deck.length - 3);
+        state.deck.splice(reinsertAt, 0, state.currentWordObj);
 
         feedbackBox.innerHTML = `
           <span class="text-rose-600 dark:text-rose-400 font-bold">❌ Ikke helt!</span>
@@ -1137,15 +1020,21 @@
       document.getElementById('acc-val').textContent = `${acc}%`;
     }
 
-    // ------------------------------------------------------------------------
-    // 7. TRÆK & SIGT MED MUS ELLER TOUCH (UD OVER KLIK PÅ KURV)
-    // ------------------------------------------------------------------------
     const ballEl = document.getElementById('basketball');
     const aimSvg = document.getElementById('aim-svg');
     const aimLine = document.getElementById('aim-line');
     const aimDot = document.getElementById('aim-dot');
     let isDragging = false;
     let hoveredHoop = null;
+
+    function cancelDrag() {
+      isDragging = false;
+      aimSvg.classList.add('hidden');
+      if (hoveredHoop) {
+        hoveredHoop.classList.remove('drag-target');
+        hoveredHoop = null;
+      }
+    }
 
     function startDrag(clientX, clientY) {
       if (state.isAnimating) return;
@@ -1170,7 +1059,6 @@
       aimDot.setAttribute('cx', clientX);
       aimDot.setAttribute('cy', clientY);
 
-      // Tjek om finger/mus er over en af de 7 kurve
       let found = null;
       document.querySelectorAll('.hoop-card').forEach((card) => {
         const r = card.getBoundingClientRect();
@@ -1179,51 +1067,40 @@
         }
       });
 
-      if (hoveredHoop && hoveredHoop !== found) {
-        hoveredHoop.classList.remove('drag-target');
-      }
-      if (found) {
-        found.classList.add('drag-target');
-      }
+      if (hoveredHoop && hoveredHoop !== found) hoveredHoop.classList.remove('drag-target');
+      if (found) found.classList.add('drag-target');
       hoveredHoop = found;
     }
 
     function endDrag() {
       if (!isDragging) return;
-      isDragging = false;
-      aimSvg.classList.add('hidden');
-
-      if (hoveredHoop) {
-        const cat = hoveredHoop.dataset.cat;
-        const target = hoveredHoop;
-        hoveredHoop.classList.remove('drag-target');
-        hoveredHoop = null;
-        shootAtHoop(cat, target);
-      }
+      const target = hoveredHoop;
+      cancelDrag();
+      if (target) shootAtHoop(target.dataset.cat, target);
     }
 
     ballEl.addEventListener('mousedown', (e) => {
       e.preventDefault();
       startDrag(e.clientX, e.clientY);
     });
+    ballEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        speakCurrentWord(true);
+      }
+    });
     window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
     window.addEventListener('mouseup', endDrag);
 
     ballEl.addEventListener('touchstart', (e) => {
-      if (e.touches.length > 0) {
-        startDrag(e.touches[0].clientX, e.touches[0].clientY);
-      }
+      if (e.touches.length > 0) startDrag(e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: true });
     window.addEventListener('touchmove', (e) => {
-      if (isDragging && e.touches.length > 0) {
-        moveDrag(e.touches[0].clientX, e.touches[0].clientY);
-      }
+      if (isDragging && e.touches.length > 0) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: true });
     window.addEventListener('touchend', endDrag);
+    window.addEventListener('touchcancel', cancelDrag);
 
-    // ------------------------------------------------------------------------
-    // 8. ORDKLASSE-GUIDE / HINT-MODAL
-    // ------------------------------------------------------------------------
     const hintModal = document.getElementById('hint-modal');
     const hintTabs = document.getElementById('hint-tabs');
     const hintContent = document.getElementById('hint-content');
@@ -1232,6 +1109,7 @@
       hintTabs.innerHTML = '';
       WORD_CLASSES.forEach((wc) => {
         const btn = document.createElement('button');
+        btn.type = 'button';
         const active = wc.id === selectedId;
         btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
           active
@@ -1291,10 +1169,10 @@
     hintModal.addEventListener('click', (e) => {
       if (e.target === hintModal) closeHintModal();
     });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !hintModal.classList.contains('hidden')) closeHintModal();
+    });
 
-    // ------------------------------------------------------------------------
-    // 9. TIDSUDFORDRING (90 SEK.), TEMA & LYD-KNAPPER
-    // ------------------------------------------------------------------------
     const modeBtn = document.getElementById('mode-btn');
     const timerBox = document.getElementById('timer-box');
     const timerVal = document.getElementById('timer-val');
@@ -1321,7 +1199,6 @@
       nextWord();
 
       state.timerInterval = setInterval(() => {
-        // Sæt tiden på pause, mens eleven læser i ordklasse-guiden
         if (!hintModal.classList.contains('hidden')) return;
 
         state.timeLeft--;
@@ -1345,46 +1222,47 @@
     }
 
     function showGameOver() {
+      const prevBest = parseInt(localStorage.getItem('ordklasseBasketBest90') || '0', 10);
+      const bestScore = Math.max(prevBest, state.score);
+      localStorage.setItem('ordklasseBasketBest90', String(bestScore));
+
       document.getElementById('final-score').textContent = state.score;
       document.getElementById('final-streak').textContent = `${state.bestStreak} 🔥`;
-      const acc = state.attempts === 0 ? 100 : Math.round((state.hits / state.attempts) * 100);
-      document.getElementById('final-acc').textContent = `${acc}%`;
+      document.getElementById('final-best').textContent = bestScore;
 
       gameoverModal.classList.remove('hidden');
       gameoverModal.classList.add('flex');
     }
 
-    modeBtn.addEventListener('click', () => {
-      if (state.timedMode) {
-        startFreeMode();
-      } else {
-        startTimedMode();
-      }
-    });
-
+    modeBtn.addEventListener('click', () => (state.timedMode ? startFreeMode() : startTimedMode()));
     document.getElementById('play-again-timed-btn').addEventListener('click', startTimedMode);
     document.getElementById('switch-free-btn').addEventListener('click', startFreeMode);
 
-    // Lyd til/fra
     const soundBtn = document.getElementById('sound-btn');
     soundBtn.addEventListener('click', () => {
       state.soundEnabled = !state.soundEnabled;
       soundBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
+      if (!state.soundEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
     });
 
-    // Oplæsning af ord
-    document.getElementById('speak-btn').addEventListener('click', speakCurrentWord);
+    document.getElementById('speak-btn').addEventListener('click', () => speakCurrentWord(true));
 
-    // Dag / Nat arena-tema
     const themeBtn = document.getElementById('theme-btn');
+    function applyTheme(isDark) {
+      state.isDark = isDark;
+      document.body.classList.toggle('dark-theme', isDark);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      themeBtn.textContent = isDark ? '☀️' : '🌙';
+    }
+
     themeBtn.addEventListener('click', () => {
-      state.isDark = !state.isDark;
-      document.body.classList.toggle('dark-theme', state.isDark);
-      themeBtn.textContent = state.isDark ? '☀️' : '🌙';
+      const nextDark = !state.isDark;
+      applyTheme(nextDark);
+      localStorage.setItem('theme', nextDark ? 'dark' : 'light');
     });
 
-    // Start spillet ved indlæsning
     window.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem('theme') === 'dark') applyTheme(true);
       renderHoops();
       refillDeck();
       nextWord();
