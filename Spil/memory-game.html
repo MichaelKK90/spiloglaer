@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <html lang="da">
-  <link rel="stylesheet" href="../sky-theme.css">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Animal Memory – Spil og Lær</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Segoe+UI:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #f0f7ff;
@@ -18,6 +17,7 @@
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
       --accent: #10b981;
+      --error: #ef4444;
       --border: #cbd5e1;
       --card-back: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
       --card-back-border: #1e40af;
@@ -33,6 +33,7 @@
       --primary: #3b82f6;
       --primary-hover: #60a5fa;
       --accent: #10b981;
+      --error: #f87171;
       --border: #334155;
       --card-back: linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%);
       --card-back-border: #60a5fa;
@@ -47,7 +48,7 @@
     }
 
     body {
-      background-color: var(--bg);
+      background: transparent;
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -101,6 +102,8 @@
       display: flex;
       align-items: center;
       gap: 0.45rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
     .header-actions {
@@ -124,9 +127,7 @@
       transition: transform 0.15s;
     }
 
-    .icon-btn:hover {
-      transform: scale(1.06);
-    }
+    .icon-btn:hover { transform: scale(1.06); }
 
     main {
       max-width: 1060px;
@@ -139,7 +140,6 @@
       gap: 1.1rem;
     }
 
-    /* Status-bjælke med timer, par og ny runde */
     .hud-bar {
       background: var(--surface);
       border: 2px solid var(--border);
@@ -181,6 +181,38 @@
       text-align: center;
     }
 
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 0.2rem;
+      gap: 0.2rem;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
     .restart-btn {
       background: linear-gradient(180deg, #10b981, #059669);
       color: #ffffff;
@@ -194,9 +226,7 @@
       transition: transform 0.12s;
     }
 
-    .restart-btn:hover {
-      transform: translateY(-2px);
-    }
+    .restart-btn:hover { transform: translateY(-2px); }
 
     .instruction-strip {
       text-align: center;
@@ -205,7 +235,6 @@
       font-size: 0.98rem;
     }
 
-    /* Vendespils-gitter (6 x 4 = 24 kort på desktop, tilpasser sig tablet/mobil) */
     .memory-grid {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -213,14 +242,23 @@
       perspective: 1000px;
     }
 
+    .memory-grid.grid-6 {
+      grid-template-columns: repeat(4, 1fr);
+      max-width: 760px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
     @media (max-width: 900px) {
-      .memory-grid {
+      .memory-grid,
+      .memory-grid.grid-6 {
         grid-template-columns: repeat(4, 1fr);
       }
     }
 
     @media (max-width: 560px) {
-      .memory-grid {
+      .memory-grid,
+      .memory-grid.grid-6 {
         grid-template-columns: repeat(3, 1fr);
         gap: 0.6rem;
       }
@@ -232,6 +270,12 @@
       position: relative;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
+      border-radius: 18px;
+    }
+
+    .memory-card:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 3px;
     }
 
     .card-inner {
@@ -248,6 +292,17 @@
       transform: rotateY(180deg);
     }
 
+    .memory-card.mismatch .card-front {
+      border-color: var(--error);
+      animation: cardShake 0.38s ease;
+    }
+
+    @keyframes cardShake {
+      0%, 100% { transform: rotateY(180deg) translateX(0); }
+      25% { transform: rotateY(180deg) translateX(-6px); }
+      75% { transform: rotateY(180deg) translateX(6px); }
+    }
+
     .card-face {
       position: absolute;
       inset: 0;
@@ -261,7 +316,6 @@
       box-shadow: 0 5px 0 rgba(15, 23, 42, 0.14);
     }
 
-    /* Bagside */
     .card-back {
       background: var(--card-back);
       border: 3px solid var(--card-back-border);
@@ -273,18 +327,41 @@
       filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.25));
     }
 
-    /* Forside */
     .card-front {
       background: var(--surface);
       border: 3px solid var(--border);
       color: var(--text);
       transform: rotateY(180deg);
+      position: relative;
     }
 
     .memory-card.matched .card-front {
       border-color: var(--accent);
       background: rgba(16, 185, 129, 0.12);
       box-shadow: 0 5px 0 #059669;
+    }
+
+    .card-speak-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.85;
+    }
+
+    .card-speak-btn:hover {
+      opacity: 1;
+      border-color: var(--primary);
     }
 
     .animal-svg {
@@ -296,20 +373,22 @@
 
     .word-label {
       font-family: 'Fredoka', sans-serif;
-      font-size: clamp(1.1rem, 2.2vw, 1.55rem);
+      font-size: clamp(1.05rem, 2.1vw, 1.48rem);
       font-weight: 700;
       text-align: center;
       line-height: 1.15;
       color: var(--text);
       word-break: break-word;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
     .word-sub-hint {
       margin-top: 0.35rem;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       color: var(--primary);
       background: var(--bg);
       padding: 0.15rem 0.55rem;
@@ -317,7 +396,6 @@
       border: 1px solid var(--border);
     }
 
-    /* Sejrspopup */
     .win-overlay {
       display: none;
       position: fixed;
@@ -351,6 +429,7 @@
       font-family: 'Fredoka', sans-serif;
       font-size: 2rem;
       margin: 0.4rem 0;
+      text-transform: uppercase;
     }
 
     .win-stats {
@@ -379,16 +458,17 @@
       to { transform: translateY(105vh) rotate(720deg); opacity: 0.85; }
     }
   </style>
+  <link rel="stylesheet" href="../sky-theme.css">
 </head>
 <body>
 
   <header>
     <div class="nav-container">
-      <a href="../index.html" class="back-btn">← Tilbage</a>
-      <div class="game-title">🐾 Animal Memory</div>
+      <a href="../index.html" class="back-btn">← TILBAGE</a>
+      <div class="game-title">🐾 ANIMAL MEMORY</div>
       <div class="header-actions">
-        <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="Lyd til/fra">🔊</button>
-        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
+        <button type="button" class="icon-btn" id="soundBtn" onclick="toggleSound()" title="Lyd til/fra">🔊</button>
+        <button type="button" class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
       </div>
     </div>
   </header>
@@ -396,27 +476,32 @@
   <main>
     <section class="hud-bar">
       <div class="stats-group">
-        <span class="stat-pill">⏱️ Tid: <span class="timer-value" id="timerDisplay">00:00</span></span>
-        <span class="stat-pill">🃏 Par: <span id="pairsDisplay">0 / 12</span></span>
-        <span class="stat-pill">👆 Træk: <span id="movesDisplay">0</span></span>
-        <span class="stat-pill" id="bestTimePill" style="display:none;">🏆 Bedst: <span id="bestTimeDisplay">--:--</span></span>
+        <span class="stat-pill">⏱️ TID: <span class="timer-value" id="timerDisplay">00:00</span></span>
+        <span class="stat-pill">🃏 PAR: <span id="pairsDisplay">0 / 12</span></span>
+        <span class="stat-pill">👆 TRÆK: <span id="movesDisplay">0</span></span>
+        <span class="stat-pill" id="bestTimePill" style="display:none;">🏆 BEDST: <span id="bestTimeDisplay">--:--</span></span>
       </div>
-      <button class="restart-btn" onclick="startNewGame()">🔄 Nyt spil</button>
+      <div class="hud-controls">
+        <div class="mode-toggle" role="group" aria-label="ANTAL PAR">
+          <button type="button" class="mode-btn" id="mode6Btn" onclick="setPairCount(6)">6 PAR</button>
+          <button type="button" class="mode-btn active" id="mode12Btn" onclick="setPairCount(12)">12 PAR</button>
+        </div>
+        <button type="button" class="restart-btn" onclick="startNewGame()">🔄 NYT SPIL</button>
+      </div>
     </section>
 
-    <p class="instruction-strip">
+    <p class="instruction-strip" id="instructionStrip">
       Vend to kort og find parret, hvor <strong>billede</strong> og <strong>engelsk ord</strong> passer sammen!
     </p>
 
     <section class="memory-grid" id="memoryGrid"></section>
   </main>
 
-  <!-- Sejrsboks -->
   <div class="win-overlay" id="winOverlay">
     <div class="win-modal">
       <div style="font-size: 3.5rem;">🎉🐾🏆</div>
-      <h2>Well done!</h2>
-      <p style="color: var(--text-muted); font-weight: 700;">
+      <h2>WELL DONE!</h2>
+      <p style="color: var(--text-muted); font-weight: 700;" id="winSubtitle">
         Du fandt alle 12 dyr på engelsk!
       </p>
       <div class="win-stats">
@@ -429,20 +514,16 @@
           <div style="font-size: 1.45rem; font-family: 'Fredoka', sans-serif;" id="finalMovesText">0</div>
         </div>
       </div>
-      <button class="restart-btn" style="width: 100%; padding: 0.8rem; font-size: 1.08rem;" onclick="startNewGame()">
-        🔄 Spil igen
+      <button type="button" class="restart-btn" style="width: 100%; padding: 0.8rem; font-size: 1.08rem;" onclick="startNewGame()">
+        🔄 SPIL IGEN
       </button>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // DE 12 ENGELSKE DYREORD MED TYDELIGE BØRNEVENLIGE VECTOR-ILLUSTRATIONER
-    // =========================================================================
     const ANIMALS = [
       {
-        id: 'dog',
-        word: 'dog',
+        id: 'dog', word: 'dog',
         svg: `<svg class="animal-svg" viewBox="0 0 120 120">
           <ellipse cx="28" cy="56" rx="13" ry="26" transform="rotate(18 28 56)" fill="#92400e" stroke="#1e293b" stroke-width="3"/>
           <ellipse cx="92" cy="56" rx="13" ry="26" transform="rotate(-18 92 56)" fill="#92400e" stroke="#1e293b" stroke-width="3"/>
@@ -456,8 +537,7 @@
         </svg>`
       },
       {
-        id: 'cat',
-        word: 'cat',
+        id: 'cat', word: 'cat',
         svg: `<svg class="animal-svg" viewBox="0 0 120 120">
           <polygon points="26,52 24,18 52,38" fill="#fb923c" stroke="#1e293b" stroke-width="3"/>
           <polygon points="94,52 96,18 68,38" fill="#fb923c" stroke="#1e293b" stroke-width="3"/>
@@ -475,8 +555,7 @@
         </svg>`
       },
       {
-        id: 'horse',
-        word: 'horse',
+        id: 'horse', word: 'horse',
         svg: `<svg class="animal-svg" viewBox="0 0 120 120">
           <polygon points="36,42 32,14 50,32" fill="#92400e" stroke="#1e293b" stroke-width="3"/>
           <polygon points="84,42 88,14 70,32" fill="#92400e" stroke="#1e293b" stroke-width="3"/>
@@ -491,8 +570,7 @@
         </svg>`
       },
       {
-        id: 'stick-insect',
-        word: 'stick insect',
+        id: 'stick-insect', word: 'stick insect',
         svg: `<svg class="animal-svg" viewBox="0 0 120 120">
           <line x1="60" y1="22" x2="46" y2="8" stroke="#365314" stroke-width="2.5" stroke-linecap="round"/>
           <line x1="60" y1="22" x2="74" y2="8" stroke="#365314" stroke-width="2.5" stroke-linecap="round"/>
@@ -510,8 +588,7 @@
         </svg>`
       },
       {
-        id: 'guinea-pig',
-        word: 'guinea pig',
+        id: 'guinea-pig', word: 'guinea pig',
         svg: `<svg class="animal-svg" viewBox="0 0 120 120">
           <ellipse cx="28" cy="52" rx="10" ry="7" transform="rotate(-25 28 52)" fill="#92400e" stroke="#1e293b" stroke-width="2.5"/>
           <ellipse cx="92" cy="52" rx="10" ry="7" transform="rotate(25 92 52)" fill="#92400e" stroke="#1e293b" stroke-width="2.5"/>
@@ -525,8 +602,7 @@
         </svg>`
       },
       {
-        id: 'spider',
-        word: 'spider',
+        id: 'spider', word: 'spider',
         svg: `<svg class="animal-svg" viewBox="0 0 120 120">
           <polyline points="42,56 18,34 10,54" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
           <polyline points="78,56 102,34 110,54" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -543,8 +619,7 @@
         </svg>`
       },
       {
-        id: 'rabbit',
-        word: 'rabbit',
+        id: 'rabbit', word: 'rabbit',
         svg: `<svg class="animal-svg" viewBox="0 0 120 120">
           <ellipse cx="45" cy="32" rx="9" ry="26" transform="rotate(-8 45 32)" fill="#e2e8f0" stroke="#1e293b" stroke-width="3"/>
           <ellipse cx="75" cy="32" rx="9" ry="26" transform="rotate(8 75 32)" fill="#e2e8f0" stroke="#1e293b" stroke-width="3"/>
@@ -559,8 +634,7 @@
         </svg>`
       },
       {
-        id: 'fish',
-        word: 'fish',
+        id: 'fish', word: 'fish',
         svg: `<svg class="animal-svg" viewBox="0 0 120 120">
           <polygon points="84,60 112,36 112,84" fill="#f97316" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
           <path d="M44 34 Q58 16 70 36" fill="#fb923c" stroke="#1e293b" stroke-width="3"/>
@@ -574,8 +648,7 @@
         </svg>`
       },
       {
-        id: 'parrot',
-        word: 'parrot',
+        id: 'parrot', word: 'parrot',
         svg: `<svg class="animal-svg" viewBox="0 0 120 120">
           <path d="M52 24 Q60 10 68 24" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
           <ellipse cx="60" cy="66" rx="28" ry="38" fill="#ef4444" stroke="#1e293b" stroke-width="3"/>
@@ -589,8 +662,7 @@
         </svg>`
       },
       {
-        id: 'turtle',
-        word: 'turtle',
+        id: 'turtle', word: 'turtle',
         svg: `<svg class="animal-svg" viewBox="0 0 120 120">
           <ellipse cx="34" cy="84" rx="9" ry="12" fill="#4ade80" stroke="#1e293b" stroke-width="3"/>
           <ellipse cx="82" cy="84" rx="9" ry="12" fill="#4ade80" stroke="#1e293b" stroke-width="3"/>
@@ -602,8 +674,7 @@
         </svg>`
       },
       {
-        id: 'bird',
-        word: 'bird',
+        id: 'bird', word: 'bird',
         svg: `<svg class="animal-svg" viewBox="0 0 120 120">
           <polygon points="22,68 8,56 14,76" fill="#0284c7" stroke="#1e293b" stroke-width="2.5"/>
           <circle cx="62" cy="62" r="32" fill="#38bdf8" stroke="#1e293b" stroke-width="3"/>
@@ -615,8 +686,7 @@
         </svg>`
       },
       {
-        id: 'hamster',
-        word: 'hamster',
+        id: 'hamster', word: 'hamster',
         svg: `<svg class="animal-svg" viewBox="0 0 120 120">
           <circle cx="34" cy="38" r="11" fill="#fb923c" stroke="#1e293b" stroke-width="3"/>
           <circle cx="86" cy="38" r="11" fill="#fb923c" stroke="#1e293b" stroke-width="3"/>
@@ -634,9 +704,7 @@
       }
     ];
 
-    // =========================================================================
-    // SPILTILSTAND & TIMER
-    // =========================================================================
+    let pairCount = 12;
     let flippedCards = [];
     let matchedPairs = 0;
     let movesCount = 0;
@@ -649,9 +717,7 @@
     let availableVoices = [];
 
     function loadVoices() {
-      if ('speechSynthesis' in window) {
-        availableVoices = window.speechSynthesis.getVoices();
-      }
+      if ('speechSynthesis' in window) availableVoices = window.speechSynthesis.getVoices();
     }
     if ('speechSynthesis' in window) {
       loadVoices();
@@ -682,17 +748,24 @@
     }
 
     function updateBestTimeDisplay() {
-      const best = localStorage.getItem('animalMemoryBestSec');
+      const best = localStorage.getItem(`animalMemoryBestSec_${pairCount}`);
       const pill = document.getElementById('bestTimePill');
       if (best !== null) {
         pill.style.display = 'inline-flex';
         document.getElementById('bestTimeDisplay').textContent = formatTime(Number(best));
+      } else {
+        pill.style.display = 'none';
       }
     }
 
-    // =========================================================================
-    // START & OPBYG SPILLEPLADE
-    // =========================================================================
+    function setPairCount(count) {
+      pairCount = count;
+      document.getElementById('mode6Btn').classList.toggle('active', count === 6);
+      document.getElementById('mode12Btn').classList.toggle('active', count === 12);
+      updateBestTimeDisplay();
+      startNewGame();
+    }
+
     function shuffleArray(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -704,26 +777,29 @@
 
     function startNewGame() {
       stopTimer();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       elapsedSeconds = 0;
       flippedCards = [];
       matchedPairs = 0;
       movesCount = 0;
       isLocked = false;
 
+      const selectedAnimals = shuffleArray(ANIMALS).slice(0, pairCount);
+
       document.getElementById('timerDisplay').textContent = '00:00';
-      document.getElementById('pairsDisplay').textContent = `0 / ${ANIMALS.length}`;
+      document.getElementById('pairsDisplay').textContent = `0 / ${pairCount}`;
       document.getElementById('movesDisplay').textContent = '0';
       document.getElementById('winOverlay').style.display = 'none';
 
-      // Opret 12 billedkort + 12 ordkort = 24 kort
       const deck = [];
-      ANIMALS.forEach(animal => {
+      selectedAnimals.forEach(animal => {
         deck.push({ pairId: animal.id, type: 'image', word: animal.word, svg: animal.svg });
         deck.push({ pairId: animal.id, type: 'word', word: animal.word });
       });
 
       const shuffled = shuffleArray(deck);
       const grid = document.getElementById('memoryGrid');
+      grid.classList.toggle('grid-6', pairCount === 6);
       grid.innerHTML = '';
 
       shuffled.forEach((cardData, idx) => {
@@ -733,10 +809,13 @@
         card.dataset.word = cardData.word;
         card.dataset.type = cardData.type;
         card.dataset.index = idx;
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', cardData.type === 'image' ? `DYREKORT ${idx + 1}` : `ORDKORT ${idx + 1}`);
 
         const frontContent = cardData.type === 'image'
           ? cardData.svg
-          : `<div class="word-label">${cardData.word}</div><span class="word-sub-hint">Word</span>`;
+          : `<div class="word-label">${cardData.word}</div><span class="word-sub-hint">WORD</span>`;
 
         card.innerHTML = `
           <div class="card-inner">
@@ -744,12 +823,25 @@
               <span class="card-back-icon">🐾</span>
             </div>
             <div class="card-face card-front">
+              <button type="button" class="card-speak-btn" title="Hør ordet" aria-label="Hør ${cardData.word}">🔊</button>
               ${frontContent}
             </div>
           </div>
         `;
 
+        const speakBtn = card.querySelector('.card-speak-btn');
+        speakBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          speakEnglish(cardData.word, true);
+        });
+
         card.addEventListener('click', () => handleCardClick(card));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleCardClick(card);
+          }
+        });
         grid.appendChild(card);
       });
     }
@@ -764,7 +856,6 @@
       card.classList.add('flipped');
       flippedCards.push(card);
 
-      // Læs det engelske ord højt, når kortet vendes
       speakEnglish(card.dataset.word);
 
       if (flippedCards.length === 2) {
@@ -780,7 +871,6 @@
       const isPictureAndWord = first.dataset.type !== second.dataset.type;
 
       if (isSameAnimal && isPictureAndWord) {
-        // STIK!
         isLocked = true;
         setTimeout(() => {
           first.classList.add('matched');
@@ -788,19 +878,18 @@
           flippedCards = [];
           isLocked = false;
           matchedPairs++;
-          document.getElementById('pairsDisplay').textContent = `${matchedPairs} / ${ANIMALS.length}`;
+          document.getElementById('pairsDisplay').textContent = `${matchedPairs} / ${pairCount}`;
           playMatchSound();
 
-          if (matchedPairs === ANIMALS.length) {
-            handleGameComplete();
-          }
+          if (matchedPairs === pairCount) handleGameComplete();
         }, 420);
       } else {
-        // IKKE ET PAR -> VEND TILBAGE
         isLocked = true;
+        first.classList.add('mismatch');
+        second.classList.add('mismatch');
         setTimeout(() => {
-          first.classList.remove('flipped');
-          second.classList.remove('flipped');
+          first.classList.remove('flipped', 'mismatch');
+          second.classList.remove('flipped', 'mismatch');
           flippedCards = [];
           isLocked = false;
         }, 1050);
@@ -812,12 +901,13 @@
       playWinFanfare();
       launchConfetti();
 
-      const prevBest = localStorage.getItem('animalMemoryBestSec');
+      const prevBest = localStorage.getItem(`animalMemoryBestSec_${pairCount}`);
       if (prevBest === null || elapsedSeconds < Number(prevBest)) {
-        localStorage.setItem('animalMemoryBestSec', String(elapsedSeconds));
+        localStorage.setItem(`animalMemoryBestSec_${pairCount}`, String(elapsedSeconds));
       }
       updateBestTimeDisplay();
 
+      document.getElementById('winSubtitle').textContent = `Du fandt alle ${pairCount} dyr på engelsk!`;
       document.getElementById('finalTimeText').textContent = formatTime(elapsedSeconds);
       document.getElementById('finalMovesText').textContent = movesCount;
 
@@ -827,34 +917,19 @@
       }, 500);
     }
 
-    // =========================================================================
-    // ENGELSK OPLÆSNING (MED FILTRERING AF HVISKENDE/NOVELTY-STEMMER)
-    // =========================================================================
     let activeUtterance = null;
     function getBestEnglishVoice(voices) {
       const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
       if (enVoices.length === 0) return null;
 
-      // Filtrér "hviskende" og robotagtige special-stemmer fra (især på Mac/iPad)
       const badNames = /whisper|novelty|bad news|good news|bahh|bells|boing|bubbles|cellos|deranged|hysterical|pipe organ|trinoids|zarvox|albert|fred|junior|kathy|princess|ralph/i;
       const cleanVoices = enVoices.filter(v => !badNames.test(v.name));
       const pool = cleanVoices.length > 0 ? cleanVoices : enVoices;
 
-      // Foretræk kendte, klare britiske/amerikanske stemmer
       const preferred = [
-        'Google UK English Female',
-        'Google UK English Male',
-        'Daniel',
-        'Serena',
-        'Kate',
-        'Oliver',
-        'Sonia',
-        'Libby',
-        'Samantha',
-        'Google US English',
-        'Microsoft Aria',
-        'Microsoft Sonia',
-        'Microsoft Libby'
+        'Google UK English Female', 'Google UK English Male',
+        'Daniel', 'Serena', 'Kate', 'Oliver', 'Sonia', 'Libby',
+        'Samantha', 'Google US English', 'Microsoft Aria', 'Microsoft Sonia', 'Microsoft Libby'
       ];
 
       for (const name of preferred) {
@@ -862,14 +937,13 @@
         if (match) return match;
       }
 
-      // Ellers bare den første rene en-GB eller en-US stemme
       return pool.find(v => v.lang.toLowerCase() === 'en-gb') ||
              pool.find(v => v.lang.toLowerCase() === 'en-us') ||
              pool[0];
     }
 
-    function speakEnglish(text) {
-      if (!soundEnabled || !('speechSynthesis' in window)) return;
+    function speakEnglish(text, force = false) {
+      if ((!soundEnabled && !force) || !('speechSynthesis' in window)) return;
       const synth = window.speechSynthesis;
       if (synth.paused) synth.resume();
       synth.cancel();
@@ -965,27 +1039,29 @@
     function toggleSound() {
       soundEnabled = !soundEnabled;
       document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+      if (!soundEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function applyTheme(isDark) {
+      const html = document.documentElement;
+      const btn = document.getElementById('themeBtn');
+      if (isDark) {
+        html.setAttribute('data-theme', 'dark');
+        btn.textContent = '☀️';
+      } else {
+        html.removeAttribute('data-theme');
+        btn.textContent = '🌙';
+      }
     }
 
     function toggleTheme() {
-      const html = document.documentElement;
-      const btn = document.getElementById('themeBtn');
-      if (html.getAttribute('data-theme') === 'dark') {
-        html.removeAttribute('data-theme');
-        btn.textContent = '🌙';
-        localStorage.setItem('theme', 'light');
-      } else {
-        html.setAttribute('data-theme', 'dark');
-        btn.textContent = '☀️';
-        localStorage.setItem('theme', 'dark');
-      }
+      const isDark = document.documentElement.getAttribute('data-theme') !== 'dark';
+      applyTheme(isDark);
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
     }
 
     (function init() {
-      if (localStorage.getItem('theme') === 'dark') {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        document.getElementById('themeBtn').textContent = '☀️';
-      }
+      if (localStorage.getItem('theme') === 'dark') applyTheme(true);
       updateBestTimeDisplay();
       startNewGame();
     })();
