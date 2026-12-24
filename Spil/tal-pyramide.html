@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="da">
-  <link rel="stylesheet" href="../sky-theme.css">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -8,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Segoe+UI:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../sky-theme.css">
   <style>
     :root {
       --bg: #eef6ff;
@@ -17,8 +17,8 @@
       --text-muted: #475569;
       --primary: #10b981;
       --primary-dark: #047857;
-      --board-bg: #15803d;
-      --board-border: #14532d;
+      --board-bg: rgba(255, 255, 255, 0.86);
+      --board-border: rgba(148, 163, 184, 0.55);
       --cell-fixed: #cbd5e1;
       --cell-fixed-text: #0f172a;
       --cell-edit: #ffffff;
@@ -36,8 +36,8 @@
       --text-muted: #94a3b8;
       --primary: #10b981;
       --primary-dark: #059669;
-      --board-bg: #0f3d2e;
-      --board-border: #064e3b;
+      --board-bg: rgba(19, 30, 50, 0.88);
+      --board-border: rgba(148, 163, 184, 0.25);
       --cell-fixed: #475569;
       --cell-fixed-text: #f8fafc;
       --cell-edit: #f8fafc;
@@ -136,7 +136,6 @@
       gap: 0.85rem;
     }
 
-    /* HUD */
     .hud-bar {
       background: var(--surface);
       border: 2px solid var(--border);
@@ -191,12 +190,10 @@
       font-size: 0.88rem;
     }
 
-    /* Den grønne tavle-baggrund */
     .board-card {
       background-color: var(--board-bg);
-      background-image: radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px);
-      background-size: 22px 22px;
-      border: 6px solid var(--board-border);
+      backdrop-filter: blur(8px);
+      border: 3px solid var(--board-border);
       border-radius: 26px;
       padding: 1.25rem 1rem 1.35rem;
       box-shadow: var(--shadow);
@@ -217,10 +214,11 @@
     }
 
     .board-hint {
-      color: #f8fafc;
+      color: var(--text);
       font-weight: 700;
       font-size: 0.96rem;
-      background: rgba(0, 0, 0, 0.25);
+      background: var(--panel);
+      border: 2px solid var(--border);
       padding: 0.45rem 0.9rem;
       border-radius: 12px;
     }
@@ -244,20 +242,23 @@
       box-shadow: 0 2px 0 #0f172a;
     }
 
-    .new-btn {
+    .new-btn, .hint-btn {
       background: #f59e0b;
       color: #0f172a;
       border: 3px solid #0f172a;
       box-shadow: 0 5px 0 #0f172a;
-      padding: 0.55rem 1.2rem;
+      padding: 0.55rem 1.1rem;
       border-radius: 14px;
       font-family: 'Fredoka', sans-serif;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* Selve pyramiden */
+    .hint-btn {
+      background: #e0f2fe;
+    }
+
     .pyramid {
       display: flex;
       flex-direction: column;
@@ -286,6 +287,7 @@
       font-size: 1.55rem;
       font-weight: 700;
       user-select: none;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.14);
       transition: transform 0.08s, background-color 0.15s;
     }
 
@@ -315,7 +317,8 @@
 
     .brick.selected {
       background: var(--cell-selected);
-      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.45);
+      color: #0f172a;
+      box-shadow: 0 0 0 4px #ffffff, 0 0 0 7px rgba(250, 204, 21, 0.55);
       transform: scale(1.04);
     }
 
@@ -331,16 +334,18 @@
       border-color: #dc2626 !important;
     }
 
-    /* Statusbesked */
     .feedback-msg {
       min-height: 1.6rem;
       font-family: 'Fredoka', sans-serif;
       font-size: 1.2rem;
-      color: #fef08a;
+      color: var(--primary-dark);
       text-align: center;
     }
 
-    /* Nummertastatur i bunden */
+    [data-theme="dark"] .feedback-msg {
+      color: #fde047;
+    }
+
     .keypad {
       display: flex;
       flex-wrap: wrap;
@@ -386,8 +391,8 @@
       <a href="../index.html" class="back-btn">← Tilbage</a>
       <div class="game-title">🧮 Tal-Pyramiden</div>
       <div class="header-actions">
-        <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="Lyd til/fra">🔊</button>
-        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema">🌙</button>
+        <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="Lyd til/fra" aria-label="Lyd til eller fra">🔊</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift lyst/mørkt tema" aria-label="Skift tema">🌙</button>
       </div>
     </div>
   </header>
@@ -407,7 +412,8 @@
     <section class="board-card">
       <div class="board-top">
         <div class="board-hint">💡 Hvert felt er summen af de to felter lige under det!</div>
-        <div style="display:flex; gap:0.5rem;">
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" class="hint-btn" onclick="giveHint()">✨ Hint</button>
           <button type="button" class="new-btn" onclick="newPyramid()">🔄 Ny pyramide</button>
           <button type="button" class="check-btn" onclick="checkPyramid()">Tjek</button>
         </div>
@@ -434,12 +440,14 @@
   </main>
 
   <script>
-    let rows = 6; // Standard: 6 rækker
-    let solution = [];   // solution[r][c]
-    let fixed = [];      // fixed[r][c] = true/false
-    let userInput = [];  // userInput[r][c] = string
-    let statusGrid = []; // '', 'correct', 'wrong'
-    let selected = null; // { r, c }
+    let rows = 6;
+    let solution = [];
+    let fixed = [];
+    let userInput = [];
+    let statusGrid = [];
+    let selected = null;
+    let pyramidSolved = false;
+    let usedHint = false;
     let solvedCount = Number(localStorage.getItem('talPyramideSolved') || 0);
     let soundEnabled = true;
 
@@ -449,10 +457,10 @@
       rows = newRows;
       document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
       btnEl.classList.add('active');
+      btnEl.blur();
       newPyramid();
     }
 
-    // Tjekker om HELE pyramiden kan løses med ren plus/minus uden at gætte
     function isSolvableByDeduction(fixedGrid, size) {
       const known = fixedGrid.map(row => [...row]);
       let changed = true;
@@ -465,7 +473,6 @@
             const left = known[r + 1][c];
             const right = known[r + 1][c + 1];
 
-            // Hvis 2 ud af 3 i trekanten er kendt, kan den sidste regnes ud
             if (!top && left && right) {
               known[r][c] = true;
               changed = true;
@@ -480,26 +487,24 @@
         }
       }
 
-      // Returner true kun hvis ALLE felter kunne regnes ud
       return known.every(row => row.every(Boolean));
     }
 
-    // Generer en ny pyramide, der er 100% garanteret løsbar uden gætteri
     function newPyramid() {
       solution = [];
       fixed = [];
       userInput = [];
       statusGrid = [];
       selected = null;
+      pyramidSolved = false;
+      usedHint = false;
 
-      // 1) Lav nederste række med små tal
       const maxBase = rows <= 4 ? 7 : (rows === 5 ? 6 : 5);
       const bottom = [];
       for (let c = 0; c < rows; c++) {
         bottom.push(1 + Math.floor(Math.random() * maxBase));
       }
 
-      // 2) Regn pyramiden opad
       solution[rows - 1] = bottom;
       for (let r = rows - 2; r >= 0; r--) {
         solution[r] = [];
@@ -508,7 +513,6 @@
         }
       }
 
-      // 3) Start med alle felter som synlige, og saml alle koordinater
       const allCells = [];
       for (let r = 0; r < rows; r++) {
         fixed[r] = new Array(r + 1).fill(true);
@@ -519,8 +523,6 @@
         }
       }
 
-      // 4) Bland koordinaterne og skjul ét felt ad gangen – MEN behold kun
-      //    skjulningen, hvis pyramiden stadig kan løses 100% uden at gætte!
       for (let i = allCells.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [allCells[i], allCells[j]] = [allCells[j], allCells[i]];
@@ -529,11 +531,10 @@
       for (const cell of allCells) {
         fixed[cell.r][cell.c] = false;
         if (!isSolvableByDeduction(fixed, rows)) {
-          fixed[cell.r][cell.c] = true; // Gør den synlig igen, hvis man ellers skulle gætte
+          fixed[cell.r][cell.c] = true;
         }
       }
 
-      // 5) Vælg det første hvide felt automatisk
       for (let r = rows - 1; r >= 0; r--) {
         for (let c = 0; c <= r; c++) {
           if (!fixed[r][c]) {
@@ -576,6 +577,7 @@
             }
             brick.onclick = () => {
               selected = { r, c };
+              brick.blur();
               renderPyramid();
             };
           }
@@ -586,24 +588,67 @@
       }
     }
 
-    function pressDigit(digit) {
+    function moveSelection(dRow, dCol) {
       if (!selected) return;
+      let r = selected.r + dRow;
+      let c = selected.c + dCol;
+      if (r < 0 || r >= rows || c < 0 || c > r) return;
+      if (!fixed[r][c]) {
+        selected = { r, c };
+        renderPyramid();
+      }
+    }
+
+    function pressDigit(digit) {
+      if (!selected || pyramidSolved) return;
       const { r, c } = selected;
       if (fixed[r][c]) return;
-      if (userInput[r][c].length >= 4) return;
-      userInput[r][c] += digit;
+      const current = userInput[r][c];
+      if (current.length >= 4) return;
+      if (current === '0') {
+        userInput[r][c] = digit;
+      } else {
+        userInput[r][c] = current + digit;
+      }
       statusGrid[r][c] = '';
       renderPyramid();
       playClickSound();
     }
 
     function pressBackspace() {
-      if (!selected) return;
+      if (!selected || pyramidSolved) return;
       const { r, c } = selected;
       if (fixed[r][c]) return;
       userInput[r][c] = userInput[r][c].slice(0, -1);
       statusGrid[r][c] = '';
       renderPyramid();
+    }
+
+    function giveHint() {
+      if (pyramidSolved) return;
+      let target = null;
+
+      if (selected && !fixed[selected.r][selected.c] && Number(userInput[selected.r][selected.c]) !== solution[selected.r][selected.c]) {
+        target = selected;
+      } else {
+        for (let r = rows - 1; r >= 0 && !target; r--) {
+          for (let c = 0; c <= r; c++) {
+            if (!fixed[r][c] && Number(userInput[r][c]) !== solution[r][c]) {
+              target = { r, c };
+              break;
+            }
+          }
+        }
+      }
+
+      if (!target) return;
+      usedHint = true;
+      userInput[target.r][target.c] = String(solution[target.r][target.c]);
+      statusGrid[target.r][target.c] = 'correct';
+      selected = target;
+      renderPyramid();
+      document.getElementById('feedbackMsg').textContent = '✨ Hint udfyldte ét felt for dig.';
+      playClickSound();
     }
 
     function checkPyramid() {
@@ -631,11 +676,18 @@
       const msgEl = document.getElementById('feedbackMsg');
 
       if (allCorrect) {
-        solvedCount++;
-        localStorage.setItem('talPyramideSolved', String(solvedCount));
-        document.getElementById('solvedDisplay').textContent = solvedCount;
-        msgEl.textContent = '🎉 Rigtigt! Du har løst hele pyramiden!';
-        playWinSound();
+        if (!pyramidSolved) {
+          pyramidSolved = true;
+          if (!usedHint) {
+            solvedCount++;
+            localStorage.setItem('talPyramideSolved', String(solvedCount));
+            document.getElementById('solvedDisplay').textContent = solvedCount;
+          }
+          playWinSound();
+        }
+        msgEl.textContent = usedHint
+          ? '🎉 Pyramiden er fuldført med hint! Klik "Ny pyramide" for næste.'
+          : '🎉 Rigtigt! Du har løst hele pyramiden!';
       } else if (missingCount > 0) {
         msgEl.textContent = `Næsten! Der mangler stadig ${missingCount} felter. De røde skal rettes.`;
         playWrongSound();
@@ -645,7 +697,6 @@
       }
     }
 
-    // Fysisk tastatur
     window.addEventListener('keydown', e => {
       if (!selected) return;
       if (e.key >= '0' && e.key <= '9') {
@@ -653,12 +704,23 @@
       } else if (e.key === 'Backspace') {
         e.preventDefault();
         pressBackspace();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        moveSelection(-1, 0);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        moveSelection(1, 0);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        moveSelection(0, -1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        moveSelection(0, 1);
       } else if (e.key === 'Enter') {
         checkPyramid();
       }
     });
 
-    // Lydeffekter & Tema
     let sharedCtx = null;
     function getCtx() {
       if (!sharedCtx) {
@@ -713,7 +775,9 @@
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
-      document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+      const btn = document.getElementById('soundBtn');
+      btn.textContent = soundEnabled ? '🔊' : '🔇';
+      btn.blur();
     }
 
     function toggleTheme() {
@@ -723,6 +787,7 @@
       } else {
         html.setAttribute('data-theme', 'dark'); btn.textContent = '☀️'; localStorage.setItem('theme', 'dark');
       }
+      btn.blur();
     }
 
     (function init() {
