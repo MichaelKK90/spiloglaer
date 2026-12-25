@@ -389,6 +389,50 @@
       border-color: var(--primary);
     }
 
+    /* Lilla Skoleskak-sektion */
+    .filter-pill[data-subject="Skoleskak"] {
+      border-color: #c4b5fd;
+      color: #6d28d9;
+      background-color: #f5f3ff;
+    }
+
+    .filter-pill[data-subject="Skoleskak"]:hover {
+      border-color: #8b5cf6;
+      background-color: #ede9fe;
+    }
+
+    .filter-pill[data-subject="Skoleskak"].active {
+      background-color: #7c3aed;
+      border-color: #6d28d9;
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .filter-pill[data-subject="Skoleskak"] {
+      background-color: rgba(139, 92, 246, 0.16);
+      border-color: rgba(167, 139, 250, 0.45);
+      color: #ddd6fe;
+    }
+
+    [data-theme="dark"] .filter-pill[data-subject="Skoleskak"].active {
+      background-color: #8b5cf6;
+      border-color: #a78bfa;
+      color: #ffffff;
+    }
+
+    .game-card[data-fag="skoleskak"] {
+      border-color: #c4b5fd;
+    }
+
+    .game-card[data-fag="skoleskak"] .badge-subject {
+      background-color: #7c3aed;
+      border-color: #6d28d9;
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .game-card[data-fag="skoleskak"] {
+      border-color: rgba(167, 139, 250, 0.5);
+    }
+
     /* Game Grid */
     .games-grid {
       display: grid;
@@ -585,6 +629,7 @@
           <button class="filter-pill" data-subject="Matematik" onclick="setSubject('Matematik')">Matematik</button>
           <button class="filter-pill" data-subject="Engelsk" onclick="setSubject('Engelsk')">Engelsk</button>
           <button class="filter-pill" data-subject="Natur/Teknik" onclick="setSubject('Natur/Teknik')">Natur/Teknik</button>
+          <button class="filter-pill" data-subject="Skoleskak" onclick="setSubject('Skoleskak')">Skoleskak</button>
         </div>
       </section>
 
@@ -731,7 +776,7 @@
         title: "Bondeskak",
         description: "Spil 8x8 bondeskak mod en ven (med auto-rotation) eller mod computeren!",
         image: "images/bondeskak.webp",
-        subject: "Matematik",
+        subject: "Skoleskak",
         group: "store,smaa",
         url: "Spil/bondeskak.html",
         ready: true
@@ -809,24 +854,23 @@
         ready: true
       },
       {
-      title: "Fort-Knight",
+        title: "Fort-Knight",
         description: "Skak-battle royale: Stormen fjerner yderste række hvert 3. minut – sidste hest vinder!",
         image: "images/fort-knight.webp",
-        subject: "Matematik",
+        subject: "Skoleskak",
         group: "store",
         url: "Spil/fort-knight.html",
         ready: true
       },
-       {
+      {
         title: "De sultne heste",
         description: "Den hest som har spist flest æbler, når spillet er slut vinder!",
         image: "images/heste.webp",
-        subject: "Matematik",
+        subject: "Skoleskak",
         group: "smaa",
         url: "Spil/sultne-heste.html",
         ready: true
-      },
-      
+      }
     ];
 
     let currentSection = 'hjem';
@@ -968,4 +1012,4 @@
   </script>
 </body>
 </html>
-```[cite: 3]
+```[cite: 6]
