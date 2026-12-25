@@ -698,41 +698,281 @@
   </main>
 
   <script>
-    const WORDS = {
-      navneord: [
-        "kat", "hund", "sol", "bil", "bog", "hus", "træ", "sko", "bold", "fisk",
-        "stol", "bord", "hat", "ugle", "frø", "æble", "bro", "sky", "måne", "tog",
-        "skib", "dør", "pen", "sten", "bjørn", "ko", "hest", "fugl", "blomst", "æsel",
-        "cykel", "lampe", "seng", "skov", "strand", "ø", "bjerg", "flod", "sø",
-        "stjerne", "blad", "gren", "rod", "frugt", "banan", "pære", "kage", "is", "suppe",
-        "brød", "ost", "æg", "mælk", "ske", "gaffel", "kniv", "tallerken", "taske", "nøgle",
-        "ur", "spejl", "tæppe", "pude", "dyne", "vindue", "tag", "have", "gynge", "rutsjebane",
-        "drage", "robot", "bamse", "dukke", "tromme", "fløjte", "guitar", "klaver", "krone", "sværd",
-        "slot", "kirke", "skole", "klasse", "tavle", "kridt", "viskelæder", "lineal", "mappe", "brev"
-      ],
-      udsagnsord: [
-        "løb", "hop", "sov", "spis", "drik", "syng", "dans", "læs", "skriv", "flyv",
-        "svøm", "kig", "råb", "græd", "grin", "gå", "sid", "stå", "kast", "grib",
-        "byg", "mal", "spark", "vink", "gem", "find", "åbn", "køb", "hent", "lyt",
-        "hvisk", "smil", "suk", "host", "nys", "gab", "stræk", "bøj", "kravl", "klatre",
-        "glide", "rulle", "tril", "skub", "træk", "løft", "bær", "slip", "hold", "gemme",
-        "vask", "tør", "red", "bag", "kog", "steg", "skær", "rør", "hæld", "smag",
-        "tegne", "farvelæg", "klip", "lim", "fold", "tæl", "regn", "spørg", "svar", "forklar",
-        "hjælp", "del", "lån", "byt", "vind", "tab", "hepp", "juble", "klap", "tramp",
-        "drøm", "tænk", "husk", "glem", "vent", "skynd", "stop", "start", "hvile", "vågn"
-      ],
-      "tillægsord": [
-        "glad", "sur", "rød", "blå", "gul", "grøn", "stor", "lille", "ny", "gammel",
-        "varm", "kold", "hurtig", "langsom", "høj", "lav", "blød", "hård", "sød", "tung",
-        "våd", "tør", "mørk", "træt", "modig", "smuk", "doven", "klog", "frisk", "tyk",
-        "tynd", "bred", "smal", "dyb", "flad", "rund", "firkantet", "spids", "sløv", "skarp",
-        "ren", "beskidt", "pæn", "grim", "sjov", "kedelig", "spændende", "rolig", "vild", "tam",
-        "stærk", "svag", "syg", "rask", "ung", "gnaven", "venlig", "ond", "ærlig", "drilsk",
-        "rig", "fattig", "dyr", "billig", "fuld", "tom", "åben", "lukket", "nem", "svær",
-        "klar", "uklar", "glat", "ru", "sprød", "sej", "mør", "salt", "bitter",
-        "lilla", "orange", "rosa", "brun", "sort", "hvid", "grå", "gylden", "sølv", "stolt"
-      ]
-    };
+    // Hvert ord kan have én eller flere gyldige ordklasser (f.eks. "smil" -> ["navneord", "udsagnsord"]).
+    const WORD_ENTRIES = [
+      // Navneord
+      { word: "kat", categories: ["navneord"] },
+      { word: "hund", categories: ["navneord"] },
+      { word: "sol", categories: ["navneord"] },
+      { word: "bil", categories: ["navneord"] },
+      { word: "bog", categories: ["navneord"] },
+      { word: "hus", categories: ["navneord"] },
+      { word: "træ", categories: ["navneord"] },
+      { word: "sko", categories: ["navneord"] },
+      { word: "bold", categories: ["navneord"] },
+      { word: "fisk", categories: ["navneord"] },
+      { word: "stol", categories: ["navneord"] },
+      { word: "bord", categories: ["navneord"] },
+      { word: "hat", categories: ["navneord"] },
+      { word: "ugle", categories: ["navneord"] },
+      { word: "frø", categories: ["navneord"] },
+      { word: "æble", categories: ["navneord"] },
+      { word: "bro", categories: ["navneord"] },
+      { word: "sky", categories: ["navneord"] },
+      { word: "måne", categories: ["navneord"] },
+      { word: "tog", categories: ["navneord"] },
+      { word: "skib", categories: ["navneord"] },
+      { word: "dør", categories: ["navneord"] },
+      { word: "pen", categories: ["navneord"] },
+      { word: "sten", categories: ["navneord"] },
+      { word: "bjørn", categories: ["navneord"] },
+      { word: "ko", categories: ["navneord"] },
+      { word: "hest", categories: ["navneord"] },
+      { word: "fugl", categories: ["navneord"] },
+      { word: "blomst", categories: ["navneord"] },
+      { word: "æsel", categories: ["navneord"] },
+      { word: "cykel", categories: ["navneord"] },
+      { word: "lampe", categories: ["navneord"] },
+      { word: "seng", categories: ["navneord"] },
+      { word: "skov", categories: ["navneord"] },
+      { word: "strand", categories: ["navneord"] },
+      { word: "ø", categories: ["navneord"] },
+      { word: "bjerg", categories: ["navneord"] },
+      { word: "flod", categories: ["navneord"] },
+      { word: "sø", categories: ["navneord"] },
+      { word: "stjerne", categories: ["navneord"] },
+      { word: "blad", categories: ["navneord"] },
+      { word: "gren", categories: ["navneord"] },
+      { word: "rod", categories: ["navneord"] },
+      { word: "frugt", categories: ["navneord"] },
+      { word: "banan", categories: ["navneord"] },
+      { word: "pære", categories: ["navneord"] },
+      { word: "kage", categories: ["navneord"] },
+      { word: "is", categories: ["navneord"] },
+      { word: "suppe", categories: ["navneord"] },
+      { word: "brød", categories: ["navneord"] },
+      { word: "ost", categories: ["navneord"] },
+      { word: "æg", categories: ["navneord"] },
+      { word: "mælk", categories: ["navneord"] },
+      { word: "ske", categories: ["navneord"] },
+      { word: "gaffel", categories: ["navneord"] },
+      { word: "kniv", categories: ["navneord"] },
+      { word: "tallerken", categories: ["navneord"] },
+      { word: "taske", categories: ["navneord"] },
+      { word: "nøgle", categories: ["navneord"] },
+      { word: "ur", categories: ["navneord"] },
+      { word: "spejl", categories: ["navneord"] },
+      { word: "tæppe", categories: ["navneord"] },
+      { word: "pude", categories: ["navneord"] },
+      { word: "dyne", categories: ["navneord"] },
+      { word: "vindue", categories: ["navneord"] },
+      { word: "tag", categories: ["navneord"] },
+      { word: "have", categories: ["navneord"] },
+      { word: "gynge", categories: ["navneord", "udsagnsord"] },
+      { word: "rutsjebane", categories: ["navneord"] },
+      { word: "drage", categories: ["navneord"] },
+      { word: "robot", categories: ["navneord"] },
+      { word: "bamse", categories: ["navneord"] },
+      { word: "dukke", categories: ["navneord"] },
+      { word: "tromme", categories: ["navneord", "udsagnsord"] },
+      { word: "fløjte", categories: ["navneord", "udsagnsord"] },
+      { word: "guitar", categories: ["navneord"] },
+      { word: "klaver", categories: ["navneord"] },
+      { word: "krone", categories: ["navneord"] },
+      { word: "sværd", categories: ["navneord"] },
+      { word: "slot", categories: ["navneord"] },
+      { word: "kirke", categories: ["navneord"] },
+      { word: "skole", categories: ["navneord"] },
+      { word: "klasse", categories: ["navneord"] },
+      { word: "tavle", categories: ["navneord"] },
+      { word: "kridt", categories: ["navneord"] },
+      { word: "viskelæder", categories: ["navneord"] },
+      { word: "lineal", categories: ["navneord"] },
+      { word: "mappe", categories: ["navneord"] },
+      { word: "brev", categories: ["navneord"] },
+
+      // Udsagnsord (og ord der også er navneord)
+      { word: "løb", categories: ["udsagnsord"] },
+      { word: "hop", categories: ["udsagnsord", "navneord"] },
+      { word: "sov", categories: ["udsagnsord"] },
+      { word: "spis", categories: ["udsagnsord"] },
+      { word: "drik", categories: ["udsagnsord"] },
+      { word: "syng", categories: ["udsagnsord"] },
+      { word: "dans", categories: ["udsagnsord", "navneord"] },
+      { word: "læs", categories: ["udsagnsord"] },
+      { word: "skriv", categories: ["udsagnsord"] },
+      { word: "flyv", categories: ["udsagnsord"] },
+      { word: "svøm", categories: ["udsagnsord"] },
+      { word: "kig", categories: ["udsagnsord", "navneord"] },
+      { word: "råb", categories: ["udsagnsord", "navneord"] },
+      { word: "græd", categories: ["udsagnsord"] },
+      { word: "grin", categories: ["udsagnsord", "navneord"] },
+      { word: "gå", categories: ["udsagnsord"] },
+      { word: "sid", categories: ["udsagnsord"] },
+      { word: "stå", categories: ["udsagnsord"] },
+      { word: "kast", categories: ["udsagnsord", "navneord"] },
+      { word: "grib", categories: ["udsagnsord"] },
+      { word: "byg", categories: ["udsagnsord"] },
+      { word: "mal", categories: ["udsagnsord"] },
+      { word: "spark", categories: ["udsagnsord", "navneord"] },
+      { word: "vink", categories: ["udsagnsord", "navneord"] },
+      { word: "gem", categories: ["udsagnsord"] },
+      { word: "find", categories: ["udsagnsord"] },
+      { word: "åbn", categories: ["udsagnsord"] },
+      { word: "køb", categories: ["udsagnsord", "navneord"] },
+      { word: "hent", categories: ["udsagnsord"] },
+      { word: "lyt", categories: ["udsagnsord"] },
+      { word: "hvisk", categories: ["udsagnsord"] },
+      { word: "smil", categories: ["udsagnsord", "navneord"] },
+      { word: "suk", categories: ["udsagnsord", "navneord"] },
+      { word: "host", categories: ["udsagnsord", "navneord"] },
+      { word: "nys", categories: ["udsagnsord", "navneord"] },
+      { word: "gab", categories: ["udsagnsord", "navneord"] },
+      { word: "stræk", categories: ["udsagnsord"] },
+      { word: "bøj", categories: ["udsagnsord"] },
+      { word: "kravl", categories: ["udsagnsord"] },
+      { word: "klatre", categories: ["udsagnsord"] },
+      { word: "glide", categories: ["udsagnsord"] },
+      { word: "rulle", categories: ["udsagnsord", "navneord"] },
+      { word: "tril", categories: ["udsagnsord"] },
+      { word: "skub", categories: ["udsagnsord", "navneord"] },
+      { word: "træk", categories: ["udsagnsord", "navneord"] },
+      { word: "løft", categories: ["udsagnsord", "navneord"] },
+      { word: "bær", categories: ["udsagnsord"] },
+      { word: "slip", categories: ["udsagnsord"] },
+      { word: "hold", categories: ["udsagnsord", "navneord"] },
+      { word: "gemme", categories: ["udsagnsord"] },
+      { word: "vask", categories: ["udsagnsord", "navneord"] },
+      { word: "red", categories: ["udsagnsord"] },
+      { word: "bag", categories: ["udsagnsord"] },
+      { word: "kog", categories: ["udsagnsord"] },
+      { word: "steg", categories: ["udsagnsord", "navneord"] },
+      { word: "skær", categories: ["udsagnsord"] },
+      { word: "rør", categories: ["udsagnsord"] },
+      { word: "hæld", categories: ["udsagnsord"] },
+      { word: "smag", categories: ["udsagnsord", "navneord"] },
+      { word: "tegne", categories: ["udsagnsord"] },
+      { word: "farvelæg", categories: ["udsagnsord"] },
+      { word: "klip", categories: ["udsagnsord", "navneord"] },
+      { word: "lim", categories: ["udsagnsord", "navneord"] },
+      { word: "fold", categories: ["udsagnsord", "navneord"] },
+      { word: "tæl", categories: ["udsagnsord"] },
+      { word: "regn", categories: ["udsagnsord", "navneord"] },
+      { word: "spørg", categories: ["udsagnsord"] },
+      { word: "svar", categories: ["udsagnsord", "navneord"] },
+      { word: "forklar", categories: ["udsagnsord"] },
+      { word: "hjælp", categories: ["udsagnsord", "navneord"] },
+      { word: "del", categories: ["udsagnsord", "navneord"] },
+      { word: "lån", categories: ["udsagnsord", "navneord"] },
+      { word: "byt", categories: ["udsagnsord", "navneord"] },
+      { word: "vind", categories: ["udsagnsord"] },
+      { word: "tab", categories: ["udsagnsord", "navneord"] },
+      { word: "hepp", categories: ["udsagnsord"] },
+      { word: "juble", categories: ["udsagnsord"] },
+      { word: "klap", categories: ["udsagnsord", "navneord"] },
+      { word: "tramp", categories: ["udsagnsord", "navneord"] },
+      { word: "drøm", categories: ["udsagnsord", "navneord"] },
+      { word: "tænk", categories: ["udsagnsord"] },
+      { word: "husk", categories: ["udsagnsord"] },
+      { word: "glem", categories: ["udsagnsord"] },
+      { word: "vent", categories: ["udsagnsord"] },
+      { word: "skynd", categories: ["udsagnsord"] },
+      { word: "stop", categories: ["udsagnsord", "navneord"] },
+      { word: "start", categories: ["udsagnsord", "navneord"] },
+      { word: "hvile", categories: ["udsagnsord", "navneord"] },
+      { word: "vågn", categories: ["udsagnsord"] },
+
+      // Tillægsord
+      { word: "glad", categories: ["tillægsord"] },
+      { word: "sur", categories: ["tillægsord"] },
+      { word: "rød", categories: ["tillægsord"] },
+      { word: "blå", categories: ["tillægsord"] },
+      { word: "gul", categories: ["tillægsord"] },
+      { word: "grøn", categories: ["tillægsord"] },
+      { word: "stor", categories: ["tillægsord"] },
+      { word: "lille", categories: ["tillægsord"] },
+      { word: "ny", categories: ["tillægsord"] },
+      { word: "gammel", categories: ["tillægsord"] },
+      { word: "varm", categories: ["tillægsord"] },
+      { word: "kold", categories: ["tillægsord"] },
+      { word: "hurtig", categories: ["tillægsord"] },
+      { word: "langsom", categories: ["tillægsord"] },
+      { word: "høj", categories: ["tillægsord"] },
+      { word: "lav", categories: ["tillægsord"] },
+      { word: "blød", categories: ["tillægsord"] },
+      { word: "hård", categories: ["tillægsord"] },
+      { word: "sød", categories: ["tillægsord"] },
+      { word: "tung", categories: ["tillægsord"] },
+      { word: "våd", categories: ["tillægsord"] },
+      { word: "tør", categories: ["tillægsord", "udsagnsord"] },
+      { word: "mørk", categories: ["tillægsord"] },
+      { word: "træt", categories: ["tillægsord"] },
+      { word: "modig", categories: ["tillægsord"] },
+      { word: "smuk", categories: ["tillægsord"] },
+      { word: "doven", categories: ["tillægsord"] },
+      { word: "klog", categories: ["tillægsord"] },
+      { word: "frisk", categories: ["tillægsord"] },
+      { word: "tyk", categories: ["tillægsord"] },
+      { word: "tynd", categories: ["tillægsord"] },
+      { word: "bred", categories: ["tillægsord"] },
+      { word: "smal", categories: ["tillægsord"] },
+      { word: "dyb", categories: ["tillægsord"] },
+      { word: "flad", categories: ["tillægsord"] },
+      { word: "rund", categories: ["tillægsord"] },
+      { word: "firkantet", categories: ["tillægsord"] },
+      { word: "spids", categories: ["tillægsord"] },
+      { word: "sløv", categories: ["tillægsord"] },
+      { word: "skarp", categories: ["tillægsord"] },
+      { word: "ren", categories: ["tillægsord"] },
+      { word: "beskidt", categories: ["tillægsord"] },
+      { word: "pæn", categories: ["tillægsord"] },
+      { word: "grim", categories: ["tillægsord"] },
+      { word: "sjov", categories: ["tillægsord"] },
+      { word: "kedelig", categories: ["tillægsord"] },
+      { word: "spændende", categories: ["tillægsord"] },
+      { word: "rolig", categories: ["tillægsord"] },
+      { word: "vild", categories: ["tillægsord"] },
+      { word: "tam", categories: ["tillægsord"] },
+      { word: "stærk", categories: ["tillægsord"] },
+      { word: "svag", categories: ["tillægsord"] },
+      { word: "syg", categories: ["tillægsord"] },
+      { word: "rask", categories: ["tillægsord"] },
+      { word: "ung", categories: ["tillægsord"] },
+      { word: "gnaven", categories: ["tillægsord"] },
+      { word: "venlig", categories: ["tillægsord"] },
+      { word: "ond", categories: ["tillægsord"] },
+      { word: "ærlig", categories: ["tillægsord"] },
+      { word: "drilsk", categories: ["tillægsord"] },
+      { word: "rig", categories: ["tillægsord"] },
+      { word: "fattig", categories: ["tillægsord"] },
+      { word: "dyr", categories: ["tillægsord", "navneord"] },
+      { word: "billig", categories: ["tillægsord"] },
+      { word: "fuld", categories: ["tillægsord"] },
+      { word: "tom", categories: ["tillægsord"] },
+      { word: "åben", categories: ["tillægsord"] },
+      { word: "lukket", categories: ["tillægsord"] },
+      { word: "nem", categories: ["tillægsord"] },
+      { word: "svær", categories: ["tillægsord"] },
+      { word: "klar", categories: ["tillægsord"] },
+      { word: "uklar", categories: ["tillægsord"] },
+      { word: "glat", categories: ["tillægsord"] },
+      { word: "ru", categories: ["tillægsord"] },
+      { word: "sprød", categories: ["tillægsord"] },
+      { word: "sej", categories: ["tillægsord"] },
+      { word: "mør", categories: ["tillægsord"] },
+      { word: "salt", categories: ["tillægsord", "navneord"] },
+      { word: "bitter", categories: ["tillægsord"] },
+      { word: "lilla", categories: ["tillægsord"] },
+      { word: "orange", categories: ["tillægsord"] },
+      { word: "rosa", categories: ["tillægsord"] },
+      { word: "brun", categories: ["tillægsord"] },
+      { word: "sort", categories: ["tillægsord"] },
+      { word: "hvid", categories: ["tillægsord"] },
+      { word: "grå", categories: ["tillægsord"] },
+      { word: "gylden", categories: ["tillægsord"] },
+      { word: "sølv", categories: ["tillægsord", "navneord"] },
+      { word: "stolt", categories: ["tillægsord"] }
+    ];
 
     const MODE_LABELS = {
       navneord: "Navneord",
@@ -884,38 +1124,34 @@
       return a;
     }
 
+    function matchesSelectedMode(entry) {
+      return entry.categories.includes(selectedMode);
+    }
+
     function refillDecks() {
       const activeWords = new Set(ducks.map(d => d.word));
-      targetDeck = shuffle(WORDS[selectedMode].filter(w => !activeWords.has(w)));
-      if (targetDeck.length === 0) targetDeck = shuffle([...WORDS[selectedMode]]);
+      const targets = WORD_ENTRIES.filter(e => e.categories.includes(selectedMode) && !activeWords.has(e.word));
+      const others = WORD_ENTRIES.filter(e => !e.categories.includes(selectedMode) && !activeWords.has(e.word));
 
-      const others = [];
-      for (const [cat, list] of Object.entries(WORDS)) {
-        if (cat === selectedMode) continue;
-        for (const w of list) {
-          if (!activeWords.has(w)) others.push({ word: w, category: cat });
-        }
-      }
-      otherDeck = shuffle(others);
-      if (otherDeck.length === 0) {
-        for (const [cat, list] of Object.entries(WORDS)) {
-          if (cat !== selectedMode) list.forEach(w => otherDeck.push({ word: w, category: cat }));
-        }
-        otherDeck = shuffle(otherDeck);
-      }
+      targetDeck = shuffle(targets.length ? targets : WORD_ENTRIES.filter(e => e.categories.includes(selectedMode)));
+      otherDeck = shuffle(others.length ? others : WORD_ENTRIES.filter(e => !e.categories.includes(selectedMode)));
     }
 
     function nextWordItem(forceTarget = false) {
-      const targetCount = ducks.filter(d => d.category === selectedMode).length;
+      const targetCount = ducks.filter(matchesSelectedMode).length;
       const wantTarget = forceTarget || targetCount === 0 ? true : Math.random() < 0.45;
 
       if (wantTarget) {
         if (targetDeck.length === 0) refillDecks();
-        return { word: targetDeck.pop(), category: selectedMode };
+        return targetDeck.pop();
       } else {
         if (otherDeck.length === 0) refillDecks();
         return otherDeck.pop();
       }
+    }
+
+    function formatCategories(categories) {
+      return categories.map(c => MODE_LABELS[c].toLowerCase()).join(" og ");
     }
 
     function updateHud() {
@@ -997,7 +1233,7 @@
         age: 0,
         phase: Math.random() * Math.PI * 2,
         word: item.word,
-        category: item.category
+        categories: item.categories
       };
 
       el.addEventListener("pointerdown", (e) => {
@@ -1018,7 +1254,7 @@
       ducks.splice(idx, 1);
       duck.el.remove();
 
-      if (duck.category === selectedMode) {
+      if (matchesSelectedMode(duck)) {
         hits++;
         streak++;
         if (streak > bestStreak) bestStreak = streak;
@@ -1026,7 +1262,10 @@
         score += 10 + bonus;
         playSound("good");
         spawnPop(duck.x, duck.y, `+${10 + bonus}`, true);
-        document.getElementById("toast").textContent = `Rigtigt! "${duck.word}" er et ${MODE_LABELS[duck.category].toLowerCase()}.`;
+        const extraNote = duck.categories.length > 1
+          ? ` (kan både være ${formatCategories(duck.categories)})`
+          : "";
+        document.getElementById("toast").textContent = `Rigtigt! "${duck.word}" passer som ${MODE_LABELS[selectedMode].toLowerCase()}${extraNote}.`;
       } else {
         lives--;
         streak = 0;
@@ -1035,7 +1274,7 @@
         void arena.offsetWidth;
         arena.classList.add("shake", "flash-bad");
         spawnPop(duck.x, duck.y, `−1 ❤️`, false);
-        document.getElementById("toast").textContent = `Forkert! "${duck.word}" er et ${MODE_LABELS[duck.category].toLowerCase()}, ikke ${MODE_LABELS[selectedMode].toLowerCase()}.`;
+        document.getElementById("toast").textContent = `Forkert! "${duck.word}" er ${formatCategories(duck.categories)}, ikke ${MODE_LABELS[selectedMode].toLowerCase()}.`;
       }
 
       updateHud();
@@ -1045,7 +1284,7 @@
         return;
       }
 
-      if (!ducks.some(d => d.category === selectedMode)) {
+      if (!ducks.some(matchesSelectedMode)) {
         spawnDuck(true);
       }
     }
@@ -1073,7 +1312,7 @@
       spawnTimer += dt;
       if (spawnTimer >= 1.15) {
         spawnTimer = 0;
-        spawnDuck(!ducks.some(d => d.category === selectedMode));
+        spawnDuck(!ducks.some(matchesSelectedMode));
       }
 
       const width = arena.clientWidth;
@@ -1109,7 +1348,7 @@
         d.el.style.top = `${d.y}px`;
       }
 
-      if (running && !ducks.some(d => d.category === selectedMode)) {
+      if (running && !ducks.some(matchesSelectedMode)) {
         spawnDuck(true);
       }
 
