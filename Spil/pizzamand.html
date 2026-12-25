@@ -465,34 +465,43 @@
     [data-theme="dark"] .feedback.good { color: #86efac; }
     [data-theme="dark"] .feedback.bad { color: #fca5a5; }
 
-    /* Pizzamand-popup (billedet har allerede sin egen taleboble) */
+    /* Stor pizzamand-popup midt på skærmen */
     .chef-popup {
       position: fixed;
-      right: 24px;
-      bottom: 18px;
-      z-index: 50;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(3px);
       opacity: 0;
-      transform: translateY(32px) scale(0.92);
       pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.25s ease;
     }
 
     .chef-popup.show {
       opacity: 1;
-      transform: translateY(0) scale(1);
     }
 
     .chef-img {
-      width: 168px;
-      max-width: 42vw;
+      width: min(440px, 84vw);
+      max-height: 76vh;
       height: auto;
+      object-fit: contain;
       display: block;
-      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.28));
+      transform: translateY(36px) scale(0.72);
+      transition: transform 0.36s cubic-bezier(0.22, 1.25, 0.36, 1);
+      filter: drop-shadow(0 20px 44px rgba(0, 0, 0, 0.4));
+    }
+
+    .chef-popup.show .chef-img {
+      transform: translateY(0) scale(1);
     }
 
     @media (max-width: 780px) {
       .pizza-grid { grid-template-columns: 1fr; }
-      .chef-popup { right: 12px; bottom: 12px; }
     }
   </style>
 </head>
@@ -852,7 +861,7 @@
       clearTimeout(chefTimer);
       chefTimer = setTimeout(() => {
         popup.classList.remove("show");
-      }, 1700);
+      }, 2000);
     }
 
     function checkAnswer() {
@@ -886,7 +895,7 @@
         setTimeout(() => {
           taskIndex += 1;
           loadProblem(taskIndex);
-        }, 1600);
+        }, 2000);
       } else {
         playTone(200);
         if (d === problem.a.den + problem.b.den) {
