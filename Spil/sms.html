@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="da" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Texting Trouble</title>
+  <style>
+    :root {
+      --bg-top: #7ec8ff;
+      --bg-bottom: #dff3ff;
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --card-border: rgba(255, 255, 255, 0.95);
+      --text: #16324f;
+      --muted: #4b6b8a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --good: #16a34a;
+      --good-bg: #dcfce7;
+      --bad: #dc2626;
+      --bad-bg: #fee2e2;
+      --hint-bg: #fef3c7;
+      --hint-text: #92400e;
+      --phone-frame: #1e293b;
+      --phone-screen: #f1f5f9;
+      --bubble-in: #ffffff;
+      --bubble-out: #2563eb;
+      --shadow: 0 18px 40px rgba(15, 45, 75, 0.16);
+      --chip-bg: rgba(255, 255, 255, 0.72);
+    }
+
+    html[data-theme="dark"] {
+      --bg-top: #0b1630;
+      --bg-bottom: #172b52;
+      --card-bg: rgba(18, 30, 56, 0.88);
+      --card-border: rgba(148, 163, 184, 0.22);
+      --text: #eef4ff;
+      --muted: #a6bbd8;
+      --accent: #60a5fa;
+      --accent-hover: #3b82f6;
+      --good: #4ade80;
+      --good-bg: rgba(22, 163, 74, 0.22);
+      --bad: #f87171;
+      --bad-bg: rgba(220, 38, 38, 0.22);
+      --hint-bg: rgba(245, 158, 11, 0.2);
+      --hint-text: #fde68a;
+      --phone-frame: #020617;
+      --phone-screen: #0f172a;
+      --bubble-in: #1e293b;
+      --bubble-out: #2563eb;
+      --shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+      --chip-bg: rgba(30, 41, 59, 0.8);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+      overflow-x: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
+      position: relative;
+    }
+
+    .sky-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.82);
+      border-radius: 999px;
+      animation: drift linear infinite;
+      transition: opacity 0.4s ease;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .cloud.c1 { width: 150px; height: 48px; top: 10%; left: -180px; animation-duration: 42s; }
+    .cloud.c1::before { width: 64px; height: 64px; top: -32px; left: 22px; }
+    .cloud.c1::after { width: 48px; height: 48px; top: -22px; right: 24px; }
+
+    .cloud.c2 { width: 190px; height: 56px; top: 28%; left: -220px; animation-duration: 56s; animation-delay: -18s; opacity: 0.7; }
+    .cloud.c2::before { width: 78px; height: 78px; top: -38px; left: 32px; }
+    .cloud.c2::after { width: 58px; height: 58px; top: -26px; right: 32px; }
+
+    .cloud.c3 { width: 130px; height: 42px; top: 72%; left: -160px; animation-duration: 48s; animation-delay: -30s; opacity: 0.6; }
+    .cloud.c3::before { width: 54px; height: 54px; top: -26px; left: 18px; }
+    .cloud.c3::after { width: 42px; height: 42px; top: -18px; right: 20px; }
+
+    html[data-theme="dark"] .cloud { opacity: 0; }
+
+    @keyframes drift {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 300px)); }
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    html[data-theme="dark"] .stars { opacity: 1; }
+
+    .star {
+      position: absolute;
+      background: #ffffff;
+      border-radius: 50%;
+      animation: twinkle 3s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--card-border);
+      background: var(--chip-bg);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-pill:hover { transform: translateY(-1px); }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      padding: 24px;
+    }
+
+    .hidden { display: none !important; }
+
+    .hero {
+      text-align: center;
+      padding: 10px 0 6px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      font-size: 2.8rem;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 5vw, 2.5rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.02rem;
+      max-width: 520px;
+      margin: 0 auto 22px;
+      line-height: 1.5;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 480px;
+      margin: 0 auto 22px;
+    }
+
+    .mode-btn {
+      border: 2px solid transparent;
+      background: var(--chip-bg);
+      color: var(--text);
+      padding: 12px 8px;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn:hover { transform: translateY(-2px); }
+
+    .mode-btn.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .primary-btn {
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 14px 32px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.32);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .rocket-track {
+      position: relative;
+      height: 12px;
+      background: rgba(148, 163, 184, 0.32);
+      border-radius: 999px;
+      margin: 10px 0 22px;
+    }
+
+    .rocket-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #2563eb);
+      transition: width 0.35s ease;
+    }
+
+    .rocket-icon {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      transform: translate(-50%, -50%) rotate(45deg);
+      font-size: 1.45rem;
+      transition: left 0.35s ease;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+    }
+
+    .phone {
+      max-width: 440px;
+      margin: 0 auto 18px;
+      background: var(--phone-frame);
+      border-radius: 30px;
+      padding: 12px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .phone-screen {
+      background: var(--phone-screen);
+      border-radius: 22px;
+      overflow: hidden;
+    }
+
+    .phone-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--card-bg);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .contact-info { flex: 1; }
+    .contact-name { font-weight: 700; font-size: 0.98rem; }
+    .contact-tag { font-size: 0.78rem; color: var(--muted); }
+
+    .chat-area {
+      padding: 16px;
+      min-height: 145px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bubble {
+      max-width: 88%;
+      padding: 11px 15px;
+      border-radius: 18px;
+      font-size: 0.98rem;
+      line-height: 1.42;
+      animation: pop 0.22s ease;
+    }
+
+    .bubble.in {
+      align-self: flex-start;
+      background: var(--bubble-in);
+      color: var(--text);
+      border-bottom-left-radius: 5px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .bubble.out {
+      align-self: flex-end;
+      background: var(--bubble-out);
+      color: #ffffff;
+      border-bottom-right-radius: 5px;
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .typing {
+      display: inline-flex;
+      gap: 4px;
+      padding: 12px 16px;
+      background: var(--bubble-in);
+      border-radius: 18px;
+      width: fit-content;
+    }
+
+    .typing span {
+      width: 7px;
+      height: 7px;
+      background: var(--muted);
+      border-radius: 50%;
+      animation: bounce 1.1s infinite ease-in-out;
+    }
+
+    .typing span:nth-child(2) { animation-delay: 0.15s; }
+    .typing span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 16px;
+      border: 2px solid rgba(148, 163, 184, 0.32);
+      background: var(--card-bg);
+      color: var(--text);
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
+    .opt-btn:disabled { cursor: default; }
+
+    .opt-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.22);
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.correct {
+      border-color: var(--good);
+      background: var(--good-bg);
+    }
+
+    .opt-btn.wrong {
+      border-color: var(--bad);
+      background: var(--bad-bg);
+      opacity: 0.85;
+    }
+
+    .feedback {
+      max-width: 480px;
+      margin: 14px auto 0;
+      padding: 13px 16px;
+      border-radius: 16px;
+      font-size: 0.94rem;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .feedback.show { display: block; animation: pop 0.2s ease; }
+    .feedback.hint { background: var(--hint-bg); color: var(--hint-text); }
+    .feedback.ok { background: var(--good-bg); color: var(--text); }
+    .feedback.err { background: var(--bad-bg); color: var(--text); }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .summary { text-align: center; padding: 10px 0; }
+    .summary h2 { font-size: 1.85rem; margin-bottom: 8px; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    .stat-box {
+      background: var(--chip-bg);
+      border-radius: 18px;
+      padding: 16px 10px;
+    }
+
+    .stat-val { font-size: 1.7rem; font-weight: 800; color: var(--accent); }
+    .stat-lbl { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
+
+    @media (max-width: 520px) {
+      .mode-grid { grid-template-columns: repeat(2, 1fr); }
+      .summary-grid { grid-template-columns: 1fr; }
+      .card { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-layer">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+    <div class="stars" id="stars"></div>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <a href="index.html" class="btn-pill">← Tilbage</a>
+      <div class="topbar-right">
+        <button id="soundToggle" class="btn-pill" type="button" title="Lyd til/fra">🔊 Lyd</button>
+        <button id="themeToggle" class="btn-pill" type="button" title="Skift tema">🌙 Mørk</button>
+      </div>
+    </header>
+
+    <section id="startScreen" class="card">
+      <div class="hero">
+        <div class="hero-badge">📱💬</div>
+        <h1>Texting Trouble</h1>
+        <p>Læs beskeden på telefonen, og vælg det mest naturlige svar på engelsk. Svarmulighederne ligner hinanden – så læs godt efter.</p>
+
+        <div class="mode-grid" id="modeGrid">
+          <button type="button" class="mode-btn active" data-limit="10">10</button>
+          <button type="button" class="mode-btn" data-limit="20">20</button>
+          <button type="button" class="mode-btn" data-limit="30">30</button>
+          <button type="button" class="mode-btn" data-limit="0">Unlimited ∞</button>
+        </div>
+
+        <button id="startBtn" type="button" class="primary-btn">Start spillet</button>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="card hidden">
+      <div class="hud">
+        <div id="progressLabel">Besked 1 / 10</div>
+        <div class="stats">
+          <span id="scoreLabel">⭐ 0</span>
+          <span id="streakLabel">🔥 0</span>
+          <button id="finishBtn" type="button" class="btn-pill hidden">Afslut</button>
+        </div>
+      </div>
+
+      <div class="rocket-track">
+        <div class="rocket-fill" id="rocketFill"></div>
+        <div class="rocket-icon" id="rocketIcon">🚀</div>
+      </div>
+
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="phone-header">
+            <div class="avatar" id="contactAvatar">🙂</div>
+            <div class="contact-info">
+              <div class="contact-name" id="contactName">Alex</div>
+              <div class="contact-tag" id="contactTag">Friend</div>
+            </div>
+          </div>
+          <div class="chat-area" id="chatArea"></div>
+        </div>
+      </div>
+
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="actions">
+        <button id="nextBtn" type="button" class="primary-btn hidden">Næste besked →</button>
+      </div>
+    </section>
+
+    <section id="summaryScreen" class="card hidden">
+      <div class="summary">
+        <div class="hero-badge" id="summaryEmoji">🎉</div>
+        <h2 id="summaryTitle">Godt klaret!</h2>
+        <p style="color: var(--muted);">Her er dit resultat for runden.</p>
+        <div class="summary-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="sumScore">0</div>
+            <div class="stat-lbl">Point</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="sumAcc">0%</div>
+            <div class="stat-lbl">Rigtige i 1. forsøg</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="sumStreak">0</div>
+            <div class="stat-lbl">Bedste streak</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="playAgainBtn" type="button" class="primary-btn">Spil igen</button>
+          <button id="menuBtn" type="button" class="btn-pill">Vælg antal</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const themeToggle = document.getElementById("themeToggle");
+    const savedTheme = localStorage.getItem("tt_theme") || "light";
+    setTheme(savedTheme);
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("tt_theme", theme);
+      themeToggle.textContent = theme === "dark" ? "☀️ Lys" : "🌙 Mørk";
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      setTheme(cur === "dark" ? "light" : "dark");
+    });
+
+    const starsEl = document.getElementById("stars");
+    for (let i = 0; i < 65; i++) {
+      const s = document.createElement("div");
+      s.className = "star";
+      const size = Math.random() * 2.5 + 1;
+      s.style.width = `${size}px`;
+      s.style.height = `${size}px`;
+      s.style.top = `${Math.random() * 100}%`;
+      s.style.left = `${Math.random() * 100}%`;
+      s.style.animationDelay = `${Math.random() * 3}s`;
+      starsEl.appendChild(s);
+    }
+
+    let soundOn = localStorage.getItem("tt_sound") !== "off";
+    const soundToggle = document.getElementById("soundToggle");
+    updateSoundBtn();
+
+    function updateSoundBtn() {
+      soundToggle.textContent = soundOn ? "🔊 Lyd" : "🔇 Lyd";
+    }
+
+    soundToggle.addEventListener("click", () => {
+      soundOn = !soundOn;
+      localStorage.setItem("tt_sound", soundOn ? "on" : "off");
+      updateSoundBtn();
+    });
+
+    function playTone(type) {
+      if (!soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+        if (type === "ok") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === "wrong") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(150, now + 0.18);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        } else if (type === "pop") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(440, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        }
+      } catch (e) {}
+    }
+
+    // Realistiske elevfejl og tone-distraktorer
+    // [id, name, avatar, tag, text, correct, wrong1, wrong2, hint, note]
+    const RAW_MESSAGES = [
+      ["f01","Alex","😎","Friend","Hey! Are you free after school today?","Yeah, I am! What's up?","Yes, I can free.","Yes, I have free.",
+       "Brug 'am' sammen med 'I' og 'free'.","'Are you free?' besvares med 'Yes, I am!' eller 'Yeah, I am!'."],
+      ["f02","Maya","🎧","Friend","Sorry I'm late! My bus didn't show up.","No worries, I just got here.","No problem, I'm arriving yesterday.","Don't worry, you're too late!",
+       "Vælg et venligt svar, der passer til nutid/lige nu.","'No worries, I just got here' = Ingen problem, jeg er lige kommet."],
+      ["f03","Noah","⚽","Friend","Do you want to come over and watch a movie?","Sure! What time should I come?","Sure! What time I should come?","Yes, I want watch movie.",
+       "Tjek spørgsmålsordstillingen efter 'What time'.","I spørgsmål står hjælpeverbet før subjektet: 'What time should I come?'"],
+      ["f04","Emma","📚","Friend","Can I borrow your pencil for a second?","Of course, here you go!","Of course, here you come!","Yes, you can lend me yours.",
+       "Tjek hvilket ord man bruger, når man rækker noget over.","'Here you go!' er den faste vending, når du giver noget."],
+      ["f05","Liam","🎮","Friend","That game was so close! GG!","GG! Want to play one more?","GG! I want playing one more.","GG! Make one more game.",
+       "Brug 'play' om spil – ikke 'make'.","'Want to play one more?' = Vil du spille en mere?"],
+      ["f06","Sofie","🐶","Friend","Look at my new puppy!","Aww, it's so cute!","Aww, they're so cute!","Aww, it's very funny dog.",
+       "En hvalp er ental (singular).","'it's' bruges om én hvalp; 'they're' er flertal."],
+      ["f07","Lucas","🍕","Friend","I forgot my lunch money today...","Don't worry, you can share mine.","Don't worry, you can share my.","No problem, I'll pay you back.",
+       "Skel mellem 'my' (foran navneord) og 'mine' (alene).","'mine' står alene uden 'lunch' bagefter."],
+      ["f08","Chloe","🎨","Friend","What do you think of my drawing?","I really like the colors!","I'm really liking the colors.","I think it's goodly.",
+       "Undgå indbygget nutid ved 'like' og bøjning som 'goodly'.","'I really like...' er det naturlige valg."],
+      ["f09","Ethan","🚲","Friend","Wait for me! I have a flat tire.","Okay, I'll come back and help you.","Okay, I come back helping you.","Okay, I'm going to wait you.",
+       "Brug 'help + person + (to) verb'.","'I'll come back and help you' = Jeg kommer tilbage og hjælper dig."],
+      ["f10","Ida","🍿","Friend","Did you finish the homework yet?","Almost! Just one question left.","Almost! I have one question lefted.","Yes, I already finish.",
+       "Pas på uregelmæssige bøjninger og datid med 'did'.","'left' bøjes ikke til 'lefted'."],
+      ["f11","Oliver","🎵","Friend","Have you heard this new song?","Not yet! Send me the link.","No yet! Send me the link.","Not already! Send me the link.",
+       "Hvilket ord hører sammen med 'have you heard...?'","'Not yet!' = Ikke endnu!"],
+      ["f12","Freja","☀️","Friend","It's freezing outside today!","Yeah, don't forget your jacket!","Yeah, don't forget to wear jacket.","Yeah, remember not your jacket.",
+       "Husk ejestedord foran 'jacket'.","'your jacket' lyder naturligt på engelsk."],
+      ["f13","Jack","🏀","Friend","Nice shot in the game earlier!","Thanks! I've been practicing a lot.","Thanks! I have practice a lot.","Thanks! I'm practicing yesterday.",
+       "Tjek formen efter 'have/has been'.","'been practicing' er nutid perfektum kontinuativ."],
+      ["f14","Mila","🍦","Friend","Ice cream after school?","Count me in!","Put me in!","Take me inside!",
+       "Det er en fast engelsk vending for 'jeg er med'.","'Count me in!' = Jeg er med!"],
+      ["f15","Leo","🎬","Friend","No spoilers please! I haven't seen it.","My lips are sealed!","My mouth is closed up.","I will not tell spoilers.",
+       "Kig efter det faste udtryk om ikke at afsløre noget.","'My lips are sealed!' = Jeg siger ikke et ord!"],
+      ["s01","Ms. Green","👩‍🏫","Teacher","Remember to bring your book tomorrow.","Okay, I'll put it in my bag now.","Okay, I put it in my bag.","Okay, I'm bringing it last week.",
+       "Tænk på fremtid ('tomorrow').","'I'll put it in my bag now' viser, at du handler nu."],
+      ["s02","Mr. Hill","👨‍🏫","Teacher","Why weren't you in class this morning?","Sorry, I had a dentist appointment.","Sorry, I have a dentist time.","Sorry, I was missing class.",
+       "Hvilket ord bruger man om en aftale hos tandlægen?","'dentist appointment' = tandlægetid."],
+      ["s03","Ms. Green","👩‍🏫","Teacher","Great work on your presentation today!","Thank you, I worked really hard on it.","Thank you, I did a lot work.","Yeah, I know it was good.",
+       "Vælg det svar, der både er grammatisk og høfligt.","'worked really hard on it' er naturligt og præcist."],
+      ["s04","Mr. Baker","👨‍🏫","Teacher","Did everyone understand the instructions?","Could you explain that part again, please?","Explain that part again!","You can explain it more?",
+       "Til en lærer er høflighed vigtig.","'Could you explain...' er både høfligt og korrekt."],
+      ["s05","Library","📖","School","Your library book is due this Friday.","Thanks for the reminder! I'll return it.","Thanks for the memory! I'll give back.","Okay, I'll borrow it back.",
+       "Skel mellem 'reminder' (påmindelse) og 'memory'.","'return' bruges om at aflevere en bog på biblioteket."],
+      ["s06","Group Chat","👥","Project","Who wants to make the slides?","I can make them if you write the text.","I can do them if you write the text.","I can make it if you write the text.",
+       "Slides er flertal ('them'), og man 'makes' slides.","'make them' passer til flertallet 'slides'."],
+      ["s07","Group Chat","👥","Project","When is the project due?","It's due on Wednesday.","It has due on Wednesday.","It's due in Wednesday.",
+       "Hvilken præposition hører til en ugedag?","'on Wednesday' – man bruger 'on' ved ugedage."],
+      ["s08","Sarah","📓","Classmate","What page are we on?","We're on page 42.","We're at page 42.","We have page 42.",
+       "Fast vending for hvilken side man er nået til.","'on page 42' er den naturlige formulering."],
+      ["s09","Mr. Hill","👨‍🏫","Teacher","Please hand in your essay before 3 PM.","Got it, I'll send it in an hour.","Got it, I'll hand it out soon.","Got it, I'm sending it since an hour.",
+       "'hand in' betyder aflevere; 'hand out' betyder dele ud.","'I'll send it in an hour' = Jeg sender den om en time."],
+      ["s10","Class Rep","🏫","School","Are you joining the school trip?","Yes, I already signed up!","Yes, I'm already signing up!","Yes, I signed up since Friday.",
+       "Tjek tidsmarkøren sammen med 'already'.","'already signed up' passer til en handling, der er sket."],
+      ["h01","Mom","👩","Family","Remember to take out the trash!","Okay, I'll do it right now.","Okay, I'll make it right now.","Okay, I'm taking out it.",
+       "Husk 'do' vs. 'make' og placeringen af 'it'.","'do it' og 'take it out' er korrekt ordstilling."],
+      ["h02","Dad","👨","Family","What do you want for dinner tonight?","How about pasta and meatballs?","What about pasta and meatballs?","I want eating pasta.",
+       "Tjek formen efter 'want' og forslaget.","'How about...?' er et naturligt forslag."],
+      ["h03","Mom","👩","Family","Did you clean your room yet?","I'm doing it right now, almost done!","I already did it tomorrow.","I'm making it right now.",
+       "Brug 'do' (ikke 'make') om oprydning/opgaver.","'almost done' = næsten færdig."],
+      ["h04","Sister","👧","Family","Can you stop playing music so loud?","Sorry, I'll turn it down!","Sorry, I'll turn down it!","Sorry, I'll put it low!",
+       "Hvilket phrasal verb betyder at skrue ned?","'turn it down' = skrue ned for lyden."],
+      ["h05","Dad","👨","Family","I'm outside to pick you up.","Coming! I'll be right there.","I come! I'm right there.","Coming! I'll be right here.",
+       "Når faren venter ude, er du på vej hen til ham.","'I'll be right there!' = Jeg kommer lige nu!"],
+      ["p01","Coach","⏱️","Sport","Training starts at 4:30 today!","Got it! I'll be there on time.","Got it! I'll be there in time.","Got it! I'll be there at time.",
+       "'on time' = til tiden; 'in time' = i god tid før.","'on time' er det mest præcise svar her."],
+      ["p02","Coach","⚽","Sport","Don't forget your water bottle.","Thanks! I already packed it.","Thanks! I'm already packing it.","Thanks! I packed it yet.",
+       "'yet' bruges typisk i spørgsmål og nægtelser.","'already packed it' passer til en bekræftende sætning."],
+      ["p03","Maja","🏊","Sport","Are you going to swimming practice?","Yes, I'm leaving in ten minutes.","Yes, I go in ten minutes.","Yes, I'm leaving since ten minutes.",
+       "Brug nutid kontinuativ om en planlagt afgang.","'I'm leaving in ten minutes' = Jeg tager afsted om ti minutter."],
+      ["p04","Noah","⚽","Sport","We need one more player for the team!","I'll join! Where are you playing?","I'll join! Where do you play right now?","I'll join! Where you are playing?",
+       "Brug nutid kontinuativ om hvad de er i gang med nu.","'Where are you playing?' = Hvor spiller I?"],
+      ["p05","Coach","🏀","Sport","Great energy at practice today, team!","Thanks, Coach! See you Thursday!","Thanks, Coach! See you at Thursday!","Thanks, Coach! Look you Thursday!",
+       "Ingen præposition foran 'Thursday' i 'see you...'.","'See you Thursday!' = Vi ses på torsdag!"],
+      ["g01","Victor","🎮","Gaming","Hop on! We're starting a match.","Give me 5 minutes, booting up now.","Give me 5 minutes, I'm boot up.","Give me 5 minutes, start me up.",
+       "Tjek formen efter 'I'm' / 'boot up'.","'booting up now' = starter op nu."],
+      ["g02","Klara","🕹️","Gaming","Wait, my Wi-Fi is lagging so bad!","Take your time, we'll wait for you.","Take your time, we'll wait you.","Take your time, we wait for you.",
+       "Husk 'wait for' på engelsk.","'we'll wait for you' = vi venter på dig."],
+      ["g03","Noah","🎮","Gaming","Do you have a mic?","Yeah, give me a second to plug it in.","Yeah, give me a second to plug in it.","Yeah, give me a second to put it on.",
+       "Sæt pronomenet ('it') mellem 'plug' og 'in'.","'plug it in' = sætte stikket i."],
+      ["g04","Mikkel","💻","Gaming","We need a healer for the boss fight.","I can play healer!","I can do healer!","I can make healer!",
+       "I gaming bruger man 'play' om en rolle.","'I can play healer!' = Jeg kan spille healer!"],
+      ["g05","Sofie","🎮","Gaming","No way! You actually beat that level!","Yeah, it took me ten tries!","Yeah, it needed me ten tries!","Yeah, it took ten tries for me to win it finally.",
+       "Hvilket verbum bruger man om tids-/forsøgsforbrug?","'it took me ten tries!' = det tog mig ti forsøg!"],
+      ["e01","Store","🛍️","Shop","Hello! Can I help you find anything?","No thanks, I'm just looking.","No thanks, I just watch.","No thanks, I'm only seeing.",
+       "Den faste vending i en butik er 'just looking'.","'I'm just looking' = Jeg kigger bare."],
+      ["e02","Waiter","🍔","Cafe","Would you like anything to drink?","Just a glass of water, please.","I want a water glass, please.","Give me one water, please.",
+       "En kop/et glas vand hedder 'a glass of water'.","'a glass of water' = et glas vand."],
+      ["e03","Neighbor","🏡","Neighbor","Thanks for bringing in my mail!","You're welcome! Happy to help.","Your welcome! Happy to help.","You're welcome! Glad for helping.",
+       "Skel mellem 'you're' (you are) og 'your'.","'You're welcome!' = Det var så lidt!"],
+      ["e04","Stranger","🧭","Out","Excuse me, do you know where the station is?","Sure, go straight and turn left.","Sure, go straight and turn to left.","Sure, drive straight and turn left.",
+       "Tjek retningen uden 'to' foran 'left'.","'turn left' = drej til venstre."],
+      ["e05","Friend","🎟️","Out","We got the tickets!","Awesome! I'll pay you back tomorrow.","Awesome! I'll pay back you tomorrow.","Awesome! I'll refund you tomorrow.",
+       "Tjek ordstillingen med 'pay + person + back'.","'pay you back' = betale dig tilbage."]
+    ].map(([id, name, avatar, tag, text, correct, wrong1, wrong2, hint, note]) => ({
+      id,
+      name,
+      avatar,
+      tag,
+      text,
+      hint,
+      note,
+      options: [
+        { text: correct, ok: true },
+        { text: wrong1, ok: false },
+        { text: wrong2, ok: false }
+      ]
+    }));
+
+    let roundLimit = 10;
+    let deck = [];
+    let deckPos = 0;
+    let currentMsg = null;
+    let currentOptions = [];
+    let answeredCount = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let firstTryHits = 0;
+    let triedWrong = false;
+    let locked = false;
+
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const summaryScreen = document.getElementById("summaryScreen");
+    const progressLabel = document.getElementById("progressLabel");
+    const scoreLabel = document.getElementById("scoreLabel");
+    const streakLabel = document.getElementById("streakLabel");
+    const finishBtn = document.getElementById("finishBtn");
+    const rocketFill = document.getElementById("rocketFill");
+    const rocketIcon = document.getElementById("rocketIcon");
+    const contactAvatar = document.getElementById("contactAvatar");
+    const contactName = document.getElementById("contactName");
+    const contactTag = document.getElementById("contactTag");
+    const chatArea = document.getElementById("chatArea");
+    const optionsEl = document.getElementById("options");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getSeenIds() {
+      try {
+        return JSON.parse(localStorage.getItem("tt_seen_ids_v2") || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function markSeen(id) {
+      let seen = getSeenIds();
+      if (!seen.includes(id)) seen.push(id);
+      if (seen.length >= RAW_MESSAGES.length) seen = [id];
+      localStorage.setItem("tt_seen_ids_v2", JSON.stringify(seen));
+    }
+
+    function buildDeck() {
+      const seen = new Set(getSeenIds());
+      const unseen = shuffle(RAW_MESSAGES.filter(m => !seen.has(m.id)));
+      const already = shuffle(RAW_MESSAGES.filter(m => seen.has(m.id)));
+      deck = [...unseen, ...already];
+      deckPos = 0;
+    }
+
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        roundLimit = Number(btn.dataset.limit);
+      });
+    });
+
+    document.getElementById("startBtn").addEventListener("click", startGame);
+    document.getElementById("playAgainBtn").addEventListener("click", startGame);
+    document.getElementById("menuBtn").addEventListener("click", () => showScreen("start"));
+    finishBtn.addEventListener("click", showSummary);
+    nextBtn.addEventListener("click", nextMessage);
+
+    function showScreen(name) {
+      startScreen.classList.toggle("hidden", name !== "start");
+      gameScreen.classList.toggle("hidden", name !== "game");
+      summaryScreen.classList.toggle("hidden", name !== "summary");
+    }
+
+    function startGame() {
+      buildDeck();
+      answeredCount = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      firstTryHits = 0;
+      finishBtn.classList.toggle("hidden", roundLimit !== 0);
+      showScreen("game");
+      updateHud();
+      loadMessage();
+    }
+
+    function updateHud() {
+      const num = answeredCount + 1;
+      progressLabel.textContent = roundLimit === 0
+        ? `Besked ${num}`
+        : `Besked ${Math.min(num, roundLimit)} / ${roundLimit}`;
+      scoreLabel.textContent = `⭐ ${score}`;
+      streakLabel.textContent = `🔥 ${streak}`;
+
+      const pct = roundLimit === 0
+        ? ((answeredCount % 20) / 20) * 100
+        : (answeredCount / roundLimit) * 100;
+      rocketFill.style.width = `${pct}%`;
+      rocketIcon.style.left = `${pct}%`;
+    }
+
+    function loadMessage() {
+      if (deckPos >= deck.length) buildDeck();
+      currentMsg = deck[deckPos++];
+      markSeen(currentMsg.id);
+      currentOptions = shuffle(currentMsg.options);
+      triedWrong = false;
+      locked = false;
+
+      contactAvatar.textContent = currentMsg.avatar;
+      contactName.textContent = currentMsg.name;
+      contactTag.textContent = currentMsg.tag;
+
+      feedbackEl.className = "feedback";
+      feedbackEl.textContent = "";
+      nextBtn.classList.add("hidden");
+      optionsEl.innerHTML = "";
+
+      chatArea.innerHTML = `<div class="typing"><span></span><span></span><span></span></div>`;
+      playTone("pop");
+
+      setTimeout(() => {
+        chatArea.innerHTML = `<div class="bubble in">${currentMsg.text}</div>`;
+        renderOptions();
+      }, 360);
+    }
+
+    function renderOptions() {
+      optionsEl.innerHTML = "";
+      currentOptions.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.dataset.idx = idx;
+        btn.innerHTML = `<span class="opt-key">${idx + 1}</span><span>${opt.text}</span>`;
+        btn.addEventListener("click", () => chooseOption(idx, btn));
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function chooseOption(idx, btn) {
+      if (locked || btn.disabled) return;
+      const opt = currentOptions[idx];
+
+      if (opt.ok) {
+        locked = true;
+        btn.classList.add("correct");
+        document.querySelectorAll(".opt-btn").forEach(b => b.disabled = true);
+
+        const out = document.createElement("div");
+        out.className = "bubble out";
+        out.textContent = opt.text;
+        chatArea.appendChild(out);
+
+        if (!triedWrong) {
+          score += 10;
+          streak++;
+          firstTryHits++;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          score += 5;
+          streak = 0;
+        }
+
+        answeredCount++;
+        playTone("ok");
+        feedbackEl.className = "feedback show ok";
+        feedbackEl.innerHTML = `<strong>${triedWrong ? "Flot reddet!" : "Spot on!"}</strong> ${currentMsg.note}`;
+        updateHud();
+
+        nextBtn.textContent = (roundLimit !== 0 && answeredCount >= roundLimit)
+          ? "Se resultat →"
+          : "Næste besked →";
+        nextBtn.classList.remove("hidden");
+      } else {
+        btn.classList.add("wrong");
+        btn.disabled = true;
+        playTone("wrong");
+        streak = 0;
+        updateHud();
+
+        if (!triedWrong) {
+          triedWrong = true;
+          feedbackEl.className = "feedback show hint";
+          feedbackEl.innerHTML = `<strong>Prøv igen!</strong> Hint: ${currentMsg.hint}`;
+        } else {
+          feedbackEl.className = "feedback show err";
+          feedbackEl.innerHTML = `<strong>Næsten!</strong> Hint: ${currentMsg.hint}`;
+        }
+      }
+    }
+
+    function nextMessage() {
+      if (roundLimit !== 0 && answeredCount >= roundLimit) {
+        showSummary();
+      } else {
+        loadMessage();
+      }
+    }
+
+    function showSummary() {
+      const total = Math.max(answeredCount, 1);
+      const acc = Math.round((firstTryHits / total) * 100);
+      document.getElementById("sumScore").textContent = score;
+      document.getElementById("sumAcc").textContent = `${answeredCount === 0 ? 0 : acc}%`;
+      document.getElementById("sumStreak").textContent = bestStreak;
+      document.getElementById("summaryEmoji").textContent = acc >= 80 ? "🏆" : acc >= 50 ? "🚀" : "💪";
+      document.getElementById("summaryTitle").textContent =
+        acc >= 80 ? "Fantastisk arbejde!" : acc >= 50 ? "Godt klaret!" : "Fin træning!";
+      showScreen("summary");
+    }
+
+    document.addEventListener("keydown", e => {
+      if (gameScreen.classList.contains("hidden")) return;
+      if (["1", "2", "3"].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        const btn = optionsEl.querySelector(`[data-idx="${idx}"]`);
+        if (btn && !btn.disabled) btn.click();
+      } else if ((e.key === "Enter" || e.key === " ") && !nextBtn.classList.contains("hidden")) {
+        e.preventDefault();
+        nextBtn.click();
+      }
+    });
+  </script>
+</body>
+</html>
