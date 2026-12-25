@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gæt et tal – Spil og Lær</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --purple: #8b5cf6;
+      --border: #e2e8f0;
+      --shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+      --radius: 20px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: rgba(30, 41, 59, 0.9);
+      --surface-solid: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --border: #334155;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, #dff1ff 0%, #f4f7fb 55%, #eef4fa 100%);
+      color: var(--text);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      transition: color 0.25s;
+    }
+
+    [data-theme="dark"] body {
+      background: linear-gradient(180deg, #060b19 0%, #0f172a 55%, #162038 100%);
+    }
+
+    /* === LEVENDE DAG- OG NATTEHIMMEL === */
+    .sky-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .day-scene, .night-scene {
+      position: absolute;
+      inset: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .day-scene { opacity: 1; }
+    [data-theme="dark"] .day-scene { opacity: 0; }
+    .night-scene { opacity: 0; }
+    [data-theme="dark"] .night-scene { opacity: 1; }
+
+    .sun {
+      position: absolute;
+      top: 52px;
+      right: 8%;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef08a 25%, #facc15 70%, #f59e0b 100%);
+      box-shadow: 0 0 40px rgba(250, 204, 21, 0.65), 0 0 85px rgba(250, 204, 21, 0.35);
+      animation: sunPulse 6s ease-in-out infinite;
+    }
+
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 999px;
+      filter: drop-shadow(0 6px 12px rgba(148, 163, 184, 0.15));
+    }
+
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .cloud-1 { width: 130px; height: 42px; top: 14%; left: -160px; animation: driftCloud 48s linear infinite; }
+    .cloud-1::before { width: 58px; height: 58px; top: -28px; left: 20px; }
+    .cloud-1::after { width: 44px; height: 44px; top: -18px; left: 66px; }
+
+    .cloud-2 { width: 165px; height: 50px; top: 32%; left: -200px; opacity: 0.72; animation: driftCloud 68s linear infinite 14s; }
+    .cloud-2::before { width: 72px; height: 72px; top: -34px; left: 26px; }
+    .cloud-2::after { width: 52px; height: 52px; top: -22px; left: 86px; }
+
+    @keyframes driftCloud {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 260px)); }
+    }
+
+    .moon {
+      position: absolute;
+      top: 52px;
+      right: 8%;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fef9c3, #fde047 80%);
+      box-shadow: 0 0 32px rgba(253, 224, 71, 0.45), 0 0 70px rgba(147, 197, 253, 0.2);
+    }
+
+    .star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 6px #fff, 0 0 12px #93c5fd;
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+
+    .star.big { width: 4.5px; height: 4.5px; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    /* === HEADER === */
+    header {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .back-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+    }
+
+    .game-title-badge {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(180deg, #3b82f6, #2563eb);
+      padding: 0.3rem 1rem;
+      border-radius: 14px;
+      box-shadow: 0 4px 0 #1d4ed8;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .icon-btn {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s;
+    }
+
+    .icon-btn:hover { transform: scale(1.08); }
+
+    /* === MAIN CARD === */
+    main {
+      max-width: 760px;
+      margin: 1.5rem auto 2.5rem;
+      padding: 0 1rem;
+    }
+
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.2rem;
+    }
+
+    /* Niveauer */
+    .level-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .level-btn {
+      border: 2px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 0.65rem 0.5rem;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.2s, background 0.2s;
+    }
+
+    .level-btn small {
+      display: block;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .level-btn:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .level-btn.active {
+      background: linear-gradient(180deg, #3b82f6, #2563eb);
+      border-color: #1d4ed8;
+      color: #fff;
+      box-shadow: 0 4px 0 #1d4ed8;
+    }
+    .level-btn.active small { color: rgba(255, 255, 255, 0.88); }
+
+    /* Status-pills */
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .stat-pill {
+      flex: 1;
+      min-width: 110px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.55rem 0.75rem;
+      text-align: center;
+    }
+
+    .stat-pill .label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .stat-pill .val {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.35rem;
+      color: var(--text);
+    }
+
+    /* Tallinje */
+    .number-line-wrap {
+      margin: 1rem 0 0.4rem;
+    }
+
+    .nl-labels {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .nl-track {
+      position: relative;
+      height: 18px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .nl-range {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      border-radius: 999px;
+      transition: left 0.35s ease, width 0.35s ease;
+    }
+
+    /* Input-form */
+    .guess-form {
+      display: flex;
+      gap: 0.65rem;
+      margin-top: 1.1rem;
+    }
+
+    .guess-input {
+      flex: 1;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.5rem;
+      text-align: center;
+      padding: 0.65rem 1rem;
+      border-radius: 16px;
+      border: 3px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .guess-input:focus { border-color: var(--primary); }
+
+    .btn-primary {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 0.7rem 1.5rem;
+      border: none;
+      border-radius: 16px;
+      color: #fff;
+      background: linear-gradient(180deg, #10b981, #059669);
+      box-shadow: 0 4px 0 #047857;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(2px); box-shadow: 0 2px 0 #047857; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-new {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 14px;
+      color: #fff;
+      background: linear-gradient(180deg, #8b5cf6, #7c3aed);
+      box-shadow: 0 4px 0 #6d28d9;
+      cursor: pointer;
+      margin-top: 0.75rem;
+    }
+
+    /* Feedback */
+    .feedback-box {
+      margin-top: 1.1rem;
+      padding: 1rem;
+      border-radius: 16px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      background: rgba(59, 130, 246, 0.1);
+      border: 2px solid rgba(59, 130, 246, 0.25);
+      min-height: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .feedback-box.higher {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #b45309;
+    }
+
+    [data-theme="dark"] .feedback-box.higher { color: #fcd34d; }
+
+    .feedback-box.lower {
+      background: rgba(139, 92, 246, 0.14);
+      border-color: rgba(139, 92, 246, 0.45);
+      color: #6d28d9;
+    }
+
+    [data-theme="dark"] .feedback-box.lower { color: #ddd6fe; }
+
+    .feedback-box.win {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #047857;
+    }
+
+    [data-theme="dark"] .feedback-box.win { color: #6ee7b7; }
+
+    .stars {
+      font-size: 1.6rem;
+      letter-spacing: 0.15rem;
+    }
+
+    /* Tidligere gæt */
+    h2.section-heading {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .history-chip {
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+    }
+
+    .history-chip.high { border-color: #f59e0b; color: #b45309; }
+    .history-chip.low { border-color: #8b5cf6; color: #6d28d9; }
+    .history-chip.win { border-color: #10b981; background: #10b981; color: #fff; }
+    [data-theme="dark"] .history-chip.high { color: #fcd34d; }
+    [data-theme="dark"] .history-chip.low { color: #ddd6fe; }
+
+    .empty-text {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    /* Konfetti */
+    .confetti {
+      position: fixed;
+      top: -12px;
+      width: 10px;
+      height: 14px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 999;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(720deg); opacity: 0.8; }
+    }
+
+    @media (max-width: 520px) {
+      .guess-form { flex-direction: column; }
+      .level-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="day-scene">
+      <div class="sun"></div>
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+    </div>
+    <div class="night-scene" id="nightScene">
+      <div class="moon"></div>
+    </div>
+  </div>
+
+  <header>
+    <div class="header-inner">
+      <a href="../index.html" class="back-btn">← Tilbage</a>
+      <div class="game-title-badge">🎯 Gæt et tal</div>
+      <div class="header-actions">
+        <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="Lyd til/fra">🔊</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Skift tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="level-row">
+        <button class="level-btn active" data-max="20" onclick="setLevel(20)">
+          Let <small>0 – 20</small>
+        </button>
+        <button class="level-btn" data-max="100" onclick="setLevel(100)">
+          Mellem <small>0 – 100</small>
+        </button>
+        <button class="level-btn" data-max="1000" onclick="setLevel(1000)">
+          Svær <small>0 – 1000</small>
+        </button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-pill">
+          <span class="label">Gæt brugt</span>
+          <span class="val" id="guessCount">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">Interval</span>
+          <span class="val" id="rangeText">0 – 20</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">Rekord</span>
+          <span class="val" id="bestScore">–</span>
+        </div>
+      </div>
+
+      <div class="number-line-wrap" id="numberLineWrap"></div>
+
+      <form class="guess-form" id="guessForm" onsubmit="handleGuess(event)">
+        <input type="number" id="guessInput" class="guess-input" placeholder="Skriv dit gæt..." inputmode="numeric" required />
+        <button type="submit" id="guessBtn" class="btn-primary">Gæt!</button>
+      </form>
+
+      <div class="feedback-box" id="feedbackBox">
+        Vælg et niveau og skriv dit første gæt!
+      </div>
+      <div style="text-align:center;">
+        <button type="button" class="btn-new" onclick="startNewGame()">🔄 Nyt spil</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="section-heading">📜 Dine tidligere gæt</h2>
+      <div class="history-list" id="historyList">
+        <span class="empty-text">Ingen gæt endnu.</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let maxVal = 20;
+    let secret = 0;
+    let lowBound = 0;
+    let highBound = 20;
+    let guesses = [];
+    let gameOver = false;
+    let soundOn = true;
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playTone(freq, dur = 0.12, type = 'sine', delay = 0) {
+      if (!soundOn) return;
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + dur);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+    }
+
+    function setLevel(newMax) {
+      maxVal = newMax;
+      document.querySelectorAll('.level-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.max) === newMax);
+      });
+      startNewGame();
+    }
+
+    function getBestKey() {
+      return `gaet_et_tal_best_${maxVal}`;
+    }
+
+    function updateBestDisplay() {
+      const saved = localStorage.getItem(getBestKey());
+      document.getElementById('bestScore').textContent = saved ? saved : '–';
+    }
+
+    function renderNumberLine() {
+      const wrap = document.getElementById('numberLineWrap');
+      const leftPct = (lowBound / maxVal) * 100;
+      const widthPct = Math.max(2, ((highBound - lowBound) / maxVal) * 100);
+
+      wrap.innerHTML = `
+        <div class="nl-labels">
+          <span>0</span>
+          <span>Muligt interval: ${lowBound} – ${highBound}</span>
+          <span>${maxVal}</span>
+        </div>
+        <div class="nl-track">
+          <div class="nl-range" style="left:${leftPct}%; width:${widthPct}%;"></div>
+        </div>
+      `;
+    }
+
+    function renderHistory() {
+      const el = document.getElementById('historyList');
+      if (guesses.length === 0) {
+        el.innerHTML = `<span class="empty-text">Ingen gæt endnu.</span>`;
+        return;
+      }
+      el.innerHTML = guesses.map(g => {
+        const arrow = g.status === 'high' ? '↑' : g.status === 'low' ? '↓' : '✓';
+        return `<span class="history-chip ${g.status}">${g.value} ${arrow}</span>`;
+      }).join('');
+    }
+
+    function calcStars(count) {
+      if (maxVal === 20) return count <= 4 ? 3 : count <= 6 ? 2 : 1;
+      if (maxVal === 100) return count <= 6 ? 3 : count <= 9 ? 2 : 1;
+      return count <= 9 ? 3 : count <= 12 ? 2 : 1;
+    }
+
+    function launchConfetti() {
+      const colors = ['#facc15', '#3b82f6', '#10b981', '#ec4899', '#8b5cf6', '#f97316'];
+      for (let i = 0; i < 42; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.background = colors[i % colors.length];
+        el.style.animationDuration = (1.8 + Math.random() * 1.4) + 's';
+        el.style.animationDelay = (Math.random() * 0.3) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3600);
+      }
+    }
+
+    function startNewGame() {
+      secret = Math.floor(Math.random() * (maxVal + 1));
+      lowBound = 0;
+      highBound = maxVal;
+      guesses = [];
+      gameOver = false;
+
+      const input = document.getElementById('guessInput');
+      input.value = '';
+      input.min = 0;
+      input.max = maxVal;
+      input.disabled = false;
+      document.getElementById('guessBtn').disabled = false;
+      document.getElementById('guessCount').textContent = '0';
+      document.getElementById('rangeText').textContent = `0 – ${maxVal}`;
+
+      const fb = document.getElementById('feedbackBox');
+      fb.className = 'feedback-box';
+      fb.textContent = `Jeg tænker på et tal mellem 0 og ${maxVal}. Gæt tallet!`;
+
+      updateBestDisplay();
+      renderNumberLine();
+      renderHistory();
+      input.focus();
+    }
+
+    function handleGuess(e) {
+      e.preventDefault();
+      if (gameOver) return;
+
+      const input = document.getElementById('guessInput');
+      const val = Number(input.value);
+      const fb = document.getElementById('feedbackBox');
+
+      if (!Number.isInteger(val) || val < 0 || val > maxVal) {
+        fb.className = 'feedback-box';
+        fb.textContent = `Skriv et helt tal mellem 0 og ${maxVal}.`;
+        return;
+      }
+
+      if (val === secret) {
+        gameOver = true;
+        guesses.push({ value: val, status: 'win' });
+        const count = guesses.length;
+        const stars = calcStars(count);
+
+        document.getElementById('guessCount').textContent = count;
+        input.disabled = true;
+        document.getElementById('guessBtn').disabled = true;
+
+        const prevBest = localStorage.getItem(getBestKey());
+        if (!prevBest || count < Number(prevBest)) {
+          localStorage.setItem(getBestKey(), String(count));
+          updateBestDisplay();
+        }
+
+        fb.className = 'feedback-box win';
+        fb.innerHTML = `<div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+                        <div>Rigtigt! Tallet var <strong>${secret}</strong> – klaret på <strong>${count}</strong> gæt!</div>`;
+
+        playTone(523.25, 0.14, 'triangle', 0);
+        playTone(659.25, 0.14, 'triangle', 0.12);
+        playTone(783.99, 0.25, 'triangle', 0.24);
+        launchConfetti();
+        renderHistory();
+        return;
+      }
+
+      if (val < secret) {
+        guesses.push({ value: val, status: 'high' });
+        if (val + 1 > lowBound) lowBound = val + 1;
+        fb.className = 'feedback-box higher';
+        fb.textContent = `⬆️ Højere end ${val}!`;
+        playTone(320, 0.12, 'sine');
+      } else {
+        guesses.push({ value: val, status: 'low' });
+        if (val - 1 < highBound) highBound = val - 1;
+        fb.className = 'feedback-box lower';
+        fb.textContent = `⬇️ Lavere end ${val}!`;
+        playTone(240, 0.12, 'sine');
+      }
+
+      document.getElementById('guessCount').textContent = guesses.length;
+      document.getElementById('rangeText').textContent = `${lowBound} – ${highBound}`;
+
+      renderNumberLine();
+      renderHistory();
+      input.value = '';
+      input.focus();
+    }
+
+    // Stjerner på nattehimmelen
+    (function createStars() {
+      const nightScene = document.getElementById('nightScene');
+      for (let i = 0; i < 40; i++) {
+        const star = document.createElement('div');
+        star.className = 'star' + (i % 5 === 0 ? ' big' : '');
+        star.style.top = (Math.random() * 88) + '%';
+        star.style.left = (Math.random() * 98) + '%';
+        star.style.animationDelay = (Math.random() * 4).toFixed(2) + 's';
+        nightScene.appendChild(star);
+      }
+    })();
+
+    // Lyst / mørkt tema
+    function toggleTheme() {
+      const html = document.documentElement;
+      const btn = document.getElementById('themeBtn');
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        html.removeAttribute('data-theme');
+        btn.textContent = '🌙';
+        localStorage.setItem('theme', 'light');
+      } else {
+        html.setAttribute('data-theme', 'dark');
+        btn.textContent = '☀️';
+        localStorage.setItem('theme', 'dark');
+      }
+    }
+
+    (function init() {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeBtn').textContent = '☀️';
+      }
+      startNewGame();
+    })();
+  </script>
+</body>
+</html>
