@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Andejagt – Ordklasser | Spil og Lær</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #6ec1ff;
+      --bg-bottom: #e3f4ff;
+      --surface: rgba(255, 255, 255, 0.9);
+      --surface-solid: #ffffff;
+      --text: #102a43;
+      --text-muted: #486581;
+      --primary: #2563eb;
+      --purple: #7c3aed;
+      --border: rgba(255, 255, 255, 0.94);
+      --shadow: 0 16px 38px rgba(15, 45, 75, 0.16);
+      --radius: 22px;
+      --word-stroke: #ffffff;
+    }
+
+    [data-theme="dark"] {
+      --bg-top: #050a18;
+      --bg-bottom: #13223d;
+      --surface: rgba(23, 37, 64, 0.9);
+      --surface-solid: #1a2942;
+      --text: #f1f5f9;
+      --text-muted: #9fb3c8;
+      --primary: #3b82f6;
+      --purple: #8b5cf6;
+      --border: rgba(148, 163, 184, 0.25);
+      --shadow: 0 18px 44px rgba(0, 0, 0, 0.48);
+      --word-stroke: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* === DAG- OG NATTEHIMMEL === */
+    .sky-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .day-scene, .night-scene {
+      position: absolute;
+      inset: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .day-scene { opacity: 1; }
+    [data-theme="dark"] .day-scene { opacity: 0; }
+    .night-scene { opacity: 0; }
+    [data-theme="dark"] .night-scene { opacity: 1; }
+
+    .sun {
+      position: absolute;
+      top: 48px;
+      right: 8%;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef08a 25%, #facc15 70%, #f59e0b 100%);
+      box-shadow: 0 0 42px rgba(250, 204, 21, 0.7);
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 999px;
+      animation: driftCloud linear infinite;
+    }
+
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .cloud-1 { width: 145px; height: 46px; top: 14%; left: -175px; animation-duration: 52s; }
+    .cloud-1::before { width: 62px; height: 62px; top: -28px; left: 22px; }
+    .cloud-1::after { width: 46px; height: 46px; top: -18px; left: 72px; }
+
+    .cloud-2 { width: 180px; height: 54px; top: 30%; left: -220px; opacity: 0.72; animation-duration: 70s; animation-delay: -22s; }
+    .cloud-2::before { width: 74px; height: 74px; top: -35px; left: 28px; }
+    .cloud-2::after { width: 54px; height: 54px; top: -22px; left: 94px; }
+
+    @keyframes driftCloud {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 290px)); }
+    }
+
+    .moon {
+      position: absolute;
+      top: 48px;
+      right: 8%;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fef9c3, #fde047 80%);
+      box-shadow: 0 0 34px rgba(253, 224, 71, 0.48);
+    }
+
+    .star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 8px #93c5fd;
+      animation: twinkle 3s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 1; }
+    }
+
+    /* === HEADER === */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      padding: 0.48rem 0.95rem;
+      border-radius: 999px;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .back-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+    }
+
+    .title-badge {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.3rem;
+      color: #fff;
+      background: linear-gradient(180deg, #3b82f6, #2563eb);
+      padding: 0.32rem 1.05rem;
+      border-radius: 14px;
+      box-shadow: 0 4px 0 #1d4ed8;
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .icon-btn {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      color: var(--text);
+      height: 40px;
+      padding: 0 0.85rem;
+      border-radius: 999px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: transform 0.15s;
+    }
+
+    .icon-btn:hover { transform: scale(1.05); }
+
+    /* === LAYOUT === */
+    main {
+      position: relative;
+      z-index: 5;
+      max-width: 1080px;
+      margin: 1.25rem auto 2.5rem;
+      padding: 0 1rem;
+    }
+
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .target-banner {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      background: linear-gradient(180deg, #8b5cf6, #7c3aed);
+      color: #fff;
+      padding: 0.45rem 1.15rem;
+      border-radius: 14px;
+      box-shadow: 0 4px 0 #6d28d9;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.42rem 0.9rem;
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+
+    /* === MODE VÆLGER === */
+    .mode-select {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin: 1rem 0 1.2rem;
+    }
+
+    .mode-card {
+      background: var(--surface-solid);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .mode-card:hover { transform: translateY(-3px); border-color: var(--primary); }
+    .mode-card.active {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22);
+    }
+
+    .mode-card h3 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .mode-card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .btn-start {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.2rem;
+      color: #fff;
+      background: linear-gradient(180deg, #10b981, #059669);
+      box-shadow: 0 5px 0 #047857;
+      border: none;
+      border-radius: 16px;
+      padding: 0.8rem 2rem;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .btn-start:hover { transform: translateY(-2px); }
+    .btn-start:active { transform: translateY(2px); box-shadow: 0 2px 0 #047857; }
+
+    /* === ARENA === */
+    .arena {
+      position: relative;
+      width: 100%;
+      height: 560px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background:
+        radial-gradient(circle at 22% 88%, rgba(16, 185, 129, 0.35), transparent 45%),
+        radial-gradient(circle at 82% 88%, rgba(5, 150, 105, 0.4), transparent 45%),
+        linear-gradient(180deg, rgba(125, 211, 252, 0.38) 0%, rgba(224, 242, 254, 0.14) 76%, rgba(16, 185, 129, 0.36) 76%, rgba(4, 120, 87, 0.62) 100%);
+      cursor: none;
+    }
+
+    .arena.menu-open { cursor: default; }
+
+    [data-theme="dark"] .arena {
+      background:
+        radial-gradient(circle at 22% 88%, rgba(20, 184, 166, 0.25), transparent 45%),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.5) 0%, rgba(30, 41, 59, 0.25) 76%, rgba(13, 148, 136, 0.32) 76%, rgba(15, 118, 110, 0.52) 100%);
+    }
+
+    .arena.shake {
+      animation: arenaShake 0.28s ease;
+    }
+
+    .arena.flash-bad::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(239, 68, 68, 0.24);
+      pointer-events: none;
+      z-index: 12;
+      animation: fadeFlash 0.32s ease forwards;
+    }
+
+    @keyframes arenaShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+
+    @keyframes fadeFlash {
+      to { opacity: 0; }
+    }
+
+    /* Landskabsdetaljer i bunden */
+    .scenery-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .reeds {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 118px;
+      width: 100%;
+    }
+
+    /* Rammefri SVG-and med letlæselig tekst */
+    .duck-svg-wrap {
+      position: absolute;
+      width: 174px;
+      height: 98px;
+      transform: translate(-50%, -50%);
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: none;
+      z-index: 4;
+      filter: drop-shadow(0 8px 10px rgba(15, 23, 42, 0.25));
+      transition: opacity 0.25s ease, filter 0.12s ease;
+    }
+
+    .duck-svg-wrap:hover {
+      filter: drop-shadow(0 10px 16px rgba(15, 23, 42, 0.38)) brightness(1.05);
+    }
+
+    .duck-svg-wrap.flip svg.duck-art {
+      transform: scaleX(-1);
+    }
+
+    .duck-wing {
+      transform-box: fill-box;
+      transform-origin: 50% 25%;
+      animation: flapWing 0.45s ease-in-out infinite alternate;
+    }
+
+    @keyframes flapWing {
+      from { transform: rotate(-16deg); }
+      to { transform: rotate(20deg); }
+    }
+
+    .duck-word-badge {
+      position: absolute;
+      left: 52%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 900;
+      font-size: 1.08rem;
+      letter-spacing: 0.01em;
+      color: var(--text);
+      -webkit-text-stroke: 4px var(--word-stroke);
+      paint-order: stroke fill;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Geværløb i bunden der følger cursoren */
+    .gun-barrel-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      width: 240px;
+      height: 120px;
+      transform-origin: 50% 92%;
+      transform: translateX(-50%) rotate(0deg);
+      pointer-events: none;
+      z-index: 8;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+    }
+
+    .gun-barrel-wrap.hidden { display: none; }
+
+    .muzzle-flash {
+      position: absolute;
+      left: 50%;
+      top: -14px;
+      width: 34px;
+      height: 34px;
+      transform: translateX(-50%) scale(0);
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 15%, #fde047 52%, #f97316 80%, transparent 100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .gun-barrel-wrap.firing .muzzle-flash {
+      animation: muzzlePop 0.18s ease-out;
+    }
+
+    @keyframes muzzlePop {
+      0% { opacity: 1; transform: translateX(-50%) scale(0.5); }
+      100% { opacity: 0; transform: translateX(-50%) scale(1.75); }
+    }
+
+    /* Sigtekorn */
+    .crosshair {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 15;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    .crosshair.visible { opacity: 1; }
+
+    .hit-pop {
+      position: absolute;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      animation: popUp 0.65s ease-out forwards;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      z-index: 14;
+    }
+
+    .hit-pop.good { color: #16a34a; }
+    .hit-pop.bad { color: #ef4444; }
+
+    @keyframes popUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -120%) scale(1.25); }
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 20;
+    }
+
+    .overlay.hidden { display: none; }
+
+    .overlay-card {
+      background: var(--surface-solid);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 1.75rem;
+      max-width: 540px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .overlay-card h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.8rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .overlay-card p {
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .summary-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin: 1.1rem 0;
+    }
+
+    .summary-box {
+      background: rgba(148, 163, 184, 0.14);
+      border-radius: 14px;
+      padding: 0.75rem 0.5rem;
+    }
+
+    .summary-box strong {
+      display: block;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.45rem;
+      color: var(--primary);
+    }
+
+    .toast {
+      margin-top: 0.75rem;
+      text-align: center;
+      font-weight: 800;
+      min-height: 1.4rem;
+      color: var(--text);
+    }
+
+    @media (max-width: 640px) {
+      .mode-select { grid-template-columns: 1fr; }
+      .arena { height: 480px; }
+      .gun-barrel-wrap { width: 185px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="day-scene">
+      <div class="sun"></div>
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+    </div>
+    <div class="night-scene" id="nightScene">
+      <div class="moon"></div>
+    </div>
+  </div>
+
+  <header>
+    <div class="header-inner">
+      <a href="../index.html" class="back-btn">← Tilbage</a>
+      <div class="title-badge">🦆 Andejagt</div>
+      <div class="header-controls">
+        <button type="button" class="icon-btn" id="soundBtn" onclick="toggleSound()">🔊 Lyd</button>
+        <button type="button" class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙 Mørk</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="hud">
+        <div class="target-banner" id="targetBanner">Mål: Navneord</div>
+        <div class="hud-stats">
+          <div class="pill" id="livesPill">❤️❤️❤️</div>
+          <div class="pill" id="scorePill">⭐ 0</div>
+          <div class="pill" id="streakPill">🔥 0</div>
+          <button type="button" class="icon-btn" onclick="openMenu()">Skift mode</button>
+        </div>
+      </div>
+
+      <div class="arena menu-open" id="arena">
+        <div class="scenery-layer" aria-hidden="true">
+          <svg class="reeds" viewBox="0 0 1200 140" preserveAspectRatio="none">
+            <path d="M40 140 Q32 75 56 36" stroke="#065f46" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <ellipse cx="58" cy="30" rx="6" ry="14" fill="#78350f"/>
+            <path d="M76 140 Q88 85 74 52" stroke="#047857" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M1110 140 Q1125 78 1098 38" stroke="#065f46" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <ellipse cx="1096" cy="32" rx="6" ry="14" fill="#78350f"/>
+            <path d="M1148 140 Q1136 90 1158 58" stroke="#047857" stroke-width="5" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- Geværløb der følger cursoren -->
+        <div class="gun-barrel-wrap hidden" id="gunBarrel" aria-hidden="true">
+          <div class="muzzle-flash"></div>
+          <svg viewBox="0 0 240 120" width="100%" height="100%">
+            <defs>
+              <linearGradient id="barrelGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#334155"/>
+                <stop offset="45%" stop-color="#94a3b8"/>
+                <stop offset="100%" stop-color="#1e293b"/>
+              </linearGradient>
+            </defs>
+            <rect x="108" y="8" width="24" height="78" rx="6" fill="url(#barrelGrad)" stroke="#0f172a" stroke-width="3"/>
+            <rect x="103" y="46" width="34" height="14" rx="4" fill="#475569" stroke="#0f172a" stroke-width="2.5"/>
+            <path d="M96 82 L144 82 L156 120 L84 120 Z" fill="#78350f" stroke="#0f172a" stroke-width="3"/>
+          </svg>
+        </div>
+
+        <!-- Sigtekorn -->
+        <svg class="crosshair" id="crosshair" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="17" fill="none" stroke="#ef4444" stroke-width="3"/>
+          <circle cx="24" cy="24" r="3" fill="#ef4444"/>
+          <line x1="24" y1="2" x2="24" y2="12" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+          <line x1="24" y1="36" x2="24" y2="46" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+          <line x1="2" y1="24" x2="12" y2="24" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+          <line x1="36" y1="24" x2="46" y2="24" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+
+        <div class="overlay" id="menuOverlay">
+          <div class="overlay-card" id="startCard">
+            <h2>Vælg game mode</h2>
+            <p>Skyd kun de ænder, der passer til den valgte ordklasse. Rammer du forkert, mister du 1 liv!</p>
+
+            <div class="mode-select">
+              <div class="mode-card active" data-mode="navneord" onclick="selectMode('navneord')">
+                <h3>Navneord</h3>
+                <p>Ting, dyr og steder<br>(f.eks. kat, hund, sol)</p>
+              </div>
+              <div class="mode-card" data-mode="udsagnsord" onclick="selectMode('udsagnsord')">
+                <h3>Udsagnsord</h3>
+                <p>Det man gør<br>(f.eks. løb, sov, spis)</p>
+              </div>
+              <div class="mode-card" data-mode="tillægsord" onclick="selectMode('tillægsord')">
+                <h3>Tillægsord</h3>
+                <p>Hvordan noget er<br>(f.eks. glad, sur, træt)</p>
+              </div>
+            </div>
+
+            <button type="button" class="btn-start" onclick="startGame()">Start andejagt</button>
+          </div>
+
+          <div class="overlay-card" id="gameOverCard" style="display:none;">
+            <h2>Spillet er slut!</h2>
+            <p id="gameOverReason">Du løb tør for liv.</p>
+            <div class="summary-row">
+              <div class="summary-box">
+                <strong id="finalScore">0</strong>
+                <span>Point</span>
+              </div>
+              <div class="summary-box">
+                <strong id="finalHits">0</strong>
+                <span>Rigtige ænder</span>
+              </div>
+              <div class="summary-box">
+                <strong id="finalStreak">0</strong>
+                <span>Bedste streak</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:0.65rem;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn-start" onclick="startGame()">Spil igen</button>
+              <button type="button" class="icon-btn" onclick="openMenu()">Vælg mode</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast">Klar til start – vælg en ordklasse!</div>
+    </section>
+  </main>
+
+  <script>
+    const WORDS = {
+      navneord: [
+        "kat", "hund", "sol", "bil", "bog", "hus", "træ", "sko", "bold", "fisk",
+        "stol", "bord", "hat", "ugle", "frø", "æble", "bro", "sky", "måne", "tog",
+        "skib", "dør", "pen", "sten", "bjørn", "ko", "hest", "fugl", "blomst", "æsel",
+        "cykel", "lampe", "seng", "skov", "strand", "ø", "bjerg", "flod", "sø",
+        "stjerne", "blad", "gren", "rod", "frugt", "banan", "pære", "kage", "is", "suppe",
+        "brød", "ost", "æg", "mælk", "ske", "gaffel", "kniv", "tallerken", "taske", "nøgle",
+        "ur", "spejl", "tæppe", "pude", "dyne", "vindue", "tag", "have", "gynge", "rutsjebane",
+        "drage", "robot", "bamse", "dukke", "tromme", "fløjte", "guitar", "klaver", "krone", "sværd",
+        "slot", "kirke", "skole", "klasse", "tavle", "kridt", "viskelæder", "lineal", "mappe", "brev"
+      ],
+      udsagnsord: [
+        "løb", "hop", "sov", "spis", "drik", "syng", "dans", "læs", "skriv", "flyv",
+        "svøm", "kig", "råb", "græd", "grin", "gå", "sid", "stå", "kast", "grib",
+        "byg", "mal", "spark", "vink", "gem", "find", "åbn", "køb", "hent", "lyt",
+        "hvisk", "smil", "suk", "host", "nys", "gab", "stræk", "bøj", "kravl", "klatre",
+        "glide", "rulle", "tril", "skub", "træk", "løft", "bær", "slip", "hold", "gemme",
+        "vask", "tør", "red", "bag", "kog", "steg", "skær", "rør", "hæld", "smag",
+        "tegne", "farvelæg", "klip", "lim", "fold", "tæl", "regn", "spørg", "svar", "forklar",
+        "hjælp", "del", "lån", "byt", "vind", "tab", "hepp", "juble", "klap", "tramp",
+        "drøm", "tænk", "husk", "glem", "vent", "skynd", "stop", "start", "hvile", "vågn"
+      ],
+      "tillægsord": [
+        "glad", "sur", "rød", "blå", "gul", "grøn", "stor", "lille", "ny", "gammel",
+        "varm", "kold", "hurtig", "langsom", "høj", "lav", "blød", "hård", "sød", "tung",
+        "våd", "tør", "mørk", "træt", "modig", "smuk", "doven", "klog", "frisk", "tyk",
+        "tynd", "bred", "smal", "dyb", "flad", "rund", "firkantet", "spids", "sløv", "skarp",
+        "ren", "beskidt", "pæn", "grim", "sjov", "kedelig", "spændende", "rolig", "vild", "tam",
+        "stærk", "svag", "syg", "rask", "ung", "gnaven", "venlig", "ond", "ærlig", "drilsk",
+        "rig", "fattig", "dyr", "billig", "fuld", "tom", "åben", "lukket", "nem", "svær",
+        "klar", "uklar", "glat", "ru", "sprød", "sej", "mør", "salt", "bitter",
+        "lilla", "orange", "rosa", "brun", "sort", "hvid", "grå", "gylden", "sølv", "stolt"
+      ]
+    };
+
+    const MODE_LABELS = {
+      navneord: "Navneord",
+      udsagnsord: "Udsagnsord",
+      "tillægsord": "Tillægsord"
+    };
+
+    const DUCK_WIDTH = 174;
+    const DUCK_HEIGHT = 98;
+    const LANE_COUNT = 5;
+    const DUCK_LIFETIME = 6.2;
+
+    let selectedMode = "navneord";
+    let lives = 3;
+    let score = 0;
+    let hits = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let running = false;
+    let ducks = [];
+    let targetDeck = [];
+    let otherDeck = [];
+    let lastFrame = 0;
+    let spawnTimer = 0;
+    let rafId = null;
+    let soundOn = true;
+    let aimAngle = 0;
+
+    const arena = document.getElementById("arena");
+    const menuOverlay = document.getElementById("menuOverlay");
+    const startCard = document.getElementById("startCard");
+    const gameOverCard = document.getElementById("gameOverCard");
+    const gunBarrel = document.getElementById("gunBarrel");
+    const crosshair = document.getElementById("crosshair");
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(kind) {
+      if (!soundOn) return;
+      try {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const now = audioCtx.currentTime;
+        if (kind === "good") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(587, now);
+          osc.frequency.setValueAtTime(880, now + 0.08);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } else if (kind === "bad") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(110, now + 0.24);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else if (kind === "shot") {
+          osc.type = "square";
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.08);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        }
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+      } catch (e) {}
+    }
+
+    function updateAim(clientX, clientY) {
+      if (!running) return;
+      const rect = arena.getBoundingClientRect();
+      const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+      const y = Math.max(0, Math.min(rect.height, clientY - rect.top));
+
+      crosshair.style.left = `${x}px`;
+      crosshair.style.top = `${y}px`;
+      crosshair.classList.add("visible");
+
+      const pivotX = rect.width * 0.5;
+      const pivotY = rect.height - 16;
+      const dx = x - pivotX;
+      const dy = y - pivotY;
+      const deg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+      aimAngle = Math.max(-68, Math.min(68, deg));
+      gunBarrel.style.transform = `translateX(-50%) rotate(${aimAngle}deg)`;
+    }
+
+    function triggerShotEffect() {
+      gunBarrel.classList.remove("firing");
+      void gunBarrel.offsetWidth;
+      gunBarrel.classList.add("firing");
+      gunBarrel.style.transform = `translateX(-50%) rotate(${aimAngle}deg) translateY(8px)`;
+      setTimeout(() => {
+        gunBarrel.style.transform = `translateX(-50%) rotate(${aimAngle}deg)`;
+      }, 90);
+    }
+
+    arena.addEventListener("pointermove", (e) => updateAim(e.clientX, e.clientY));
+    arena.addEventListener("pointerleave", () => crosshair.classList.remove("visible"));
+    arena.addEventListener("pointerdown", (e) => {
+      if (!running) return;
+      updateAim(e.clientX, e.clientY);
+      triggerShotEffect();
+      playSound("shot");
+    });
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById("soundBtn").textContent = soundOn ? "🔊 Lyd" : "🔇 Lyd";
+    }
+
+    function selectMode(mode) {
+      selectedMode = mode;
+      document.querySelectorAll(".mode-card").forEach(card => {
+        card.classList.toggle("active", card.dataset.mode === mode);
+      });
+      document.getElementById("targetBanner").textContent = `Mål: ${MODE_LABELS[mode]}`;
+    }
+
+    function openMenu() {
+      running = false;
+      cancelAnimationFrame(rafId);
+      clearDucks();
+      gunBarrel.classList.add("hidden");
+      crosshair.classList.remove("visible");
+      arena.classList.add("menu-open");
+      startCard.style.display = "block";
+      gameOverCard.style.display = "none";
+      menuOverlay.classList.remove("hidden");
+    }
+
+    function clearDucks() {
+      ducks.forEach(d => d.el.remove());
+      ducks = [];
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function refillDecks() {
+      const activeWords = new Set(ducks.map(d => d.word));
+      targetDeck = shuffle(WORDS[selectedMode].filter(w => !activeWords.has(w)));
+      if (targetDeck.length === 0) targetDeck = shuffle([...WORDS[selectedMode]]);
+
+      const others = [];
+      for (const [cat, list] of Object.entries(WORDS)) {
+        if (cat === selectedMode) continue;
+        for (const w of list) {
+          if (!activeWords.has(w)) others.push({ word: w, category: cat });
+        }
+      }
+      otherDeck = shuffle(others);
+      if (otherDeck.length === 0) {
+        for (const [cat, list] of Object.entries(WORDS)) {
+          if (cat !== selectedMode) list.forEach(w => otherDeck.push({ word: w, category: cat }));
+        }
+        otherDeck = shuffle(otherDeck);
+      }
+    }
+
+    function nextWordItem(forceTarget = false) {
+      const targetCount = ducks.filter(d => d.category === selectedMode).length;
+      const wantTarget = forceTarget || targetCount === 0 ? true : Math.random() < 0.45;
+
+      if (wantTarget) {
+        if (targetDeck.length === 0) refillDecks();
+        return { word: targetDeck.pop(), category: selectedMode };
+      } else {
+        if (otherDeck.length === 0) refillDecks();
+        return otherDeck.pop();
+      }
+    }
+
+    function updateHud() {
+      document.getElementById("targetBanner").textContent = `Mål: ${MODE_LABELS[selectedMode]}`;
+      document.getElementById("livesPill").textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, 3 - lives));
+      document.getElementById("scorePill").textContent = `⭐ ${score}`;
+      document.getElementById("streakPill").textContent = `🔥 ${streak}`;
+    }
+
+    function spawnPop(x, y, text, good) {
+      const el = document.createElement("div");
+      el.className = `hit-pop ${good ? "good" : "bad"}`;
+      el.textContent = text;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      arena.appendChild(el);
+      setTimeout(() => el.remove(), 680);
+    }
+
+    function createDuckSVG(bodyColor) {
+      return `
+        <svg class="duck-art" viewBox="0 0 210 115" width="${DUCK_WIDTH}" height="${DUCK_HEIGHT}" aria-hidden="true">
+          <!-- Fødder -->
+          <path d="M98 96 L88 109 M118 96 L128 109" stroke="#ea580c" stroke-width="5" stroke-linecap="round"/>
+          <!-- Hale -->
+          <path d="M168 62 L200 44 L192 72 Z" fill="#78350f" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Næb -->
+          <path d="M24 44 C10 42, 4 49, 10 58 C16 63, 28 60, 34 55 Z" fill="#f59e0b" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Krop -->
+          <path d="M46 56 C56 44, 148 44, 176 62 C184 82, 162 99, 114 99 C64 99, 36 82, 46 56 Z" fill="${bodyColor}" stroke="#0f172a" stroke-width="3.2"/>
+          <!-- Grønt andehoved + hvid halsring -->
+          <circle cx="48" cy="44" r="21" fill="#15803d" stroke="#0f172a" stroke-width="3.2"/>
+          <path d="M36 60 Q52 67 66 58" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <!-- Øje -->
+          <circle cx="41" cy="39" r="4.5" fill="#0f172a"/>
+          <circle cx="42.5" cy="37.5" r="1.6" fill="#ffffff"/>
+          <!-- Vinge -->
+          <path class="duck-wing" d="M88 60 Q126 52 154 70 Q130 88 92 80 Z" fill="#2563eb" stroke="#0f172a" stroke-width="2.6"/>
+        </svg>
+      `;
+    }
+
+    function findFreeLane() {
+      const used = new Set(ducks.map(d => d.lane));
+      const free = [...Array(LANE_COUNT).keys()].filter(l => !used.has(l));
+      return free.length ? free[Math.floor(Math.random() * free.length)] : -1;
+    }
+
+    function spawnDuck(forceTarget = false) {
+      if (ducks.length >= LANE_COUNT) return;
+      const lane = findFreeLane();
+      if (lane === -1) return;
+
+      const width = arena.clientWidth;
+      const height = arena.clientHeight;
+      const item = nextWordItem(forceTarget);
+      const laneSpacing = (height * 0.68) / LANE_COUNT;
+      const baseY = 48 + lane * laneSpacing + laneSpacing * 0.5;
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const x = dir === 1 ? -85 : width + 85;
+      const speed = (86 + Math.random() * 48 + Math.min(hits * 1.8, 52)) * dir;
+      const colors = ["#fde047", "#fef08a", "#bae6fd", "#fecdd3", "#bbf7d0"];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "duck-svg-wrap" + (dir === 1 ? " flip" : "");
+      el.innerHTML = `${createDuckSVG(color)}<span class="duck-word-badge">${item.word}</span>`;
+      el.style.left = `${x}px`;
+      el.style.top = `${baseY}px`;
+
+      const duck = {
+        el,
+        lane,
+        x,
+        y: baseY,
+        baseY,
+        vx: speed,
+        age: 0,
+        phase: Math.random() * Math.PI * 2,
+        word: item.word,
+        category: item.category
+      };
+
+      el.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        if (!running) return;
+        updateAim(e.clientX, e.clientY);
+        triggerShotEffect();
+        shootDuck(duck);
+      });
+
+      arena.appendChild(el);
+      ducks.push(duck);
+    }
+
+    function shootDuck(duck) {
+      const idx = ducks.indexOf(duck);
+      if (idx === -1) return;
+      ducks.splice(idx, 1);
+      duck.el.remove();
+
+      if (duck.category === selectedMode) {
+        hits++;
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+        const bonus = Math.min(streak, 5);
+        score += 10 + bonus;
+        playSound("good");
+        spawnPop(duck.x, duck.y, `+${10 + bonus}`, true);
+        document.getElementById("toast").textContent = `Rigtigt! "${duck.word}" er et ${MODE_LABELS[duck.category].toLowerCase()}.`;
+      } else {
+        lives--;
+        streak = 0;
+        playSound("bad");
+        arena.classList.remove("shake", "flash-bad");
+        void arena.offsetWidth;
+        arena.classList.add("shake", "flash-bad");
+        spawnPop(duck.x, duck.y, `−1 ❤️`, false);
+        document.getElementById("toast").textContent = `Forkert! "${duck.word}" er et ${MODE_LABELS[duck.category].toLowerCase()}, ikke ${MODE_LABELS[selectedMode].toLowerCase()}.`;
+      }
+
+      updateHud();
+
+      if (lives <= 0) {
+        endGame();
+        return;
+      }
+
+      if (!ducks.some(d => d.category === selectedMode)) {
+        spawnDuck(true);
+      }
+    }
+
+    function endGame() {
+      running = false;
+      cancelAnimationFrame(rafId);
+      clearDucks();
+      gunBarrel.classList.add("hidden");
+      crosshair.classList.remove("visible");
+      arena.classList.add("menu-open");
+      document.getElementById("finalScore").textContent = score;
+      document.getElementById("finalHits").textContent = hits;
+      document.getElementById("finalStreak").textContent = bestStreak;
+      startCard.style.display = "none";
+      gameOverCard.style.display = "block";
+      menuOverlay.classList.remove("hidden");
+    }
+
+    function loop(now) {
+      if (!running) return;
+      const dt = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+
+      spawnTimer += dt;
+      if (spawnTimer >= 1.15) {
+        spawnTimer = 0;
+        spawnDuck(!ducks.some(d => d.category === selectedMode));
+      }
+
+      const width = arena.clientWidth;
+      for (let i = ducks.length - 1; i >= 0; i--) {
+        const d = ducks[i];
+        d.age += dt;
+        d.x += d.vx * dt;
+
+        if (d.age >= DUCK_LIFETIME) {
+          d.el.style.opacity = "0";
+          const removeEl = d.el;
+          ducks.splice(i, 1);
+          setTimeout(() => removeEl.remove(), 240);
+          continue;
+        }
+
+        if (d.age > DUCK_LIFETIME - 1.0) {
+          d.el.style.opacity = String(Math.max(0, DUCK_LIFETIME - d.age));
+        }
+
+        if (d.vx > 0 && d.x > width - 82) {
+          d.vx *= -1;
+          d.el.classList.remove("flip");
+        } else if (d.vx < 0 && d.x < 82) {
+          d.vx *= -1;
+          d.el.classList.add("flip");
+        }
+
+        d.phase += dt * 2.8;
+        d.y = d.baseY + Math.sin(d.phase) * 7;
+
+        d.el.style.left = `${d.x}px`;
+        d.el.style.top = `${d.y}px`;
+      }
+
+      if (running && !ducks.some(d => d.category === selectedMode)) {
+        spawnDuck(true);
+      }
+
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function startGame() {
+      lives = 3;
+      score = 0;
+      hits = 0;
+      streak = 0;
+      bestStreak = 0;
+      spawnTimer = 0.65;
+      clearDucks();
+      refillDecks();
+      updateHud();
+      menuOverlay.classList.add("hidden");
+      arena.classList.remove("menu-open");
+      gunBarrel.classList.remove("hidden");
+      document.getElementById("toast").textContent = `Skyd alle ænder med ${MODE_LABELS[selectedMode].toLowerCase()}!`;
+      running = true;
+      lastFrame = performance.now();
+      spawnDuck(true);
+      spawnDuck(false);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    (function createStars() {
+      const night = document.getElementById("nightScene");
+      for (let i = 0; i < 40; i++) {
+        const s = document.createElement("div");
+        s.className = "star";
+        s.style.top = (Math.random() * 80) + "%";
+        s.style.left = (Math.random() * 98) + "%";
+        s.style.animationDelay = (Math.random() * 3.5).toFixed(2) + "s";
+        night.appendChild(s);
+      }
+    })();
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const btn = document.getElementById("themeBtn");
+      const isDark = html.getAttribute("data-theme") === "dark";
+      if (isDark) {
+        html.removeAttribute("data-theme");
+        btn.textContent = "🌙 Mørk";
+        localStorage.setItem("theme", "light");
+      } else {
+        html.setAttribute("data-theme", "dark");
+        btn.textContent = "☀️ Lys";
+        localStorage.setItem("theme", "dark");
+      }
+    }
+
+    (function initTheme() {
+      if (localStorage.getItem("theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+        document.getElementById("themeBtn").textContent = "☀️ Lys";
+      }
+    })();
+  </script>
+</body>
+</html>
