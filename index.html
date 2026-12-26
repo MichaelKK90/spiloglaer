@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Spil og Lær – Sjove læringsspil til børn</title>
+  <link rel="icon" type="image/webp" href="images/logo.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -186,7 +187,7 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      padding: 0.75rem 1.5rem;
+      padding: 0.65rem 1.5rem;
       box-shadow: var(--shadow);
     }
 
@@ -201,64 +202,30 @@
     }
 
     .logo {
-      font-family: 'Fredoka', 'Segoe UI', sans-serif;
       display: inline-flex;
       align-items: center;
-      gap: 0.45rem;
       cursor: pointer;
       user-select: none;
       text-decoration: none;
     }
 
-    .logo-icon {
-      font-size: 1.85rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      background: linear-gradient(135deg, #fef08a, #facc15);
-      border-radius: 14px;
-      box-shadow: 0 4px 0 #ca8a04;
-      transform: rotate(-5deg);
+    .logo-img {
+      height: 54px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+      border-radius: 12px;
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .logo:hover .logo-icon {
-      transform: rotate(6deg) scale(1.08);
+    .logo:hover .logo-img {
+      transform: scale(1.04);
     }
 
-    .logo-block {
-      padding: 0.28rem 0.78rem;
-      border-radius: 12px;
-      color: #ffffff;
-      font-size: 1.42rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .logo-block.spil {
-      background: linear-gradient(180deg, #3b82f6, #2563eb);
-      box-shadow: 0 4px 0 #1d4ed8;
-      transform: rotate(-1.5deg);
-    }
-
-    .logo-block.laer {
-      background: linear-gradient(180deg, #10b981, #059669);
-      box-shadow: 0 4px 0 #047857;
-      transform: rotate(1.5deg);
-    }
-
-    .logo-og {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      padding: 0 0.05rem;
-    }
-
-    .logo:hover .logo-block {
-      transform: translateY(-2px) rotate(0deg);
+    [data-theme="dark"] .logo-img {
+      background: #ffffff;
+      padding: 4px 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
     }
 
     nav {
@@ -592,10 +559,7 @@
   <header>
     <div class="nav-container">
       <div class="logo" onclick="setSection('hjem')">
-        <span class="logo-icon">🎮</span>
-        <span class="logo-block spil">Spil</span>
-        <span class="logo-og">og</span>
-        <span class="logo-block laer">Lær</span>
+        <img src="images/logo.webp" alt="spiloglær.dk" class="logo-img">
       </div>
 
       <nav id="mainNav">
@@ -660,9 +624,6 @@
   </footer>
 
   <script>
-    // =========================================================================
-    // HER TILFØJER DU DINE EGNE SPIL, NÅR DU UPLOADER DEM
-    // =========================================================================
     const games = [
       {
         title: "Stav med D eller L",
@@ -744,7 +705,8 @@
         group: "smaa",
         url: "Spil/kend-kroppen.html",
         ready: true
-      }, {
+      },
+      {
         title: "Ordklasse-jagt",
         description: "Skyd de rigtige ænder og se din streak vokse",
         image: "images/and.webp",
@@ -817,13 +779,14 @@
         ready: true
       },
       {
-    title: "Texting Trouble",
+        title: "Texting Trouble",
         description: "Svar rigtigt tilbage på beskederne fra din lærer, ven eller en fremmed",
         image: "images/sms.webp",
-    subject: "Engelsk",
-    group: "store",
-    url: "Spil/sms.html",
-  }, {
+        subject: "Engelsk",
+        group: "store",
+        url: "Spil/sms.html"
+      },
+      {
         title: "Gæt tallet",
         description: "Gæt hurtigst muligt tallet. Du får kun at vide om tallet er over eller under dit gæt",
         image: "images/gaet-tal.webp",
@@ -894,7 +857,7 @@
         group: "smaa",
         url: "Spil/sultne-heste.html",
         ready: true
-      }, 
+      },
       {
         title: "Pizza-brøker",
         description: "Skær pizzaerne ud i mundrette stykker",
@@ -909,11 +872,9 @@
     let currentSection = 'hjem';
     let currentSubject = 'alle';
 
-    // Skift mellem Hjem, For de små, For de store og Hjælp
     function setSection(section) {
       currentSection = section;
 
-      // Opdater aktiv knap i menuen
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.section === section);
       });
@@ -946,7 +907,6 @@
       renderGames();
     }
 
-    // Skift fag-filter
     function setSubject(subject) {
       currentSubject = subject;
       document.querySelectorAll('.filter-pill').forEach(pill => {
@@ -955,7 +915,6 @@
       renderGames();
     }
 
-    // Tegn spilkortene ud fra valgte filtre og søgning
     function renderGames() {
       const grid = document.getElementById('gamesGrid');
       const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
@@ -1001,7 +960,6 @@
       }).join('');
     }
 
-    // Drys 45 blinkende stjerner ud på nattehimmelen
     (function createStars() {
       const nightScene = document.getElementById('nightScene');
       if (!nightScene) return;
@@ -1016,7 +974,6 @@
       }
     })();
 
-    // Lyst / Mørkt tema (gemmer brugerens valg)
     function toggleTheme() {
       const html = document.documentElement;
       const btn = document.getElementById('themeBtn');
@@ -1033,7 +990,6 @@
       }
     }
 
-    // Indlæs gemt tema ved opstart
     (function initTheme() {
       const savedTheme = localStorage.getItem('theme');
       if (savedTheme === 'dark') {
@@ -1045,4 +1001,4 @@
   </script>
 </body>
 </html>
-```[cite: 6]
+```[cite: 4]
