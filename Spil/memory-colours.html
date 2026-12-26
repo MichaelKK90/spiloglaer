@@ -48,7 +48,7 @@
     }
 
     body {
-      background: transparent;
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -366,6 +366,7 @@
       justify-content: center;
       cursor: pointer;
       opacity: 0.85;
+      z-index: 2;
     }
 
     .card-speak-btn:hover {
@@ -383,43 +384,70 @@
       min-height: 0;
     }
 
-    .colour-swatch {
-      width: 68%;
+    /* NY STYLING TIL MALERPLETTERNE */
+    .paint-splat-wrap {
+      width: 88%;
+      max-width: 112px;
       aspect-ratio: 1 / 1;
-      max-width: 86px;
-      border-radius: 50%;
-      border: 4px solid rgba(15, 23, 42, 0.16);
-      box-shadow: inset 0 6px 12px rgba(255, 255, 255, 0.35), 0 6px 14px rgba(15, 23, 42, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       pointer-events: none;
+      filter: drop-shadow(0 5px 6px rgba(15, 23, 42, 0.18));
+      transition: transform 0.25s ease;
     }
 
-    [data-theme="dark"] .colour-swatch {
-      border-color: rgba(255, 255, 255, 0.22);
-      box-shadow: inset 0 6px 12px rgba(255, 255, 255, 0.2), 0 6px 14px rgba(0, 0, 0, 0.45);
+    .memory-card.matched .paint-splat-wrap {
+      animation: splatPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes splatPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.12) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .paint-splat-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    [data-theme="dark"] .paint-splat-wrap {
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.45));
     }
 
     .word-label {
       font-family: 'Fredoka', sans-serif;
-      font-size: clamp(0.92rem, 1.75vw, 1.28rem);
+      font-size: clamp(0.95rem, 1.8vw, 1.32rem);
       font-weight: 700;
       text-align: center;
       line-height: 1.12;
       color: var(--text);
       word-break: break-word;
       text-transform: uppercase;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.03em;
       padding: 0 0.15rem;
     }
 
+    /* Sikrer læsbarhed for hvid og gul tekst på lys baggrund */
+    .word-label.light-word {
+      text-shadow: 0 0 2px rgba(15, 23, 42, 0.55), 0 1px 2px rgba(15, 23, 42, 0.4);
+    }
+
+    [data-theme="dark"] .word-label.dark-word {
+      text-shadow: 0 0 3px rgba(255, 255, 255, 0.45);
+    }
+
     .word-sub-hint {
-      margin-top: 0.3rem;
+      margin-top: 0.35rem;
       font-size: 0.66rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--primary);
       background: var(--bg);
-      padding: 0.12rem 0.5rem;
+      padding: 0.12rem 0.55rem;
       border-radius: 999px;
       border: 1px solid var(--border);
       flex-shrink: 0;
@@ -565,6 +593,37 @@
       { id: 'turquoise', word: 'turquoise', hex: '#14b8a6' }
     ];
 
+    // 3 forskellige former for malerpletter, så kortene ser levende og varierede ud
+    const SPLAT_PATHS = [
+      `M50,22 C54,10 60,12 58,24 C67,20 79,10 83,16 C87,22 73,31 71,36 C82,35 92,38 91,44 C90,50 77,49 74,53 C81,61 90,71 84,76 C78,81 68,69 63,68 C64,79 67,91 60,92 C53,93 52,79 47,75 C42,81 36,92 29,88 C23,84 31,72 30,66 C20,69 8,70 7,62 C6,54 20,52 24,47 C16,40 8,31 14,25 C20,19 31,31 36,33 C37,22 39,9 46,10 C51,11 49,20 50,22 Z`,
+      `M48,18 C52,6 61,8 59,21 C68,23 80,14 85,21 C90,28 75,36 74,42 C85,44 95,50 92,57 C89,64 76,58 72,62 C78,72 82,84 74,88 C66,92 59,78 54,75 C48,83 41,94 34,90 C27,86 35,72 32,67 C21,71 10,74 7,66 C4,58 19,53 22,47 C13,41 6,32 11,25 C16,18 28,28 34,29 C34,17 34,6 42,7 C47,8 47,16 48,18 Z`,
+      `M52,20 C59,10 68,14 63,26 C72,26 84,18 88,25 C92,32 77,39 74,45 C84,48 94,55 90,62 C86,69 73,63 69,67 C73,77 76,89 68,91 C60,93 56,79 50,76 C43,82 34,92 27,87 C20,82 29,69 27,63 C16,66 6,66 5,58 C4,50 18,48 22,43 C15,35 10,24 17,19 C24,14 34,26 39,28 C41,17 45,6 52,8 C56,9 53,17 52,20 Z`
+    ];
+
+    function createPaintSplatSVG(hex, id, index) {
+      const path = SPLAT_PATHS[index % SPLAT_PATHS.length];
+      const strokeColor = id === 'white' ? '#cbd5e1' : 'rgba(15, 23, 42, 0.14)';
+      const strokeWidth = id === 'white' ? 2.5 : 1.5;
+      const rotation = ((index * 37) % 360) - 180;
+
+      // Små ekstra dråber omkring malerpletten
+      return `
+        <div class="paint-splat-wrap">
+          <svg class="paint-splat-svg" viewBox="0 0 100 100" aria-hidden="true" style="transform: rotate(${rotation}deg);">
+            <path d="${path}" fill="${hex}" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linejoin="round" />
+            <circle cx="14" cy="14" r="3.5" fill="${hex}" stroke="${strokeColor}" stroke-width="${id === 'white' ? 1.5 : 0.5}" />
+            <circle cx="88" cy="12" r="2.8" fill="${hex}" stroke="${strokeColor}" stroke-width="${id === 'white' ? 1.5 : 0.5}" />
+            <circle cx="91" cy="83" r="3.8" fill="${hex}" stroke="${strokeColor}" stroke-width="${id === 'white' ? 1.5 : 0.5}" />
+            <circle cx="12" cy="84" r="2.6" fill="${hex}" stroke="${strokeColor}" stroke-width="${id === 'white' ? 1.5 : 0.5}" />
+            <circle cx="52" cy="6" r="2.2" fill="${hex}" stroke="${strokeColor}" stroke-width="${id === 'white' ? 1.2 : 0.4}" />
+            <!-- Blød glans-effekt så malingen ser våd ud -->
+            <ellipse cx="42" cy="36" rx="10" ry="5" fill="#ffffff" opacity="${id === 'white' ? 0.55 : 0.35}" transform="rotate(-25 42 36)" />
+            <circle cx="33" cy="43" r="2.5" fill="#ffffff" opacity="${id === 'white' ? 0.55 : 0.3}" />
+          </svg>
+        </div>
+      `;
+    }
+
     let pairCount = 12;
     let flippedCards = [];
     let matchedPairs = 0;
@@ -655,7 +714,7 @@
       const deck = [];
       selectedColours.forEach(colour => {
         deck.push({ pairId: colour.id, type: 'colour', word: colour.word, hex: colour.hex });
-        deck.push({ pairId: colour.id, type: 'word', word: colour.word });
+        deck.push({ pairId: colour.id, type: 'word', word: colour.word, hex: colour.hex });
       });
 
       const shuffled = shuffleArray(deck);
@@ -674,9 +733,16 @@
         card.setAttribute('tabindex', '0');
         card.setAttribute('aria-label', cardData.type === 'colour' ? `FARVEKORT ${idx + 1}` : `ORDKORT ${idx + 1}`);
 
+        const wordExtraClass =
+          cardData.pairId === 'white' || cardData.pairId === 'yellow'
+            ? 'light-word'
+            : cardData.pairId === 'black'
+              ? 'dark-word'
+              : '';
+
         const frontContent = cardData.type === 'colour'
-          ? `<div class="colour-swatch" style="background-color: ${cardData.hex};" aria-hidden="true"></div>`
-          : `<div class="word-label">${cardData.word}</div><span class="word-sub-hint">WORD</span>`;
+          ? createPaintSplatSVG(cardData.hex, cardData.pairId, idx)
+          : `<div class="word-label ${wordExtraClass}" style="color: ${cardData.hex};">${cardData.word}</div><span class="word-sub-hint">WORD</span>`;
 
         card.innerHTML = `
           <div class="card-inner">
